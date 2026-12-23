@@ -23,7 +23,7 @@ button:disabled{opacity:.4;cursor:default}
 .tabs button{padding:9px 4px;font-size:.8rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:16px}
 .frame{aspect-ratio:3/4;max-height:58vh;width:100%;border-radius:14px;overflow:hidden;background:var(--bg);position:relative}
-.frame img{width:100%;height:100%;object-fit:cover;filter:blur(18px);transform:scale(1.1);transition:filter .5s,transform .5s}
+.frame img{width:100%;height:100%;object-fit:cover;filter:blur(7px);transform:scale(1.04);transition:filter .5s,transform .5s}
 .loading::after{content:"";position:absolute;inset:45% 45%;aspect-ratio:1;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 input{background:var(--bg);flex:1;min-width:0}
@@ -35,6 +35,10 @@ dialog::backdrop{background:#000b}
 dialog .box{display:grid;gap:12px}
 .pack{display:flex;justify-content:space-between;gap:12px;padding:16px}
 .note{color:var(--mute);font-size:.85rem}
+.badge{display:inline-block;font-size:.72rem;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+#top{list-style:none;padding:0;max-height:340px;overflow:auto}
+#top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
+#top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -64,11 +68,20 @@ dialog .box{display:grid;gap:12px}
     </form>
     <p id="msg" role="status"></p>
     <div class="actions">
-      <button id="clarify"><span data-t="clarify"></span> (<span data-t="cost"></span>)</button>
-      <button id="hint"><span data-t="hint"></span> (<span data-t="cost"></span>)</button>
+      <button id="clarify"><span data-t="clarify"></span> <span class="badge" id="clarifyCost"></span></button>
+      <button id="hint"><span data-t="hint"></span> <span class="badge" id="hintCost"></span></button>
       <button id="reveal" data-t="reveal"></button>
       <button id="next" data-t="next"></button>
     </div>
+  </section>
+  <section class="card" aria-labelledby="boardTitle">
+    <div class="row"><h2 id="boardTitle" data-t="board"></h2><strong><span data-t="score"></span>: <span id="score">0</span></strong></div>
+    <form class="row" id="nameForm">
+      <input id="name" minlength="2" maxlength="20" required autocomplete="nickname">
+      <button data-t="save"></button>
+    </form>
+    <p class="note" id="net" role="status" data-t="offline" hidden></p>
+    <ol id="top"></ol>
   </section>
 </main>
 <dialog id="store" aria-labelledby="storeTitle">
@@ -86,18 +99,18 @@ dialog .box{display:grid;gap:12px}
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
-const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close".split(" ");
+const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline first".split(" ");
 const L = {
-en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close"],
-ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق"],
-es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar"],
-fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer"],
-de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen"],
-pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar"],
-it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi"],
-tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat"],
-ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть"],
-ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる"]
+en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","Starts with"],
+ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","يبدأ بحرف"],
+es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Empieza por"],
+fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Commence par"],
+de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Beginnt mit"],
+pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Começa com"],
+it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Inizia con"],
+tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","İlk harf"],
+ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Начинается на"],
+ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","最初の文字"]
 };
 const G = {
 en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي",
@@ -129,7 +142,7 @@ const items = [
 ].map(([id,cat,en,ar,wiki,year,genre,by])=>({id,cat,en,ar,wiki,year,genre,by}));
 
 const $ = id => document.getElementById(id);
-let lang="ar", filter="all", cur=null, blur=18, hinted=false, done=false, token=0, queue=[], status="";
+let lang="ar", filter="all", cur=null, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
 let keys=3;
 try{const v=localStorage.getItem("cb_keys"); if(v!==null) keys=Math.max(0,parseInt(v,10)||0)}catch(e){}
 
@@ -147,14 +160,20 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
   $("keys").textContent=keys;
   $("msg").textContent=status ? t(status)+(status==="answer"?": "+title():"") : "";
-  $("hintBox").hidden=!(hinted&&cur);
-  if(hinted&&cur) $("hintBox").textContent=[cur.year,G[lang].split("|")[cur.genre],cur.by].filter(v=>v!==undefined&&v!=="").join(" | ");
+  const list=cur?hintList():[];
+  $("hintBox").hidden=!hints||!cur;
+  $("hintBox").textContent=list.slice(0,hints).join(" • ");
+  $("clarifyCost").textContent=clears?t("cost"):t("free");
+  $("hintCost").textContent=hints?t("cost"):t("free");
+  $("score").textContent=me.score;
+  $("name").placeholder=t("name");
+  $("name").setAttribute("aria-label",t("name"));
   const off=!cur||done;
   $("check").disabled=$("reveal").disabled=off;
-  $("clarify").disabled=off||blur<=3;
-  $("hint").disabled=off||hinted;
+  $("clarify").disabled=off||blur<=0;
+  $("hint").disabled=off||hints>=list.length;
   $("pic").style.filter=`blur(${blur}px)`;
-  $("pic").style.transform=blur?"scale(1.1)":"none";
+  $("pic").style.transform=blur?"scale(1.04)":"none";
 }
 
 function setKeys(n){keys=n; try{localStorage.setItem("cb_keys",n)}catch(e){}}
@@ -194,7 +213,7 @@ async function findImage(it){
 
 async function next(){
   const my=++token;
-  cur=null;done=false;hinted=false;blur=18;status="";
+  cur=null;done=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
@@ -217,18 +236,23 @@ const norm = s => String(s||"").toLowerCase().normalize("NFKD")
   .replace(/[\u0300-\u036f\u064b-\u065f]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
   .replace(/^(the |ال)/,"").replace(/[^\p{L}\p{N}]/gu,"");
 
+function hintList(){
+  const first=[cur.year,G[lang].split("|")[cur.genre]].filter(Boolean).join(" | ");
+  return [first,cur.by,t("first")+": "+Array.from(title())[0]].filter(Boolean);
+}
+
 function finish(msg){done=true;blur=0;status=msg;render()}
 
 $("form").onsubmit=e=>{
   e.preventDefault();
   const g=norm($("guess").value);
   if(!cur||done||!g) return;
-  if([cur.en,cur.ar].some(a=>a&&norm(a)===g)){setKeys(keys+1);finish("ok")}
+  if([cur.en,cur.ar].some(a=>a&&norm(a)===g)){setKeys(keys+1);award();finish("ok")}
   else{status="no";render()}
 };
-$("clarify").onclick=()=>{if(spend(1)){blur=Math.max(3,blur-5);render()}};
-$("hint").onclick=()=>{if(spend(1)){hinted=true;render()}};
-$("reveal").onclick=()=>finish("answer");
+$("clarify").onclick=()=>{if(!clears||spend(1)){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
+$("hint").onclick=()=>{if(!hints||spend(1)){hints++;status="";render()}};
+$("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 $("next").onclick=next;
 $("buy").onclick=()=>{$("soon").hidden=true;$("store").showModal()};
 $("close").onclick=()=>$("store").close();
@@ -239,6 +263,52 @@ for(const code of "ar en es fr de pt it tr ru ja".split(" ")) $("lang").add(new 
 $("lang").value=lang;
 $("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("cb_lang",lang)}catch(x){}render()};
 $("pic").onerror=()=>{if(cur){cur.broken=true;next()}};
+
+// Leaderboard: existing public.scores table and public.submit_score function.
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const me=Object.assign({id:"",name:"",score:0,done:[]},read("rami_v1",{}));
+if(!me.id) me.id=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+write("rami_v1",me);
+$("name").value=me.name;
+
+async function api(path,body){
+  const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method:body?"POST":"GET",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(r.status);
+  const text=await r.text();
+  return text?JSON.parse(text):null;
+}
+function paintTop(rows){
+  $("top").replaceChildren(...rows.map((row,i)=>{
+    const li=document.createElement("li"),who=document.createElement("span"),pts=document.createElement("b");
+    who.textContent=(i+1)+". "+row.name;pts.textContent=row.score;
+    li.append(who,pts);return li;
+  }));
+}
+function showSaved(){
+  const saved=read("rami_top",[]);
+  paintTop(saved.length?saved:me.name?[{name:me.name,score:me.score}]:[]);
+  $("net").hidden=false;
+}
+async function sync(){
+  try{
+    if(me.name.length>=2&&me.score>0) await api("rpc/submit_score",{p_player:me.id,p_name:me.name,p_score:me.score});
+    const rows=await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=100");
+    write("rami_top",rows);paintTop(rows);$("net").hidden=true;
+  }catch(e){showSaved()}
+}
+function award(){
+  if(me.done.includes(cur.id)) return;
+  me.done.push(cur.id);
+  me.score+=Math.max(10,50-hints*10-clears*5);
+  write("rami_v1",me);sync();
+}
+$("nameForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("name").value.trim();
+  if(name.length<2) return;
+  me.name=name;write("rami_v1",me);sync();
+};
 
 // Optional extra titles from Supabase. Any error (401, network, missing table) is ignored.
 async function loadRemote(){
@@ -254,6 +324,7 @@ async function loadRemote(){
 }
 
 next();
+sync();
 loadRemote();
 </script>
 </body>
