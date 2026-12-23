@@ -44,6 +44,9 @@ html[dir=rtl] .act.go svg{transform:scaleX(-1)}
 .win strong{font-size:1.25rem;font-weight:800;line-height:1.4}
 .win .reward{justify-self:center;background:#052e16;color:#bbf7d0;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
 #msg:empty{display:none}
+#msg.answer{display:grid;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--acc);background:var(--bg)}
+#msg.answer span{color:var(--mute);font-size:.85rem}
+#msg.answer strong{font-size:1.2rem;line-height:1.5}
 #msg{min-height:1.6em;text-align:center;font-weight:600}
 dialog{margin:auto;width:min(92vw,400px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:20px}
 dialog::backdrop{background:#000b}
@@ -164,7 +167,10 @@ const items = [
 ["s3","series","Money Heist","البروفيسور","Money Heist",2017,2,"Álex Pina","Álvaro Morte", "ألفارو مورتي", "أليكس بينا", ["money heist", "la casa de papel", "casa de papel", "البروفيسور", "لا كاسا دي بابيل", "لا كاسا دي بابل", "البيت الورقي", "بيت من ورق"]],
 ["s4","series","Dark","دارك","Dark (TV series)",2017,5,"Baran bo Odar","Louis Hofmann", "لويس هوفمان", "باران بو أودار", ["dark", "دارك"]],
 ["s5","series","Paranormal","ما وراء الطبيعة","Paranormal (TV series)",2020,8,"Amr Salama","Ahmed Amin", "أحمد أمين", "عمرو سلامة", ["paranormal", "ما وراء الطبيعة", "ما ورا الطبيعة", "ما وراء الطبيعه"]]
-].map(([id,cat,en,ar,wiki,year,genre,by,leadActor,leadActorAr,byAr,aliases])=>({id,cat,en,ar,wiki,year,genre,by,byAr,leadActor,leadActorAr,aliases}));
+].map(([id,cat,title_en,title_ar,wiki,year,genre,by,leadActor,leadActorAr,byAr,aliases])=>({id,cat,title_en,title_ar,wiki,year,genre,by,byAr,leadActor,leadActorAr,aliases}));
+// Common Arabic pronunciation or second name, shown beside title_ar.
+const SAID={f1:"انسبشن",f2:"إنترستيلر",f3:"ذا ماتريكس",f5:"ذا جودفاذر",s2:"سترينجر ثينقز",s3:"لا كاسا دي بابيل"};
+items.forEach(i=>i.said_ar=SAID[i.id]||"");
 
 // [lead actor, director, creator]
 const X = {
@@ -180,7 +186,13 @@ try{const v=localStorage.getItem("cb_keys"); if(v!==null) keys=Math.max(0,parseI
 try{const v=localStorage.getItem("cb_lang"); if(v&&L[v]) lang=v}catch(e){}
 
 const t = k => L[lang][K.indexOf(k)+1];
-const title = () => lang==="ar" && cur.ar ? cur.ar : cur.en;
+const title = () => lang==="ar" ? cur.title_ar : cur.title_en;
+// Both titles, English then Arabic, whatever the interface language.
+function titleLines(){
+  const en=el("strong",cur.title_en); en.dir="ltr"; en.lang="en";
+  const ar=el("strong",cur.title_ar+(cur.said_ar?" / "+cur.said_ar:"")); ar.dir="rtl"; ar.lang="ar";
+  return [en,ar];
+}
 
 function render(){
   document.documentElement.lang=lang;
@@ -190,7 +202,10 @@ function render(){
   $("guess").setAttribute("aria-label",t("ph"));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
   $("keys").textContent=keys;
-  $("msg").textContent=status&&status!=="ok" ? t(status)+(status==="answer"?": "+title():"") : "";
+  const shown=status==="answer"&&cur;
+  $("msg").classList.toggle("answer",!!shown);
+  if(shown) $("msg").replaceChildren(el("span",t("answer")+":"),...titleLines());
+  else $("msg").textContent=status&&status!=="ok" ? t(status) : "";
   const ar=lang==="ar";
   $("actor").hidden=!cur||!cur.leadActor;
   if(cur&&cur.leadActor){
@@ -202,12 +217,10 @@ function render(){
   $("hintBox").replaceChildren(...list.slice(0,hints).map(x=>el("li",x)));
   $("win").hidden=status!=="ok"||!cur;
   if(!$("win").hidden){
-    const names=ar?[cur.ar||cur.en,cur.en]:[cur.en,cur.ar];
-    const kids=[el("span","✓ "+t("ok").split(/[!！]/)[0]),el("strong",names[0])];
-    if(names[1]&&names[1]!==names[0]) kids.push(el("strong",names[1]));
+    const kids=[el("span","✓ "+t("ok").split(/[!！]/)[0]),...titleLines()];
     const reward=el("span","+1 🔑"+(earned?"  |  +"+earned+" ⭐":""));
     reward.className="reward";reward.dir="auto";
-    kids.forEach(k=>k.dir="auto");
+    kids[0].dir="auto";
     $("win").replaceChildren(...kids,reward);
   }
   chip("clarifyCost",clears,!cur||done||blur<=0);
@@ -258,7 +271,7 @@ async function findImage(it){
   if(it.url) return load(it.url);
   const local=await load(`./images/${it.id}.jpg`);
   if(local) return local;
-  for(const [page,site] of [[it.wiki,"en"],[it.ar,"ar"]]){
+  for(const [page,site] of [[it.wiki,"en"],[it.title_ar,"ar"]]){
     const url=await wikiImage(page,site);
     const ok=url && await load(url);
     if(ok) return ok;
@@ -291,7 +304,7 @@ async function next(){
 const norm = s => String(s||"").toLowerCase().normalize("NFKD")
   .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u0640ء]/g,"").replace(/ٱ/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
   .trim().replace(/\s+/g," ").replace(/^(the |ذا |ال)/,"").replace(/[^\p{L}\p{N}]/gu,"");
-const matches=(it,guess)=>{const g=norm(guess);return !!g&&[it.en,it.ar,...(it.aliases||[])].some(a=>a&&norm(a)===g)};
+const matches=(it,guess)=>{const g=norm(guess);return !!g&&[it.title_en,it.title_ar,it.said_ar,...(it.aliases||[])].some(a=>a&&norm(a)===g)};
 
 // One new clue per press: year, genre, director or creator, first letter.
 function hintList(){
@@ -462,9 +475,14 @@ async function loadRemote(){
     const r=await fetch(SUPABASE_URL+"/rest/v1/movies?select=*",{headers:{apikey:SUPABASE_ANON_KEY}});
     if(!r.ok) return;
     for(const m of await r.json()){
-      if(!m.title||!m.image_url||!["foreign","arabic","series"].includes(m.category)) continue;
+      const aliases=Array.isArray(m.aliases)?m.aliases:[];
+      const isAr=x=>/[\u0621-\u064a]/.test(x||"");
+      const title_en=[m.title_en,m.title,...aliases].find(x=>x&&!isAr(x));
+      const title_ar=[m.title_ar,m.title,...aliases].find(isAr);
+      // A question is added only when both titles exist.
+      if(!title_en||!title_ar||!m.image_url||!["foreign","arabic","series"].includes(m.category)) continue;
       const g=G.en.split("|").indexOf(m.genre);
-      items.push({id:"db"+m.id,cat:m.category,en:m.title,ar:m.title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??"",leadActor:m.lead_actor||"",leadActorAr:m.lead_actor_ar||"",aliases:Array.isArray(m.aliases)?m.aliases:[]});
+      items.push({id:"db"+m.id,cat:m.category,title_en,title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??"",leadActor:m.lead_actor||"",leadActorAr:m.lead_actor_ar||"",aliases});
     }
   }catch(e){}
 }
