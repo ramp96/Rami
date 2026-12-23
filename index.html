@@ -1,437 +1,419 @@
 <!DOCTYPE html>
-<!-- قاعدة البيانات: نفس جدول public.scores ودالة public.submit_score دون تغيير. -->
-<html lang="ar" dir="rtl">
+<!-- Database: uses the existing public.scores table and public.submit_score function unchanged. -->
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رمي صور</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rami</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#10343a;color:#f3fbf8;font:16px/1.6 Tahoma,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-main{max-width:520px;margin:auto;padding:12px 0 32px;text-align:center}
-h1{color:#ffb52e;margin:0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.row>*{flex:1}
-#filters button{flex:1 1 40%}
-button,input{font:inherit;min-height:46px;border-radius:12px;border:1px solid #3c7179;padding:8px 12px}
-button{background:#17454c;color:#f3fbf8;cursor:pointer}
-button.on,button.main{background:#ffb52e;color:#23180a}
-button:disabled,input:disabled{opacity:.45}
-input{width:100%;min-width:0;background:#fff;color:#10272b}
-.frame{position:relative;height:min(36vh,300px);min-height:190px;overflow:hidden;border:6px solid #ffb52e;border-radius:8px;background:#0b272c}
-#art,#art img,#cover{position:absolute;inset:0;width:100%;height:100%}
-#art img{object-fit:contain}
-.poster{height:100%;display:flex;flex-direction:column;justify-content:center;background:#1f5a63;font-size:1.3rem}
-.poster span{font-size:4rem}
-#cover{display:flex;align-items:center;justify-content:center;background:#0b272c}
-[hidden]{display:none!important}
-#modal{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
-#modal>div{background:#17454c;border-radius:16px;padding:16px;max-width:360px;width:100%}
-#modal button{width:100%;margin-top:8px}
-#timer{font-size:2rem;font-weight:700}
-#status{background:#0b272c;border-radius:8px;padding:6px 10px;margin:8px 0}
-#status.bad,.bad{color:#ff8a7a}
-li{display:flex;justify-content:space-between;border-bottom:1px solid #3c7179;padding:6px 0}
-ol{padding:0}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#17191f;--mu:#687082;--ln:#e3e6ec;--ac:#4f46e5;--ok:#0f8a5f;--no:#c93c3c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--tx:#eef0f4;--mu:#9aa3b2;--ln:#2a2f3a;--ac:#7c74ff;--ok:#3ccf91;--no:#ff7b7b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:20px 0 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:12px;min-height:46px;padding:8px 14px}
+button{cursor:pointer}button.on,button.main{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled,input:disabled{opacity:.4;cursor:default}
+input{flex:1 1 60%;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:1.4rem}.stats span,.mu{color:var(--mu);font-size:.85rem}
+#filters{flex-wrap:nowrap;overflow-x:auto}#filters button{white-space:nowrap;font-size:.9rem}
+.frame{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#111827}
+.frame img{width:100%;height:100%;object-fit:cover;transition:filter .3s}
+.riddle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:1.25rem;color:#fff;background:radial-gradient(circle at 20% 20%,#4f46e5,transparent 55%),radial-gradient(circle at 85% 80%,#0e7490,transparent 55%),#111827}
+#hints div{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--bg)}
+#msg{min-height:1.6em;margin-top:10px;text-align:center;font-weight:600;color:var(--ok)}#msg.bad{color:var(--no)}
+ol{margin:12px 0 0;padding:0;list-style:none;max-height:360px;overflow:auto}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
+#modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#modal>div{width:100%;max-width:360px;margin:0}#modal button{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
 <main>
-<h1>رمي صور</h1>
-<div id="status" role="status">جارٍ تشغيل اللعبة…</div>
-<div>نقاطك: <b id="score">0</b> | الرصيد للشراء: <b id="balance">0</b> | المفاتيح: <b id="keys">3</b></div>
-<div class="row"><button type="button" id="shop">شراء مفاتيح</button></div>
+<header><h1 data-t="title"></h1><select id="lang" aria-label="Language"></select></header>
+
+<section class="card">
+<div class="stats">
+<div><b id="score">0</b><span data-t="score"></span></div>
+<div><b id="balance">0</b><span data-t="balance"></span></div>
+<div><b id="keys">3</b><span data-t="keys"></span></div>
+</div>
+<div class="row"><button id="shop" type="button" data-t="shop"></button></div>
+</section>
+
 <div class="row" id="filters">
-<button type="button" data-f="all" class="on">الكل</button>
-<button type="button" data-f="movie-en">أفلام أجنبية</button>
-<button type="button" data-f="movie-ar">أفلام عربية</button>
-<button type="button" data-f="series">مسلسلات</button>
+<button type="button" data-f="all" class="on" data-t="all"></button>
+<button type="button" data-f="movie-ar" data-t="mar"></button>
+<button type="button" data-f="movie-en" data-t="men"></button>
+<button type="button" data-f="series" data-t="series"></button>
 </div>
-<div class="row" id="sub" hidden>
-<button type="button" data-f="series" class="on">كل المسلسلات</button>
-<button type="button" data-f="series-ar">عربية</button>
-<button type="button" data-f="series-en">أجنبية</button>
-</div>
-<div id="meta"></div>
-<div class="frame"><div id="art"></div><div id="cover">اضغط ابدأ</div></div>
-<div id="timer">45</div>
-<div id="source"></div>
-<div class="row">
-<button type="button" id="start" class="main">ابدأ</button>
-<button type="button" id="clear">توضيح الصورة</button>
-<button type="button" id="hint">تلميح</button>
-<button type="button" id="skip">كشف الإجابة</button>
-</div>
+
+<section class="card">
+<div class="frame" id="art"></div>
+<div id="credit" class="mu"></div>
 <div id="hints"></div>
+<div class="row">
+<button id="hint" type="button"></button>
+<button id="clear" type="button"></button>
+</div>
 <form id="form" class="row">
-<input id="answer" placeholder="اسم الفيلم أو المسلسل" autocomplete="off">
-<button id="check" class="main">تحقّق</button>
+<input id="answer" autocomplete="off">
+<button id="check" class="main" data-t="check"></button>
 </form>
 <div id="msg" role="status"></div>
-<div class="row"><button type="button" id="next">السؤال التالي</button></div>
-<h2>أفضل 100 لاعب</h2>
 <div class="row">
-<input id="name" maxlength="20" placeholder="اسمك في القائمة">
-<button type="button" id="save">حفظ وإرسال</button>
-<button type="button" id="reload">تحديث القائمة</button>
+<button id="reveal" type="button" data-t="reveal"></button>
+<button id="next" type="button" data-t="next"></button>
 </div>
+</section>
+
+<section class="card">
+<h2 data-t="board"></h2>
+<div class="row">
+<input id="name" maxlength="20">
+<button id="save" type="button" data-t="save"></button>
+</div>
+<div id="net" class="mu"></div>
 <ol id="top"></ol>
+<div class="row"><button id="reload" type="button" data-t="reload"></button></div>
+</section>
 </main>
-<div id="modal" hidden><div role="dialog" aria-modal="true" aria-label="شراء مفاتيح">
-<h2>شراء مفاتيح</h2>
-<button type="button" id="swap" class="main">3 مفاتيح مقابل 100 من رصيدك</button>
-<button type="button" id="trial">حزمة تجريبية: 3 مفاتيح مجاناً (مرة واحدة)</button>
-<p id="shopmsg">الشراء بمال حقيقي غير متاح، ويحتاج بوابة دفع وتحققاً من الخادم.</p>
-<button type="button" id="close">إغلاق</button>
+
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true">
+<h2 data-t="shop"></h2>
+<button id="swap" type="button" class="main" data-t="swap"></button>
+<button id="trial" type="button" data-t="trial"></button>
+<p class="mu" data-t="pay"></p>
+<button id="close" type="button" data-t="close"></button>
 </div></div>
-<script>
-function status(text, bad) {
-  var el = document.getElementById("status");
-  el.textContent = text;
-  el.className = bad ? "bad" : "";
-}
-window.addEventListener("error", function (e) { if (e.message) status("خطأ JavaScript: " + e.message + " (سطر " + e.lineno + ")", true); });
-window.addEventListener("unhandledrejection", function (e) { status("خطأ غير متوقع: " + (e.reason && e.reason.message || e.reason), true); });
-</script>
+
 <script>
 "use strict";
-const CONFIG = {
-  BRAND_NAME: "رمي صور",
-  SUPABASE_URL: "https://pviqxxemvheyrduenbtp.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG",
-  SECONDS: 45,
-  LEADERBOARD_ENABLED: false
+const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
+const LANGS = ["en","ar","es","fr","de","pt","it","tr","ru","ja"];
+const LANG_NAMES = ["English","العربية","Español","Français","Deutsch","Português","Italiano","Türkçe","Русский","日本語"];
+
+/* Each row follows the LANGS order. */
+const T = {
+title:["Picture Guess","رمي صور","Adivina la imagen","Devine l’image","Bilderraten","Adivinhe a imagem","Indovina l’immagine","Resmi Bil","Угадай кадр","画像クイズ"],
+score:["Score","النقاط","Puntos","Score","Punkte","Pontos","Punti","Puan","Очки","スコア"],
+balance:["Balance","الرصيد","Saldo","Solde","Guthaben","Saldo","Saldo","Bakiye","Баланс","残高"],
+keys:["Keys","المفاتيح","Llaves","Clés","Schlüssel","Chaves","Chiavi","Anahtar","Ключи","キー"],
+shop:["Get keys","شراء مفاتيح","Conseguir llaves","Obtenir des clés","Schlüssel holen","Obter chaves","Ottieni chiavi","Anahtar al","Получить ключи","キーを入手"],
+all:["All","الكل","Todo","Tout","Alle","Tudo","Tutto","Tümü","Все","すべて"],
+mar:["Arabic movies","أفلام عربية","Cine árabe","Films arabes","Arabische Filme","Filmes árabes","Film arabi","Arap filmleri","Арабские фильмы","アラブ映画"],
+men:["Foreign movies","أفلام أجنبية","Cine extranjero","Films étrangers","Internationale Filme","Filmes estrangeiros","Film stranieri","Yabancı filmler","Зарубежные фильмы","外国映画"],
+series:["Series","مسلسلات","Series","Séries","Serien","Séries","Serie TV","Diziler","Сериалы","ドラマ"],
+hint:["Hint","تلميح","Pista","Indice","Tipp","Dica","Indizio","İpucu","Подсказка","ヒント"],
+clear:["Sharpen","توضيح الصورة","Aclarar","Éclaircir","Schärfen","Nitidez","Nitidezza","Netleştir","Чётче","鮮明にする"],
+check:["Check","تحقّق","Comprobar","Vérifier","Prüfen","Verificar","Verifica","Kontrol et","Проверить","確認"],
+reveal:["Reveal answer","كشف الإجابة","Ver respuesta","Voir la réponse","Auflösen","Revelar resposta","Mostra risposta","Cevabı göster","Показать ответ","答えを見る"],
+next:["Next question","السؤال التالي","Siguiente","Question suivante","Nächste Frage","Próxima pergunta","Prossima domanda","Sonraki soru","Следующий вопрос","次の問題"],
+board:["Top 100","أفضل 100 لاعب","Top 100","Top 100","Top 100","Top 100","Top 100","İlk 100","Топ-100","トップ100"],
+save:["Save score","حفظ النقاط","Guardar","Enregistrer","Speichern","Salvar","Salva","Kaydet","Сохранить","保存"],
+reload:["Refresh","تحديث القائمة","Actualizar","Actualiser","Aktualisieren","Atualizar","Aggiorna","Yenile","Обновить","更新"],
+name:["Your name","اسمك","Tu nombre","Votre nom","Dein Name","Seu nome","Il tuo nome","Adın","Ваше имя","名前"],
+ph:["Movie or series title","اسم الفيلم أو المسلسل","Título de película o serie","Titre du film ou de la série","Film- oder Serientitel","Título do filme ou série","Titolo del film o serie","Film veya dizi adı","Название фильма или сериала","作品名"],
+swap:["3 keys for 100 points","3 مفاتيح مقابل 100 نقطة","3 llaves por 100 puntos","3 clés pour 100 points","3 Schlüssel für 100 Punkte","3 chaves por 100 pontos","3 chiavi per 100 punti","100 puana 3 anahtar","3 ключа за 100 очков","100ポイントでキー3個"],
+trial:["Trial pack: 3 free keys (once)","حزمة تجريبية: 3 مفاتيح مجاناً (مرة واحدة)","Paquete de prueba: 3 llaves gratis (una vez)","Pack d’essai : 3 clés gratuites (une fois)","Testpaket: 3 Gratisschlüssel (einmalig)","Pacote de teste: 3 chaves grátis (uma vez)","Pacchetto prova: 3 chiavi gratis (una volta)","Deneme paketi: 3 ücretsiz anahtar (bir kez)","Пробный набор: 3 ключа бесплатно (один раз)","お試し:キー3個無料(1回のみ)"],
+pay:["Real payments are not available: they need a payment gateway and server verification.","الدفع الحقيقي غير متاح، ويحتاج بوابة دفع وتحققاً من الخادم.","No hay pagos reales: requieren una pasarela de pago y verificación en el servidor.","Pas de paiement réel : il faut une passerelle de paiement et une vérification serveur.","Keine echten Zahlungen: Dafür braucht es ein Zahlungsgateway und Serverprüfung.","Sem pagamentos reais: exigem um gateway de pagamento e verificação no servidor.","Nessun pagamento reale: servono un gateway e la verifica sul server.","Gerçek ödeme yok: ödeme altyapısı ve sunucu doğrulaması gerekir.","Реальные платежи недоступны: нужен платёжный шлюз и проверка на сервере.","実際の決済は未対応です(決済ゲートウェイとサーバー検証が必要)。"],
+close:["Close","إغلاق","Cerrar","Fermer","Schließen","Fechar","Chiudi","Kapat","Закрыть","閉じる"],
+right:["Correct!","إجابة صحيحة!","¡Correcto!","Bravo !","Richtig!","Correto!","Esatto!","Doğru!","Верно!","正解!"],
+wrong:["Not quite, try again","ليست صحيحة، حاول مرة أخرى","No es correcto, inténtalo de nuevo","Raté, réessayez","Leider falsch, versuch es noch einmal","Não é isso, tente de novo","Sbagliato, riprova","Olmadı, tekrar dene","Неверно, попробуйте ещё","不正解です。もう一度"],
+answer:["Answer","الإجابة","Respuesta","Réponse","Antwort","Resposta","Risposta","Cevap","Ответ","答え"],
+nokeys:["Not enough keys","المفاتيح لا تكفي","No tienes llaves","Plus de clés","Keine Schlüssel","Sem chaves","Chiavi finite","Anahtar kalmadı","Нет ключей","キーがありません"],
+added:["3 keys added","أُضيفت 3 مفاتيح","3 llaves añadidas","3 clés ajoutées","3 Schlüssel erhalten","3 chaves adicionadas","3 chiavi aggiunte","3 anahtar eklendi","Добавлено 3 ключа","キーを3個追加しました"],
+done:["Already played: no points","سؤال لعبته سابقاً: دون نقاط","Ya jugada: sin puntos","Déjà joué : sans points","Schon gespielt: keine Punkte","Já jogada: sem pontos","Già giocata: niente punti","Daha önce oynandı: puan yok","Уже сыграно: без очков","プレイ済み:ポイントなし"],
+local:["Saved on this device","محفوظ على جهازك","Guardado en este dispositivo","Enregistré sur cet appareil","Auf diesem Gerät gespeichert","Salvo neste aparelho","Salvato su questo dispositivo","Bu cihaza kaydedildi","Сохранено на устройстве","この端末に保存しました"],
+synced:["Score sent","تم إرسال نقاطك","Puntuación enviada","Score envoyé","Punktestand gesendet","Pontuação enviada","Punteggio inviato","Puan gönderildi","Результат отправлен","スコアを送信しました"],
+short:["Name needs 2+ characters","الاسم يحتاج حرفين على الأقل","Mínimo 2 caracteres","2 caractères minimum","Mindestens 2 Zeichen","Mínimo 2 caracteres","Almeno 2 caratteri","En az 2 karakter","Минимум 2 символа","2文字以上必要です"],
+cast:["Starring","بطولة","Protagonista","Avec","Mit","Estrelando","Con","Oyuncu","В ролях","出演"],
+by:["By","إخراج/تأليف","De","De","Von","De","Di","Yapımcı/Yönetmen","Автор","制作"],
+/* genres */
+comedy:["Comedy","كوميديا","Comedia","Comédie","Komödie","Comédia","Commedia","Komedi","Комедия","コメディ"],
+drama:["Drama","دراما","Drama","Drame","Drama","Drama","Dramma","Dram","Драма","ドラマ"],
+history:["Historical","تاريخي","Histórico","Historique","Historienfilm","Histórico","Storico","Tarihi","Исторический","歴史"],
+romance:["Romance","رومانسي","Romance","Romance","Romanze","Romance","Romantico","Romantik","Мелодрама","恋愛"],
+scifi:["Science fiction","خيال علمي","Ciencia ficción","Science-fiction","Science-Fiction","Ficção científica","Fantascienza","Bilim kurgu","Фантастика","SF"],
+crime:["Crime","جريمة","Crimen","Policier","Krimi","Crime","Crime","Suç","Криминал","犯罪"],
+animation:["Animation","رسوم متحركة","Animación","Animation","Animation","Animação","Animazione","Animasyon","Мультфильм","アニメ"],
+spy:["Espionage","جاسوسية","Espionaje","Espionnage","Spionage","Espionagem","Spionaggio","Casusluk","Шпионский","スパイ"],
+fantasy:["Fantasy","فانتازيا","Fantasía","Fantasy","Fantasy","Fantasia","Fantasy","Fantastik","Фэнтези","ファンタジー"],
+thriller:["Thriller","إثارة","Suspense","Thriller","Thriller","Suspense","Thriller","Gerilim","Триллер","スリラー"],
+/* story clues */
+m1:["A standoff inside a giant government building","أحداثه داخل مجمع التحرير","Un encierro en un gran edificio oficial","Une prise d’otages dans une administration","Geiselnahme in einem Behördengebäude","Um impasse num prédio do governo","Un assedio in un palazzo governativo","Dev bir resmi binada rehine krizi","Захват здания госучреждения","巨大な役所で起こる立てこもり"],
+m2:["A blind man who refuses to live as one","بطله كفيف اسمه الشيخ حسني","Un ciego que se niega a vivir como tal","Un aveugle qui refuse de vivre comme tel","Ein Blinder, der nicht so leben will","Um cego que se recusa a viver como tal","Un cieco che rifiuta di vivere da cieco","Körlüğü kabullenmeyen bir adam","Слепой, не признающий слепоты","盲目を認めようとしない男"],
+m3:["A sultan marches to retake Jerusalem","سلطان يسير لاستعادة القدس","Un sultán marcha para recuperar Jerusalén","Un sultan marche pour reprendre Jérusalem","Ein Sultan zieht gegen Jerusalem","Um sultão marcha para retomar Jerusalém","Un sultano marcia per riprendere Gerusalemme","Bir sultan Kudüs’ü geri almak için yürür","Султан идёт отвоевать Иерусалим","エルサレム奪還に向かうスルタン"],
+m4:["An expatriate returns to Egypt","مغترب يعود إلى مصر","Un emigrante regresa a Egipto","Un expatrié rentre en Égypte","Ein Auswanderer kehrt nach Ägypten zurück","Um expatriado volta ao Egito","Un emigrato torna in Egitto","Bir gurbetçi Mısır’a döner","Эмигрант возвращается в Египет","海外からエジプトに戻る男"],
+m5:["Love aboard a doomed voyage","قصة حب على متن رحلة بحرية","Amor en un viaje condenado","Un amour lors d’une traversée tragique","Liebe auf einer Schicksalsfahrt","Amor numa viagem fatídica","Amore in un viaggio fatale","Kaderi belli bir yolculukta aşk","Любовь в роковом плавании","悲劇の航海で芽生える恋"],
+m6:["Dreams within dreams","أحلام داخل أحلام","Sueños dentro de sueños","Des rêves dans des rêves","Träume in Träumen","Sonhos dentro de sonhos","Sogni dentro sogni","Rüya içinde rüya","Сны внутри снов","夢の中の夢"],
+m7:["The Corleone family","عائلة كورليوني","La familia Corleone","La famille Corleone","Die Familie Corleone","A família Corleone","La famiglia Corleone","Corleone ailesi","Семья Корлеоне","コルレオーネ一家"],
+m8:["A cub named Simba","شبل اسمه سيمبا","Un cachorro llamado Simba","Un lionceau nommé Simba","Ein Junges namens Simba","Um filhote chamado Simba","Un cucciolo di nome Simba","Simba adında bir yavru","Львёнок по имени Симба","シンバという子ライオン"],
+s1:["Life in an old Damascus neighbourhood","حارة دمشقية قديمة","La vida en un viejo barrio de Damasco","La vie d’un vieux quartier de Damas","Leben in einem alten Viertel von Damaskus","A vida num velho bairro de Damasco","La vita in un vecchio quartiere di Damasco","Eski bir Şam mahallesi","Жизнь старого квартала Дамаска","ダマスカス旧市街の暮らし"],
+s2:["A Saudi Ramadan satire","ساخر سعودي رمضاني","Sátira saudí de Ramadán","Satire saoudienne du ramadan","Saudische Ramadan-Satire","Sátira saudita de Ramadã","Satira saudita del Ramadan","Suudi Ramazan hicvi","Саудовская сатира в Рамадан","ラマダン放送のサウジ風刺劇"],
+s3:["Decades of Egypt seen from a Cairo district","عقود من تاريخ مصر من حي قاهري","Décadas de Egipto desde un barrio de El Cairo","Des décennies d’Égypte depuis un quartier du Caire","Jahrzehnte Ägyptens aus einem Kairoer Viertel","Décadas do Egito vistas de um bairro do Cairo","Decenni d’Egitto da un quartiere del Cairo","Kahire’nin bir semtinden Mısır’ın onyılları","Десятилетия Египта глазами каирского квартала","カイロの一地区から見たエジプトの数十年"],
+s4:["A file from Egyptian intelligence","من ملفات المخابرات المصرية","Un archivo de la inteligencia egipcia","Un dossier du renseignement égyptien","Eine Akte des ägyptischen Geheimdienstes","Um arquivo da inteligência egípcia","Un dossier dei servizi egiziani","Mısır istihbaratından bir dosya","Дело египетской разведки","エジプト情報機関の実録"],
+s5:["A chemistry teacher changes careers","معلم كيمياء يغيّر مهنته","Un profesor de química cambia de oficio","Un prof de chimie change de métier","Ein Chemielehrer wechselt den Beruf","Um professor de química muda de ramo","Un prof di chimica cambia mestiere","Bir kimya öğretmeni meslek değiştirir","Учитель химии меняет профессию","転身する化学教師"],
+s6:["A fight for the Iron Throne","صراع على العرش الحديدي","La lucha por el Trono de Hierro","La lutte pour le Trône de fer","Kampf um den Eisernen Thron","A disputa pelo Trono de Ferro","La lotta per il Trono di Spade","Demir Taht kavgası","Борьба за Железный трон","鉄の王座をめぐる争い"],
+s7:["Six people in New York","ستة أشخاص في نيويورك","Seis personas en Nueva York","Six personnes à New York","Sechs Menschen in New York","Seis pessoas em Nova York","Sei persone a New York","New York’ta altı kişi","Шестеро в Нью-Йорке","ニューヨークの6人"],
+s8:["A heist in red jumpsuits","سطو ببدلات حمراء","Un atraco con monos rojos","Un braquage en combinaisons rouges","Ein Überfall in roten Overalls","Um assalto de macacões vermelhos","Una rapina in tute rosse","Kırmızı tulumlu soygun","Ограбление в красных комбинезонах","赤いつなぎの強盗団"]
 };
+
+/* [id, type, lang, accepted names (Arabic works: Arabic first, Latin second), year, genre, cast|by, person, TVmaze query] */
 const CATALOG = [
-  ["m_001","movie","ar","الإرهاب والكباب|Terrorism and Kebab",1992,"كوميديا","بطولة عادل إمام","تدور أحداثه في مجمع التحرير"],
-  ["m_002","movie","ar","الكيت كات|Kit Kat",1991,"دراما","بطولة محمود عبد العزيز","بطله كفيف اسمه الشيخ حسني"],
-  ["m_003","movie","ar","الناصر صلاح الدين|صلاح الدين|Saladin",1963,"تاريخي","إخراج يوسف شاهين","بطولة أحمد مظهر"],
-  ["m_004","movie","ar","عسل أسود|Asal Eswed",2010,"كوميديا","بطولة أحمد حلمي","مغترب يعود إلى مصر"],
-  ["m_005","movie","en","Titanic|تايتانك|تيتانيك",1997,"رومانسي","إخراج جيمس كاميرون","قصة حب على متن رحلة بحرية"],
-  ["m_006","movie","en","Inception|انسبشن|البداية",2010,"خيال علمي","إخراج كريستوفر نولان","أحلام داخل أحلام"],
-  ["m_007","movie","en","The Godfather|العراب|الأب الروحي",1972,"جريمة","بطولة مارلون براندو","عائلة كورليوني"],
-  ["m_008","movie","en","The Lion King|الأسد الملك|ليون كينج",1994,"رسوم متحركة","من إنتاج ديزني","شبل اسمه سيمبا"],
-  ["s_001","series","ar","باب الحارة|Bab Al Hara",2006,"دراما شامية","حارة دمشقية قديمة","من شخصياته أبو عصام"],
-  ["s_002","series","ar","طاش ما طاش|طاش|Tash Ma Tash",1993,"كوميديا","مسلسل سعودي رمضاني","عبدالله السدحان وناصر القصبي"],
-  ["s_003","series","ar","ليالي الحلمية",1987,"دراما","تأليف أسامة أنور عكاشة","شخصية سليم البدري"],
-  ["s_004","series","ar","رأفت الهجان",1988,"جاسوسية","بطولة محمود عبد العزيز","من ملفات المخابرات المصرية"],
-  ["s_005","series","en","Breaking Bad|بريكنج باد|بريكنغ باد",2008,"جريمة","معلم كيمياء","اسمه المستعار هايزنبرغ"],
-  ["s_006","series","en","Game of Thrones|صراع العروش|لعبة العروش",2011,"فانتازيا","عن روايات جورج مارتن","صراع على العرش الحديدي"],
-  ["s_007","series","en","Friends|فريندز|الأصدقاء",1994,"كوميديا","ستة أشخاص في نيويورك","مقهى سنترال بيرك"],
-  ["s_008","series","en","Money Heist|La Casa de Papel|لا كاسا دي بابيل|البروفيسور",2017,"إثارة","مسلسل إسباني","أقنعة دالي وبدلات حمراء"]
-// lang: "ar" عربي، "en" أجنبي
-].map(([id, type, lang, names, year, genre, h1, h2]) => ({
-  id, type, lang, year, genre, names: names.split("|"), hints: [h1, h2 + " (" + year + ")"]
-}));
+["m_001","movie","ar","الإرهاب والكباب|Terrorism and Kebab",1992,"comedy","cast","عادل إمام / Adel Emam"],
+["m_002","movie","ar","الكيت كات|Kit Kat",1991,"drama","cast","محمود عبد العزيز / Mahmoud Abdel Aziz"],
+["m_003","movie","ar","الناصر صلاح الدين|Saladin|صلاح الدين",1963,"history","by","يوسف شاهين / Youssef Chahine"],
+["m_004","movie","ar","عسل أسود|Asal Eswed",2010,"comedy","cast","أحمد حلمي / Ahmed Helmy"],
+["m_005","movie","en","Titanic|تايتانك|تيتانيك|Титаник|タイタニック",1997,"romance","by","James Cameron"],
+["m_006","movie","en","Inception|انسبشن|البداية|Origen|Начало|インセプション",2010,"scifi","by","Christopher Nolan"],
+["m_007","movie","en","The Godfather|العراب|الأب الروحي|El padrino|Le Parrain|Der Pate|O Poderoso Chefão|Il padrino|Baba|Крёстный отец|ゴッドファーザー",1972,"crime","cast","Marlon Brando"],
+["m_008","movie","en","The Lion King|الأسد الملك|ليون كينج|El rey león|Le Roi lion|Der König der Löwen|O Rei Leão|Il re leone|Aslan Kral|Король Лев|ライオン・キング",1994,"animation","by","Disney"],
+["s_001","series","ar","باب الحارة|Bab Al Hara",2006,"drama","by","بسام الملا / Bassam Al Mulla"],
+["s_002","series","ar","طاش ما طاش|Tash Ma Tash|طاش",1993,"comedy","cast","عبدالله السدحان، ناصر القصبي / Al-Sadhan, Al-Qasabi"],
+["s_003","series","ar","ليالي الحلمية|Layali El Helmeya",1987,"drama","by","أسامة أنور عكاشة / Osama Anwar Okasha"],
+["s_004","series","ar","رأفت الهجان|Raafat Al Haggan",1988,"spy","cast","محمود عبد العزيز / Mahmoud Abdel Aziz"],
+["s_005","series","en","Breaking Bad|بريكنج باد|بريكنغ باد|Во все тяжкие|ブレイキング・バッド",2008,"crime","cast","Bryan Cranston","breaking bad"],
+["s_006","series","en","Game of Thrones|صراع العروش|لعبة العروش|Juego de tronos|Игра престолов|ゲーム・オブ・スローンズ",2011,"fantasy","by","George R. R. Martin","game of thrones"],
+["s_007","series","en","Friends|فريندز|الأصدقاء|Друзья|フレンズ",1994,"comedy","cast","Jennifer Aniston","friends"],
+["s_008","series","en","Money Heist|La Casa de Papel|لا كاسا دي بابيل|البروفيسور|Haus des Geldes|La casa di carta|Бумажный дом|ペーパー・ハウス",2017,"thriller","cast","Álvaro Morte","money heist"]
+].map(([id,type,lang,names,year,genre,role,person,tv]) => ({id,type,lang,names:names.split("|"),year,genre,role,person,tv,story:id[0]+Number(id.slice(2))}));
 
-// اللقطات: ضع الملفات في images بأسماء مثل m_001.jpg أو m_001_2.jpg
-// ويمكنك إضافة روابط مباشرة تملك حق استخدامها هنا، مثل: m_001: ["https://..."]
+/* Direct image links you have the right to use, e.g. m_001: ["https://..."] */
 const EXTRA_IMAGES = {};
-const imagesFor = id => ["", "_2", "_3"].flatMap(n => ["jpg", "webp", "png"].map(t => "./images/" + id + n + "." + t))
-  .concat(EXTRA_IMAGES[id] || []);
-const $ = id => document.getElementById(id);
-const KEY = "rami_v1";
-const state = { id: "", name: "", score: 0, done: [], pending: false, keys: 3, spent: 0, trial: false };
-try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); }
-catch (e) { status("تعذّرت قراءة الحفظ المحلي، اللعبة تعمل دونه", true); }
-if (!Array.isArray(state.done)) state.done = [];
-state.score = Number(state.score) || 0;
-if (!state.id) state.id = "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
-  (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
-function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch (e) { status("تعذّر الحفظ المحلي في هذا المتصفح", true); }
-}
-const normalize = text => String(text).toLowerCase()
-  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-  .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىئ]/g, "ي")
-  .replace(/ؤ/g, "و").replace(/ء/g, "")
-  .replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ")
-  .map(w => w.replace(/^ال(?=.{2,})/, ""))
-  .filter(w => w !== "the").join("");
 
-let advance, lastId, clues = [], filter = "all", item, left, hints, clears, clock = null, over, token = 0;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const state = Object.assign({id:"",name:"",score:0,done:[],pending:false,keys:3,spent:0,trial:false}, store.get("rami_v1"));
+if (!Array.isArray(state.done)) state.done = [];
+if (!state.id) state.id = "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c/4).toString(16));
+const persist = () => store.set("rami_v1", state);
+
+let lang = LANGS.includes(store.get("rami_lang")) ? store.get("rami_lang") : "en";
+const t = k => T[k][LANGS.indexOf(lang)];
+
+let filter = "all", item = null, over = true, shown = 0, clears = 0, token = 0, timer, lastId, note = null, net = null;
 const seen = new Set();
 
-function wallet() {
+function say(key, bad, extra){ note = key ? [key,bad,extra] : null; paintNote(); }
+function paintNote(){
+  $("msg").textContent = note ? t(note[0]) + (note[2] ? " " + note[2]() : "") : "";
+  $("msg").className = note && note[1] ? "bad" : "";
+}
+function setNet(key){ net = key; $("net").textContent = key ? t(key) : ""; }
+
+function hintList(){
+  if (!item) return [];
+  const person = () => {
+    const parts = item.person.split(" / ");
+    return t(item.role) + ": " + (lang === "ar" ? parts[0] : parts[parts.length-1]);
+  };
+  const list = [() => t(item.genre) + " · " + item.year, person];
+  if (!$("art").querySelector(".riddle")) list.push(() => t(item.story));
+  return list;
+}
+function answerText(){
+  const n = item.names;
+  if (item.lang === "ar") return lang === "ar" ? n[0] : n[1];
+  return lang === "ar" ? n.find(x => /[\u0600-\u06FF]/.test(x)) || n[0] : n[0];
+}
+
+function render(){
+  const list = hintList();
   $("score").textContent = state.score;
   $("balance").textContent = Math.max(0, state.score - state.spent);
   $("keys").textContent = state.keys;
-  $("trial").disabled = state.trial;
   $("swap").disabled = state.score - state.spent < 100;
-}
-function useKey() {
-  if (state.keys < 1) { $("modal").hidden = false; return false; }
-  state.keys--;
-  persist();
-  wallet();
-  return true;
-}
-function sharpen() {
-  const level = Math.min(3, hints + clears);
-  $("art").style.filter = over || !$("art").querySelector("img") ? "none" : "blur(" + [20, 13, 7, 2][level] + "px)";
-  $("clear").disabled = !clock || level >= 3;
-}
-
-function say(text, bad) {
-  $("msg").textContent = text;
-  $("msg").className = bad ? "bad" : "";
+  $("trial").disabled = state.trial;
+  $("hints").replaceChildren(...list.slice(0,shown).map(f => { const d = document.createElement("div"); d.textContent = f(); return d; }));
+  $("hint").textContent = t("hint") + " (−1 " + t("keys") + ")";
+  $("clear").textContent = t("clear") + " (−1 " + t("keys") + ")";
+  const img = $("art").querySelector("img");
+  if (img) img.style.filter = over ? "none" : "blur(" + [18,11,6,2][clears] + "px)";
+  const riddle = $("art").querySelector(".riddle");
+  if (riddle && item) riddle.textContent = t(item.story);
+  $("answer").disabled = $("check").disabled = $("reveal").disabled = over;
+  $("hint").disabled = over || shown >= list.length;
+  $("clear").disabled = over || !img || clears >= 3;
 }
 
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  $("answer").placeholder = t("ph");
+  $("name").placeholder = t("name");
+  $("lang").value = lang;
+  render(); paintNote(); setNet(net);
+}
+
+/* Pictures: local files first, then your links, then TVmaze backdrops for foreign series. */
 const cache = new Map();
-function tryUrl(url) {
-  return new Promise(done => {
-    const img = new Image();
-    const t = setTimeout(() => done(null), 6000);
-    img.onload = () => { clearTimeout(t); done(img); };
-    img.onerror = () => { clearTimeout(t); done(null); };
-    img.src = url;
-  });
-}
-function probe(x) {
-  if (!cache.has(x.id)) cache.set(x.id, Promise.all(imagesFor(x.id).map(tryUrl)).then(list => {
-    const good = list.filter(Boolean);
-    if (!good.length) console.warn("[للمطور] لا توجد لقطة صالحة للسؤال " + x.id);
-    return good;
-  }));
-  return cache.get(x.id);
+const load = src => new Promise(done => {
+  const img = new Image();
+  const to = setTimeout(() => done(null), 5000);
+  img.onload = () => { clearTimeout(to); done(img); };
+  img.onerror = () => { clearTimeout(to); done(null); };
+  img.alt = ""; img.src = src;
+});
+async function findImage(x){
+  const local = ["","_2","_3"].flatMap(n => ["jpg","webp","png"].map(e => "./images/" + x.id + n + "." + e));
+  const mine = (await Promise.all(local.concat(EXTRA_IMAGES[x.id] || []).map(load))).filter(Boolean);
+  if (mine.length) return {img: mine[Math.floor(Math.random()*mine.length)], tv:false};
+  if (x.tv) try {
+    const res = await fetch("https://api.tvmaze.com/singlesearch/shows?embed=images&q=" + encodeURIComponent(x.tv), {signal: AbortSignal.timeout(6000)});
+    const data = await res.json();
+    const backs = data._embedded.images.filter(i => i.type === "background");
+    if (backs.length) {
+      const img = await load(backs[Math.floor(Math.random()*backs.length)].resolutions.original.url);
+      if (img) return {img, tv:true};
+    }
+  } catch {}
+  return null;
 }
 
-function setPlaying(on) {
-  $("answer").disabled = $("check").disabled = $("hint").disabled = $("skip").disabled = !on;
-}
-
-async function next() {
-  clearTimeout(advance);
-  clearInterval(clock);
-  clock = null;
-  over = true;
-  item = null;
+async function next(){
+  clearTimeout(timer);
   const mine = ++token;
-  const [type, lang] = filter.split("-");
-  const all = CATALOG.filter(x => (type === "all" || x.type === type) && (!lang || x.lang === lang));
-  $("next").className = "";
-  $("start").disabled = true;
-  setPlaying(false);
-  $("clear").disabled = true;
-  $("answer").value = "";
-  $("hints").textContent = "";
-  $("art").replaceChildren();
-  $("cover").hidden = false;
-  $("cover").textContent = "جارٍ تجهيز اللقطة…";
-  say("");
-  const found = await Promise.all(all.map(probe));
+  const all = CATALOG.filter(x => filter === "all" || (filter === "series" ? x.type === "series" : x.type + "-" + x.lang === filter));
+  let pool = all.filter(x => !seen.has(x.id) && !state.done.includes(x.id));
+  if (!pool.length) pool = all.filter(x => !state.done.includes(x.id));
+  if (!pool.length) pool = all;
+  if (pool.length > 1) pool = pool.filter(x => x.id !== lastId);
+  const chosen = pool[Math.floor(Math.random()*pool.length)];
+  item = null; over = true; shown = clears = 0;
+  $("answer").value = ""; $("art").replaceChildren(); $("credit").textContent = "";
+  say(); render();
+  if (!cache.has(chosen.id)) cache.set(chosen.id, findImage(chosen));
+  const found = await cache.get(chosen.id);
   if (mine !== token) return;
-  const withImage = all.filter((x, i) => found[i].length);
-  const base = withImage.length ? withImage : all;
-  let pool = base.filter(x => !state.done.includes(x.id) && !seen.has(x.id));
-  if (!pool.length) pool = base.filter(x => !state.done.includes(x.id));
-  if (!pool.length) pool = base;
-  const others = pool.filter(x => x.id !== lastId);
-  if (others.length) pool = others;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-  const shots = await probe(chosen);
-  if (mine !== token) return;
-  item = chosen;
-  lastId = item.id;
-  seen.add(item.id);
-  over = false;
-  left = CONFIG.SECONDS;
-  hints = clears = 0;
-  if (shots.length) {
-    const img = shots[Math.floor(Math.random() * shots.length)];
-    img.alt = "لقطة السؤال";
-    $("art").replaceChildren(img);
-    clues = item.hints;
-    $("source").textContent = "";
+  if (!found) cache.delete(chosen.id);
+  item = chosen; lastId = item.id; seen.add(item.id); over = false;
+  if (found) {
+    found.img.style.transition = "none";
+    $("art").replaceChildren(found.img);
+    if (found.tv) $("credit").textContent = "Image: TVmaze (CC BY-SA)";
   } else {
-    const riddle = document.createElement("div");
-    riddle.className = "poster";
-    riddle.textContent = item.hints[0];
-    $("art").replaceChildren(riddle);
-    clues = item.hints.slice(1);
-    $("source").textContent = "سؤال نصي: خمّن من الوصف";
+    const d = document.createElement("div"); d.className = "riddle"; $("art").replaceChildren(d);
   }
-  $("timer").textContent = left;
-  $("meta").textContent = (item.type === "movie" ? "فيلم" : "مسلسل") + (item.lang === "ar" ? " عربي" : " أجنبي") + "، " + item.genre;
-  $("cover").textContent = "اضغط ابدأ";
-  $("start").disabled = false;
-  if (state.done.includes(item.id)) say("جولة تدريبية: سبق أن لعبت هذا السؤال، دون نقاط");
-  sharpen();
+  if (state.done.includes(item.id)) say("done");
+  render();
+  if (found) { found.img.offsetWidth; found.img.style.transition = ""; }
 }
 
-function start() {
-  if (clock || over || !item) return;
-  $("cover").hidden = true;
-  $("start").disabled = true;
-  setPlaying(true);
-  const end = Date.now() + left * 1000;
-  clock = setInterval(() => {
-    left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    $("timer").textContent = left;
-    if (!left) finish("انتهى الوقت.", 0);
-  }, 250);
-  sharpen();
-}
-
-function finish(prefix, points) {
+function finish(win){
   if (over) return;
   over = true;
-  clearInterval(clock);
-  clock = null;
-  if (state.done.includes(item.id)) points = 0;
-  else state.done.push(item.id);
-  state.score += points;
-  if (points) state.pending = true;
+  const fresh = !state.done.includes(item.id);
+  const points = win && fresh ? Math.max(10, 50 - shown*10 - clears*5) : 0;
+  if (fresh) state.done.push(item.id);
+  if (points) { state.score += points; state.pending = true; }
   persist();
-  setPlaying(false);
-  $("cover").hidden = true;
-  $("start").disabled = true;
-  sharpen();
-  wallet();
-  $("next").className = "main";
-  say(prefix + " الإجابة: " + item.names[0] + (points ? " (+" + points + ")" : ""));
-  sync();
+  const current = item;
+  say(win ? "right" : "answer", false, () => current !== item ? "" : (win ? (points ? "+" + points + " · " : "") : ": ") + answerText());
+  render();
+  if (win) timer = setTimeout(next, 2500);
+  if (points) sync();
 }
 
-async function api(path, body) {
-  const abort = new AbortController();
-  const t = setTimeout(() => abort.abort(), 10000);
-  try {
-    const res = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/" + path, {
-      method: body ? "POST" : "GET",
-      headers: { apikey: CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: abort.signal
-    });
-    const text = await res.text();
-    if (!res.ok) throw new Error("خطأ " + res.status + " من Supabase: " + text.slice(0, 150));
-    return text ? JSON.parse(text) : null;
-  } catch (e) {
-    if (e.message.startsWith("خطأ")) throw e;
-    throw new Error("تعذّر الاتصال بـ Supabase (" + e.message + ")");
-  } finally {
-    clearTimeout(t);
-  }
-}
+const normalize = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[ىئ]/g,"ي").replace(/ؤ/g,"و").replace(/ء/g,"")
+  .replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").map(w => w.replace(/^ال(?=.{2,})/,"")).filter(w => w !== "the").join("");
 
-const code = e => (e.message.match(/^خطأ (\d+)/) || [])[1] ? " (خطأ " + e.message.match(/\d+/)[0] + ")" : " (الشبكة)";
-let sending = false;
-async function sync() {
-  if (!CONFIG.LEADERBOARD_ENABLED || sending || !state.pending) return;
-  if (state.name.length < 2) return status("اكتب اسمك واضغط حفظ لإرسال نقاطك");
+/* Supabase: every failure stays quiet; the score is kept locally and retried. */
+async function api(path, body){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    method: body ? "POST" : "GET",
+    headers: {apikey: SUPABASE_ANON_KEY, "Content-Type":"application/json"},
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+let sending = false, blockedUntil = 0;
+async function sync(){
+  if (sending || !state.pending || state.name.length < 2 || Date.now() < blockedUntil) return;
   sending = true;
-  const sent = { p_player: state.id, p_name: state.name, p_score: state.score };
-  let ok = false;
+  const sent = {p_player: state.id, p_name: state.name, p_score: state.score};
   try {
     await api("rpc/submit_score", sent);
-    ok = true;
     state.pending = state.score !== sent.p_score || state.name !== sent.p_name;
-    persist();
-    status("تم حفظ نقاطك");
-    loadTop();
+    persist(); setNet("synced"); loadTop();
   } catch (e) {
-    console.warn(e.message);
+    if (e.message === "HTTP 401") blockedUntil = Date.now() + 300000;
+    setNet("local");
   }
   sending = false;
-  if (ok && state.pending) sync();
 }
-
-async function loadTop() {
-  if (!CONFIG.LEADERBOARD_ENABLED) {
-    $("top").textContent = "الصدارة متوقفة مؤقتاً، نقاطك محفوظة على جهازك.";
-    return;
-  }
+function paintTop(rows){
+  $("top").replaceChildren(...rows.map((r,i) => {
+    const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b");
+    a.textContent = (i+1) + ". " + r.name; b.textContent = r.score;
+    li.append(a,b); return li;
+  }));
+}
+async function loadTop(){
   try {
     const rows = await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=100");
-    $("top").replaceChildren(...rows.map((r, i) => {
-      const li = document.createElement("li");
-      const a = document.createElement("span"), b = document.createElement("b");
-      a.textContent = (i + 1) + ". " + r.name;
-      b.textContent = r.score;
-      li.append(a, b);
-      return li;
-    }));
-  } catch (e) {
-    console.warn(e.message);
+    store.set("rami_top", rows); paintTop(rows);
+  } catch {
+    const cached = store.get("rami_top");
+    paintTop(cached && cached.length ? cached : state.name ? [{name: state.name, score: state.score}] : []);
+    setNet("local");
   }
 }
 
-$("start").onclick = start;
-$("next").onclick = next;
-$("skip").onclick = () => finish("تم الكشف.", 0);
-$("clear").onclick = () => {
-  if (!clock || !useKey()) return;
-  clears++;
-  if (!$("art").querySelector("img")) say("يبدأ الاسم بـ: " + item.names[0].slice(0, clears * 2) + "…");
-  sharpen();
-};
-$("hint").onclick = () => {
-  if (!clock || hints >= clues.length || !useKey()) return;
-  const line = document.createElement("div");
-  line.textContent = clues[hints++];
-  $("hints").append(line);
-  $("hint").disabled = hints >= clues.length;
-  sharpen();
-};
-$("form").onsubmit = e => {
-  e.preventDefault();
-  if (!clock) return;
-  const guess = normalize($("answer").value);
-  if (guess && item.names.some(n => normalize(n) === guess)) {
-    finish("✅ صح!", Math.max(10, 50 + left - hints * 20 - clears * 10));
-    advance = setTimeout(next, 2500);
-  }
-  else say("ليست صحيحة، حاول مرة أخرى", true);
-};
-document.querySelectorAll("#filters button, #sub button").forEach(btn => btn.onclick = () => {
-  const row = btn.parentElement;
-  filter = btn.dataset.f;
-  row.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === btn));
-  if (row.id === "filters") {
-    $("sub").hidden = filter !== "series";
-    $("sub").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === 0));
-  }
-  if (clock) finish("غيّرت القسم.", 0);
+$("lang").append(...LANGS.map((l,i) => new Option(LANG_NAMES[i], l)));
+$("lang").onchange = e => { lang = e.target.value; store.set("rami_lang", lang); applyLang(); };
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  /* leaving an open question forfeits its points, so filters can't be used to peek */
+  if (item && !over && (shown || clears)) { state.done.push(item.id); persist(); }
   next();
 });
+function spend(){
+  if (state.keys < 1) { say("nokeys", true); $("modal").hidden = false; return false; }
+  state.keys--; persist(); return true;
+}
+$("hint").onclick = () => { if (!over && shown < hintList().length && spend()) { shown++; render(); } };
+$("clear").onclick = () => { if (!over && clears < 3 && spend()) { clears++; render(); } };
+$("reveal").onclick = () => finish(false);
+$("next").onclick = next;
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (over) return;
+  const g = normalize($("answer").value);
+  if (g && item.names.some(n => normalize(n) === g)) finish(true); else say("wrong", true);
+};
 $("save").onclick = () => {
   const name = $("name").value.trim();
-  if (name.length < 2) return status("الاسم يحتاج حرفين على الأقل", true);
-  state.name = name;
-  state.pending = true;
-  persist();
-  if (!CONFIG.LEADERBOARD_ENABLED) status("حُفظ اسمك على جهازك");
-  sync();
+  if (name.length < 2) return setNet("short");
+  state.name = name; state.pending = true; blockedUntil = 0; persist(); setNet("local"); sync();
 };
-$("reload").onclick = loadTop;
-$("shop").onclick = () => { $("modal").hidden = false; };
-$("close").onclick = () => { $("modal").hidden = true; };
-function addKeys() {
-  state.keys += 3;
-  persist();
-  wallet();
-  $("modal").hidden = true;
-  status("أُضيفت 3 مفاتيح");
-}
-$("swap").onclick = () => {
-  if (state.score - state.spent < 100) return;
-  state.spent += 100;
-  addKeys();
-};
-$("trial").onclick = () => {
-  if (state.trial) return;
-  state.trial = true;
-  addKeys();
-};
-window.addEventListener("online", sync);
-setInterval(sync, 30000);
-wallet();
+$("reload").onclick = () => { blockedUntil = 0; loadTop(); sync(); };
+$("shop").onclick = () => $("modal").hidden = false;
+$("close").onclick = () => $("modal").hidden = true;
+function addKeys(){ state.keys += 3; persist(); $("modal").hidden = true; say("added"); render(); }
+$("swap").onclick = () => { if (state.score - state.spent >= 100) { state.spent += 100; addKeys(); } };
+$("trial").onclick = () => { if (!state.trial) { state.trial = true; addKeys(); } };
+
 $("name").value = state.name;
-persist();
-status("اللعبة جاهزة");
-next();
-loadTop().then(sync);
+persist(); applyLang(); next(); loadTop().then(sync);
+addEventListener("online", sync);
+setInterval(sync, 30000);
 </script>
 </body>
 </html>
