@@ -27,15 +27,29 @@ button:disabled{opacity:.4;cursor:default}
 .loading::after{content:"";position:absolute;inset:45% 45%;aspect-ratio:1;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 input{background:var(--bg);flex:1;min-width:0}
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:12px 8px 8px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.act{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:8px 6px;border-radius:14px;font-size:.86rem;white-space:nowrap;background:linear-gradient(180deg,#1c2233,var(--card));border-color:#2d3450}
+.act svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#a5b4fc}
+.act .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.act .chip{position:absolute;top:-10px;inset-inline-end:8px;font-size:.68rem;line-height:18px;padding:0 8px;border-radius:99px;background:#312e81;color:#e0e7ff;border:1px solid #6366f1;white-space:nowrap}
+.act .chip.is-free{background:#064e3b;color:#d1fae5;border-color:#10b981}
+.act.go{background:linear-gradient(135deg,#6366f1,#4f46e5);border-color:#818cf8;color:#fff}
+.act.go svg{color:#fff}
+html[dir=rtl] .act.go svg{transform:scaleX(-1)}
+.actor{text-align:center;font-weight:600;margin-top:-6px}
+.actor span{color:var(--mute);font-weight:400}
+#hintBox{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#hintBox li{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:.85rem}
+.win{background:#22c55e;color:#052e16;border-radius:16px;padding:14px;text-align:center;display:grid;gap:4px}
+.win strong{font-size:1.25rem;font-weight:800;line-height:1.4}
+.win .reward{justify-self:center;background:#052e16;color:#bbf7d0;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
+#msg:empty{display:none}
 #msg{min-height:1.6em;text-align:center;font-weight:600}
-#hintBox{color:var(--mute);text-align:center}
 dialog{margin:auto;width:min(92vw,400px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:20px}
 dialog::backdrop{background:#000b}
 dialog .box{display:grid;gap:12px}
 .pack{display:flex;justify-content:space-between;gap:12px;padding:16px}
 .note{color:var(--mute);font-size:.85rem}
-.badge{display:inline-block;font-size:.72rem;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 #top{list-style:none;padding:0;max-height:340px;overflow:auto}
 #top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
 #top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -61,17 +75,18 @@ dialog .box{display:grid;gap:12px}
   </nav>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden></div>
-    <p id="hintBox" hidden></p>
+    <p class="actor" id="actor" hidden></p>
+    <ul id="hintBox" hidden></ul>
     <form class="row" id="form">
       <input id="guess" autocomplete="off">
       <button class="primary" id="check" data-t="check"></button>
     </form>
-    <p id="msg" role="status"></p>
+    <div role="status"><div class="win" id="win" hidden></div><p id="msg"></p></div>
     <div class="actions">
-      <button id="clarify"><span data-t="clarify"></span> <span class="badge" id="clarifyCost"></span></button>
-      <button id="hint"><span data-t="hint"></span> <span class="badge" id="hintCost"></span></button>
-      <button id="reveal" data-t="reveal"></button>
-      <button id="next" data-t="next"></button>
+      <button type="button" class="act" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.800 1-2.300A7 7 0 0 0 12 2z"/></svg><span class="lbl" data-t="hint"></span><span class="chip" id="hintCost" dir="ltr"></span></button>
+      <button type="button" class="act" id="clarify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" data-t="clarify"></span><span class="chip" id="clarifyCost" dir="ltr"></span></button>
+      <button type="button" class="act" id="reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.500l3 3 5-6"/></svg><span class="lbl" data-t="reveal"></span></button>
+      <button type="button" class="act go" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="lbl" data-t="next"></span></button>
     </div>
   </section>
   <section class="card" aria-labelledby="boardTitle">
@@ -113,36 +128,42 @@ ru:["Русский","Ключи","Купить ключи","Все","Заруб
 ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","最初の文字"]
 };
 const G = {
-en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي",
-es:"Ciencia ficción|Drama|Crimen|Comedia|Suspense|Misterio|Historia",fr:"Science-fiction|Drame|Policier|Comédie|Thriller|Mystère|Histoire",
-de:"Science-Fiction|Drama|Krimi|Komödie|Thriller|Mystery|Historie",pt:"Ficção científica|Drama|Crime|Comédia|Suspense|Mistério|História",
-it:"Fantascienza|Drammatico|Crimine|Commedia|Thriller|Mistero|Storico",tr:"Bilim kurgu|Dram|Suç|Komedi|Gerilim|Gizem|Tarih",
-ru:"Фантастика|Драма|Криминал|Комедия|Триллер|Мистика|История",ja:"SF|ドラマ|犯罪|コメディ|スリラー|ミステリー|歴史"
+en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History|War|Horror",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي|حرب|رعب",
+es:"Ciencia ficción|Drama|Crimen|Comedia|Suspense|Misterio|Historia|Bélica|Terror",fr:"Science-fiction|Drame|Policier|Comédie|Thriller|Mystère|Histoire|Guerre|Horreur",
+de:"Science-Fiction|Drama|Krimi|Komödie|Thriller|Mystery|Historie|Krieg|Horror",pt:"Ficção científica|Drama|Crime|Comédia|Suspense|Mistério|História|Guerra|Terror",
+it:"Fantascienza|Drammatico|Crimine|Commedia|Thriller|Mistero|Storico|Guerra|Horror",tr:"Bilim kurgu|Dram|Suç|Komedi|Gerilim|Gizem|Tarih|Savaş|Korku",
+ru:"Фантастика|Драма|Криминал|Комедия|Триллер|Мистика|История|Военный|Ужасы",ja:"SF|ドラマ|犯罪|コメディ|スリラー|ミステリー|歴史|戦争|ホラー"
 };
-// [id, category, English title, Arabic title, Wikipedia page, year, genre index, director/creator]
+// [id, category, English title, Arabic title, Wikipedia page, year, genre index, director/creator, leadActor, leadActor (ar), director (ar), aliases]
 const items = [
-["f1","foreign","Inception","استهلال","Inception",2010,0,"Christopher Nolan"],
-["f2","foreign","Interstellar","بين النجوم","Interstellar (film)",2014,0,"Christopher Nolan"],
-["f3","foreign","The Matrix","المصفوفة","The Matrix",1999,0,"The Wachowskis"],
-["f4","foreign","Titanic","تيتانيك","Titanic (1997 film)",1997,1,"James Cameron"],
-["f5","foreign","The Godfather","العراب","The Godfather",1972,2,"Francis Ford Coppola"],
-["f6","foreign","Joker","الجوكر","Joker (2019 film)",2019,4,"Todd Phillips"],
-["a1","arabic","The Blue Elephant","الفيل الأزرق","The Blue Elephant (2014 film)",2014,4,"Marwan Hamed"],
-["a2","arabic","The Yacoubian Building","عمارة يعقوبيان","The Yacoubian Building (film)",2006,1,"Marwan Hamed"],
-["a3","arabic","Terrorism and Kebab","الإرهاب والكباب","Terrorism and Kebab",1992,3,"Sherif Arafa"],
-["a4","arabic","Capernaum","كفرناحوم","Capernaum (film)",2018,1,"Nadine Labaki"],
-["a5","arabic","Wadjda","وجدة","Wadjda",2012,1,"Haifaa al-Mansour"],
-["a6","arabic","Theeb","ذيب","Theeb",2014,4,"Naji Abu Nowar"],
-["a7","arabic","Saladin","الناصر صلاح الدين","Saladin the Victorious",1963,6,"Youssef Chahine"],
-["s1","series","Breaking Bad","بريكنغ باد","Breaking Bad",2008,2,"Vince Gilligan"],
-["s2","series","Stranger Things","أشياء غريبة","Stranger Things",2016,0,"The Duffer Brothers"],
-["s3","series","Money Heist","البروفيسور","Money Heist",2017,2,"Álex Pina"],
-["s4","series","Dark","دارك","Dark (TV series)",2017,5,"Baran bo Odar"],
-["s5","series","Paranormal","ما وراء الطبيعة","Paranormal (TV series)",2020,5,"Amr Salama"]
-].map(([id,cat,en,ar,wiki,year,genre,by])=>({id,cat,en,ar,wiki,year,genre,by}));
+["f1","foreign","Inception","استهلال","Inception",2010,0,"Christopher Nolan","Leonardo DiCaprio", "ليوناردو دي كابريو", "كريستوفر نولان", ["inception", "استهلال", "البداية", "انسبشن", "إنسيبشن", "انسيبشن"]],
+["f2","foreign","Interstellar","بين النجوم","Interstellar (film)",2014,0,"Christopher Nolan","Matthew McConaughey", "ماثيو ماكونهي", "كريستوفر نولان", ["interstellar", "inter stellar", "بين النجوم", "انترستيلر", "إنترستيلر", "انترستلر"]],
+["f3","foreign","The Matrix","المصفوفة","The Matrix",1999,0,"The Wachowskis","Keanu Reeves", "كيانو ريفز", "الأخوات واتشوسكي", ["matrix", "the matrix", "ماتركس", "ذا ماتركس", "ماتريكس", "ذا ماتريكس", "المصفوفة"]],
+["f4","foreign","Titanic","تيتانيك","Titanic (1997 film)",1997,1,"James Cameron","Leonardo DiCaprio", "ليوناردو دي كابريو", "جيمس كاميرون", ["titanic", "تيتانيك", "تايتانيك", "تيتانك", "تايتنك"]],
+["f5","foreign","The Godfather","العراب","The Godfather",1972,2,"Francis Ford Coppola","Marlon Brando", "مارلون براندو", "فرانسيس فورد كوبولا", ["godfather", "the godfather", "god father", "العراب", "الأب الروحي", "ذا جودفاذر", "جودفاذر", "قودفاذر"]],
+["f6","foreign","Joker","الجوكر","Joker (2019 film)",2019,4,"Todd Phillips","Joaquin Phoenix", "واكين فينيكس", "تود فيليبس", ["joker", "the joker", "الجوكر", "جوكر"]],
+["a1","arabic","The Blue Elephant","الفيل الأزرق","The Blue Elephant (2014 film)",2014,4,"Marwan Hamed","Karim Abdel Aziz", "كريم عبد العزيز", "مروان حامد", ["the blue elephant", "blue elephant", "el feel el azraq", "al fil al azraq", "الفيل الأزرق"]],
+["a2","arabic","The Yacoubian Building","عمارة يعقوبيان","The Yacoubian Building (film)",2006,1,"Marwan Hamed","Adel Imam", "عادل إمام", "مروان حامد", ["the yacoubian building", "yacoubian building", "yacoubian", "omaret yacoubian", "عمارة يعقوبيان", "عمارة يعقوبين", "يعقوبيان"]],
+["a3","arabic","Terrorism and Kebab","الإرهاب والكباب","Terrorism and Kebab",1992,3,"Sherif Arafa","Adel Imam", "عادل إمام", "شريف عرفة", ["terrorism and kebab", "terrorism and barbecue", "al irhab wal kabab", "الإرهاب والكباب", "ارهاب وكباب"]],
+["a4","arabic","Capernaum","كفرناحوم","Capernaum (film)",2018,1,"Nadine Labaki","Zain Al Rafeea", "زين الرفيع", "نادين لبكي", ["capernaum", "capharnaum", "cafarnaum", "كفرناحوم", "كفر ناحوم"]],
+["a5","arabic","Wadjda","وجدة","Wadjda",2012,1,"Haifaa al-Mansour","Waad Mohammed", "وعد محمد", "هيفاء المنصور", ["wadjda", "wajda", "وجدة"]],
+["a6","arabic","Theeb","ذيب","Theeb",2014,4,"Naji Abu Nowar","Jacir Eid", "جاسر عيد", "ناجي أبو نوار", ["theeb", "dheeb", "wolf", "ذيب"]],
+["a7","arabic","Saladin","الناصر صلاح الدين","Saladin the Victorious",1963,7,"Youssef Chahine","Ahmed Mazhar", "أحمد مظهر", "يوسف شاهين", ["saladin", "saladin the victorious", "al nasser salah el din", "الناصر صلاح الدين", "صلاح الدين", "الناصر"]],
+["s1","series","Breaking Bad","بريكنغ باد","Breaking Bad",2008,2,"Vince Gilligan","Bryan Cranston", "براين كرانستون", "فينس غيليغان", ["breaking bad", "بريكنغ باد", "بريكينغ باد", "بريكنج باد", "بريكينج باد", "بريكنق باد"]],
+["s2","series","Stranger Things","أشياء غريبة","Stranger Things",2016,0,"The Duffer Brothers","Millie Bobby Brown", "ميلي بوبي براون", "الأخوان دافر", ["stranger things", "أشياء غريبة", "سترينجر ثينقز", "سترينجر ثينجز", "سترينجر ثينغز"]],
+["s3","series","Money Heist","البروفيسور","Money Heist",2017,2,"Álex Pina","Álvaro Morte", "ألفارو مورتي", "أليكس بينا", ["money heist", "la casa de papel", "casa de papel", "البروفيسور", "لا كاسا دي بابيل", "لا كاسا دي بابل", "البيت الورقي", "بيت من ورق"]],
+["s4","series","Dark","دارك","Dark (TV series)",2017,5,"Baran bo Odar","Louis Hofmann", "لويس هوفمان", "باران بو أودار", ["dark", "دارك"]],
+["s5","series","Paranormal","ما وراء الطبيعة","Paranormal (TV series)",2020,8,"Amr Salama","Ahmed Amin", "أحمد أمين", "عمرو سلامة", ["paranormal", "ما وراء الطبيعة", "ما ورا الطبيعة", "ما وراء الطبيعه"]]
+].map(([id,cat,en,ar,wiki,year,genre,by,leadActor,leadActorAr,byAr,aliases])=>({id,cat,en,ar,wiki,year,genre,by,byAr,leadActor,leadActorAr,aliases}));
 
+// [lead actor, director, creator]
+const X = {
+en:["Starring","Director","Creator"],ar:["بطولة","المخرج","صاحب الفكرة"],es:["Protagonista","Director","Creador"],
+fr:["Avec","Réalisation","Création"],de:["Hauptrolle","Regie","Idee"],pt:["Estrelando","Direção","Criação"],
+it:["Con","Regia","Ideatore"],tr:["Başrol","Yönetmen","Yaratıcı"],ru:["В главной роли","Режиссёр","Создатель"],ja:["主演","監督","制作者"]
+};
 const $ = id => document.getElementById(id);
-let lang="ar", filter="all", cur=null, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
+let lang="ar", filter="all", cur=null, earned=false, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
 let keys=3;
 try{const v=localStorage.getItem("cb_keys"); if(v!==null) keys=Math.max(0,parseInt(v,10)||0)}catch(e){}
 
@@ -159,12 +180,28 @@ function render(){
   $("guess").setAttribute("aria-label",t("ph"));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
   $("keys").textContent=keys;
-  $("msg").textContent=status ? t(status)+(status==="answer"?": "+title():"") : "";
+  $("msg").textContent=status&&status!=="ok" ? t(status)+(status==="answer"?": "+title():"") : "";
+  const ar=lang==="ar";
+  $("actor").hidden=!cur||!cur.leadActor;
+  if(cur&&cur.leadActor){
+    const label=document.createElement("span");label.textContent=X[lang][0]+": ";
+    $("actor").replaceChildren(label,(ar&&cur.leadActorAr)||cur.leadActor);
+  }
   const list=cur?hintList():[];
   $("hintBox").hidden=!hints||!cur;
-  $("hintBox").textContent=list.slice(0,hints).join(" • ");
-  $("clarifyCost").textContent=clears?t("cost"):t("free");
-  $("hintCost").textContent=hints?t("cost"):t("free");
+  $("hintBox").replaceChildren(...list.slice(0,hints).map(x=>el("li",x)));
+  $("win").hidden=status!=="ok"||!cur;
+  if(!$("win").hidden){
+    const names=ar?[cur.ar||cur.en,cur.en]:[cur.en,cur.ar];
+    const kids=[el("span","✓ "+t("ok").split(/[!！]/)[0]),el("strong",names[0])];
+    if(names[1]&&names[1]!==names[0]) kids.push(el("strong",names[1]));
+    const reward=el("span","+1 🔑"+(earned?"  |  +"+earned+" ⭐":""));
+    reward.className="reward";reward.dir="auto";
+    kids.forEach(k=>k.dir="auto");
+    $("win").replaceChildren(...kids,reward);
+  }
+  chip("clarifyCost",clears,!cur||done||blur<=0);
+  chip("hintCost",hints,!cur||done||hints>=list.length);
   $("score").textContent=me.score;
   $("name").placeholder=t("name");
   $("name").setAttribute("aria-label",t("name"));
@@ -176,6 +213,14 @@ function render(){
   $("pic").style.transform=blur?"scale(1.04)":"none";
 }
 
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+function chip(id,used,off){
+  const c=$(id);
+  c.hidden=off;
+  c.textContent=used?"−1 🔑":t("free");
+  c.classList.toggle("is-free",!used);
+  c.parentElement.title=used?t("cost"):t("free");
+}
 function setKeys(n){keys=n; try{localStorage.setItem("cb_keys",n)}catch(e){}}
 function spend(n){
   if(keys<n){status="need";render();return false}
@@ -213,7 +258,7 @@ async function findImage(it){
 
 async function next(){
   const my=++token;
-  cur=null;done=false;hints=0;clears=0;blur=7;status="";
+  cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
@@ -232,22 +277,30 @@ async function next(){
   $("frame").classList.remove("loading");status="empty";render();
 }
 
+// Ignores case, hamzas, tashkeel, tatweel, punctuation, extra spaces and a leading "the" / "ال".
 const norm = s => String(s||"").toLowerCase().normalize("NFKD")
-  .replace(/[\u0300-\u036f\u064b-\u065f]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
-  .replace(/^(the |ال)/,"").replace(/[^\p{L}\p{N}]/gu,"");
+  .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u0640ء]/g,"").replace(/ٱ/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .trim().replace(/\s+/g," ").replace(/^(the |ذا |ال)/,"").replace(/[^\p{L}\p{N}]/gu,"");
+const matches=(it,guess)=>{const g=norm(guess);return !!g&&[it.en,it.ar,...(it.aliases||[])].some(a=>a&&norm(a)===g)};
 
+// One new clue per press: year, genre, director or creator, first letter.
 function hintList(){
-  const first=[cur.year,G[lang].split("|")[cur.genre]].filter(Boolean).join(" | ");
-  return [first,cur.by,t("first")+": "+Array.from(title())[0]].filter(Boolean);
+  const by=(lang==="ar"&&cur.byAr)||cur.by;
+  return [
+    cur.year&&"📅 "+cur.year,
+    G[lang].split("|")[cur.genre]&&"🎭 "+G[lang].split("|")[cur.genre],
+    by&&"🎬 "+X[lang][cur.cat==="series"?2:1]+": "+by,
+    "🔤 "+t("first")+": "+Array.from(title())[0]
+  ].filter(Boolean);
 }
 
 function finish(msg){done=true;blur=0;status=msg;render()}
 
 $("form").onsubmit=e=>{
   e.preventDefault();
-  const g=norm($("guess").value);
-  if(!cur||done||!g) return;
-  if([cur.en,cur.ar].some(a=>a&&norm(a)===g)){setKeys(keys+1);award();finish("ok")}
+  const g=$("guess").value;
+  if(!cur||done||!norm(g)) return;
+  if(matches(cur,g)){setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
 $("clarify").onclick=()=>{if(!clears||spend(1)){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
@@ -318,7 +371,7 @@ async function loadRemote(){
     for(const m of await r.json()){
       if(!m.title||!m.image_url||!["foreign","arabic","series"].includes(m.category)) continue;
       const g=G.en.split("|").indexOf(m.genre);
-      items.push({id:"db"+m.id,cat:m.category,en:m.title,ar:m.title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??""});
+      items.push({id:"db"+m.id,cat:m.category,en:m.title,ar:m.title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??"",leadActor:m.lead_actor||"",leadActorAr:m.lead_actor_ar||"",aliases:Array.isArray(m.aliases)?m.aliases:[]});
     }
   }catch(e){}
 }
