@@ -17,13 +17,16 @@ button{background:#17454c;color:#f3fbf8;cursor:pointer}
 button.on,button.main{background:#ffb52e;color:#23180a}
 button:disabled,input:disabled{opacity:.45}
 input{width:100%;min-width:0;background:#fff;color:#10272b}
-.frame{position:relative;aspect-ratio:4/3;overflow:hidden;border:6px solid #ffb52e;border-radius:8px;background:#0b272c}
+.frame{position:relative;height:min(36vh,300px);min-height:190px;overflow:hidden;border:6px solid #ffb52e;border-radius:8px;background:#0b272c}
 #art,#art img,#cover{position:absolute;inset:0;width:100%;height:100%}
 #art img{object-fit:contain}
 .poster{height:100%;display:flex;flex-direction:column;justify-content:center;background:#1f5a63;font-size:1.3rem}
 .poster span{font-size:4rem}
 #cover{display:flex;align-items:center;justify-content:center;background:#0b272c}
 [hidden]{display:none!important}
+#modal{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal>div{background:#17454c;border-radius:16px;padding:16px;max-width:360px;width:100%}
+#modal button{width:100%;margin-top:8px}
 #timer{font-size:2rem;font-weight:700}
 #status{background:#0b272c;border-radius:8px;padding:6px 10px;margin:8px 0}
 #status.bad,.bad{color:#ff8a7a}
@@ -35,7 +38,8 @@ ol{padding:0}
 <main>
 <h1>رمي صور</h1>
 <div id="status" role="status">جارٍ تشغيل اللعبة…</div>
-<div>نقاطك: <b id="score">0</b></div>
+<div>نقاطك: <b id="score">0</b> | الرصيد للشراء: <b id="balance">0</b> | المفاتيح: <b id="keys">3</b></div>
+<div class="row"><button type="button" id="shop">شراء مفاتيح</button></div>
 <div class="row" id="filters">
 <button type="button" data-f="all" class="on">الكل</button>
 <button type="button" data-f="movie">أفلام</button>
@@ -66,6 +70,13 @@ ol{padding:0}
 </div>
 <ol id="top"></ol>
 </main>
+<div id="modal" hidden><div role="dialog" aria-modal="true" aria-label="شراء مفاتيح">
+<h2>شراء مفاتيح</h2>
+<button type="button" id="swap" class="main">3 مفاتيح مقابل 100 من رصيدك</button>
+<button type="button" id="trial">حزمة تجريبية: 3 مفاتيح مجاناً (مرة واحدة)</button>
+<p id="shopmsg">الشراء بمال حقيقي غير متاح، ويحتاج بوابة دفع وتحققاً من الخادم.</p>
+<button type="button" id="close">إغلاق</button>
+</div></div>
 <script>
 function status(text, bad) {
   var el = document.getElementById("status");
@@ -107,7 +118,7 @@ const CATALOG = [
 
 const $ = id => document.getElementById(id);
 const KEY = "rami_v1";
-const state = { id: "", name: "", score: 0, done: [], pending: false };
+const state = { id: "", name: "", score: 0, done: [], pending: false, keys: 3, spent: 0, trial: false };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); }
 catch (e) { status("تعذّرت قراءة الحفظ المحلي، اللعبة تعمل دونه", true); }
 if (!Array.isArray(state.done)) state.done = [];
@@ -129,9 +140,23 @@ const normalize = text => String(text).toLowerCase()
 let filter = "all", item, left, hints, clears, clock = null, over, token = 0;
 const seen = new Set();
 
+function wallet() {
+  $("score").textContent = state.score;
+  $("balance").textContent = Math.max(0, state.score - state.spent);
+  $("keys").textContent = state.keys;
+  $("trial").disabled = state.trial;
+  $("swap").disabled = state.score - state.spent < 100;
+}
+function useKey() {
+  if (state.keys < 1) { $("modal").hidden = false; return false; }
+  state.keys--;
+  persist();
+  wallet();
+  return true;
+}
 function sharpen() {
   const level = Math.min(3, hints + clears);
-  $("art").style.filter = over ? "none" : "blur(" + [20, 13, 7, 2][level] + "px)";
+  $("art").style.filter = over || !$("art").querySelector("img") ? "none" : "blur(" + [20, 13, 7, 2][level] + "px)";
   $("clear").disabled = !clock || level >= 3;
 }
 
@@ -156,6 +181,7 @@ function loadImage() {
       if (mine !== token) return;
       $("art").replaceChildren(img);
       $("source").textContent = "";
+      sharpen();
     };
     img.onerror = () => attempt(i + 1);
     img.src = "./images/" + current.id + "." + types[i];
@@ -182,6 +208,7 @@ function next() {
   clearInterval(clock);
   clock = null;
   over = false;
+  $("next").className = "";
   const all = CATALOG.filter(x => filter === "all" || x.type === filter);
   let pool = all.filter(x => !state.done.includes(x.id) && !seen.has(x.id));
   if (!pool.length) pool = all.filter(x => !state.done.includes(x.id));
@@ -232,7 +259,8 @@ function finish(prefix, points) {
   $("cover").hidden = true;
   $("start").disabled = true;
   sharpen();
-  $("score").textContent = state.score;
+  wallet();
+  $("next").className = "main";
   say(prefix + " الإجابة: " + item.names[0] + (points ? " (+" + points + ")" : ""));
   sync();
 }
@@ -298,9 +326,14 @@ async function loadTop() {
 $("start").onclick = start;
 $("next").onclick = next;
 $("skip").onclick = () => finish("تم الكشف.", 0);
-$("clear").onclick = () => { clears++; sharpen(); };
+$("clear").onclick = () => {
+  if (!clock || !useKey()) return;
+  clears++;
+  if (!$("art").querySelector("img")) say("يبدأ الاسم بـ: " + item.names[0].slice(0, clears * 2) + "…");
+  sharpen();
+};
 $("hint").onclick = () => {
-  if (hints >= 2) return;
+  if (!clock || hints >= 2 || !useKey()) return;
   const line = document.createElement("div");
   line.textContent = item.hints[hints++];
   $("hints").append(line);
@@ -311,7 +344,7 @@ $("form").onsubmit = e => {
   e.preventDefault();
   if (!clock) return;
   const guess = normalize($("answer").value);
-  if (guess && item.names.some(n => normalize(n) === guess)) finish("صحيح!", Math.max(10, 50 + left - hints * 20 - clears * 10));
+  if (guess && item.names.some(n => normalize(n) === guess)) finish("✅ صح! اضغط «السؤال التالي».", Math.max(10, 50 + left - hints * 20 - clears * 10));
   else say("ليست صحيحة، حاول مرة أخرى", true);
 };
 document.querySelectorAll("#filters button").forEach(btn => btn.onclick = () => {
@@ -329,9 +362,28 @@ $("save").onclick = () => {
   sync();
 };
 $("reload").onclick = loadTop;
+$("shop").onclick = () => { $("modal").hidden = false; };
+$("close").onclick = () => { $("modal").hidden = true; };
+function addKeys() {
+  state.keys += 3;
+  persist();
+  wallet();
+  $("modal").hidden = true;
+  status("أُضيفت 3 مفاتيح");
+}
+$("swap").onclick = () => {
+  if (state.score - state.spent < 100) return;
+  state.spent += 100;
+  addKeys();
+};
+$("trial").onclick = () => {
+  if (state.trial) return;
+  state.trial = true;
+  addKeys();
+};
 window.addEventListener("online", sync);
 setInterval(sync, 30000);
-$("score").textContent = state.score;
+wallet();
 $("name").value = state.name;
 persist();
 status("اللعبة جاهزة");
