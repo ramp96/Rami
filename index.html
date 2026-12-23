@@ -40,6 +40,11 @@ html[dir=rtl] .act.go svg{transform:scaleX(-1)}
 .actor span{color:var(--mute);font-weight:400}
 #hintBox{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #hintBox li{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:.85rem}
+#hintBox li.letters{flex-basis:100%;min-width:0;grid-template-columns:minmax(0,1fr);border-radius:16px;padding:10px 8px;display:grid;gap:6px;justify-items:center}
+.pattern{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;max-width:100%}
+.word{display:flex;gap:3px;max-width:100%;min-width:0}
+.cell{width:1.5em;min-width:0;flex:0 1 auto;height:2em;display:grid;place-items:center;border-bottom:2px solid currentColor;font-weight:800;font-size:1.05rem;line-height:1}
+.punct{align-self:center;font-weight:800}
 .win{background:#22c55e;color:#052e16;border-radius:16px;padding:14px;text-align:center;display:grid;gap:4px}
 .win strong{font-size:1.25rem;font-weight:800;line-height:1.4}
 .win .reward{justify-self:center;background:#052e16;color:#bbf7d0;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
@@ -127,18 +132,18 @@ const PAYMENT_CHECKOUT_URL = "";
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
-const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline first".split(" ");
+const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full".split(" ");
 const L = {
-en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","Starts with"],
-ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","يبدأ بحرف"],
-es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Empieza por"],
-fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Commence par"],
-de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Beginnt mit"],
-pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Começa com"],
-it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Inizia con"],
-tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","İlk harf"],
-ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Начинается на"],
-ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","最初の文字"]
+en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed"],
+ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف"],
+es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas"],
+fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées"],
+de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt"],
+pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas"],
+it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate"],
+tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı"],
+ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты"],
+ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました"]
 };
 const G = {
 en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History|War|Horror",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي|حرب|رعب",
@@ -212,9 +217,12 @@ function render(){
     const label=document.createElement("span");label.textContent=X[lang][0]+": ";
     $("actor").replaceChildren(label,(ar&&cur.leadActorAr)||cur.leadActor);
   }
-  const list=cur?hintList():[];
+  const hs=cur?hintState():null;
+  const clueItems=hs?hs.clues.slice(0,hints).map(x=>el("li",x)):[];
+  if(hs&&hints>hs.clues.length) clueItems.push(letterHint(hs,hints-hs.clues.length));
+  const noMore=!hs||hints>=hs.total;
   $("hintBox").hidden=!hints||!cur;
-  $("hintBox").replaceChildren(...list.slice(0,hints).map(x=>el("li",x)));
+  $("hintBox").replaceChildren(...clueItems);
   $("win").hidden=status!=="ok"||!cur;
   if(!$("win").hidden){
     const kids=[el("span","✓ "+t("ok").split(/[!！]/)[0]),...titleLines()];
@@ -224,14 +232,14 @@ function render(){
     $("win").replaceChildren(...kids,reward);
   }
   chip("clarifyCost",clears,!cur||done||blur<=0);
-  chip("hintCost",hints,!cur||done||hints>=list.length);
+  chip("hintCost",hints,!cur||done||noMore);
   $("score").textContent=me.score;
   $("name").placeholder=t("name");
   $("name").setAttribute("aria-label",t("name"));
   const off=!cur||done;
   $("check").disabled=$("reveal").disabled=off;
   $("clarify").disabled=off||blur<=0;
-  $("hint").disabled=off||hints>=list.length;
+  $("hint").disabled=off||noMore;
   $("pic").style.filter=`blur(${blur}px)`;
   $("pic").style.transform=blur?"scale(1.04)":"none";
 }
@@ -306,15 +314,45 @@ const norm = s => String(s||"").toLowerCase().normalize("NFKD")
   .trim().replace(/\s+/g," ").replace(/^(the |ذا |ال)/,"").replace(/[^\p{L}\p{N}]/gu,"");
 const matches=(it,guess)=>{const g=norm(guess);return !!g&&[it.title_en,it.title_ar,it.said_ar,...(it.aliases||[])].some(a=>a&&norm(a)===g)};
 
-// One new clue per press: year, genre, director or creator, first letter.
-function hintList(){
+// One new clue per press: genre, year, director or creator, then the title's
+// first and last letters, then one more letter per press (second, third, ...).
+// Spaces and punctuation are not counted as letters.
+const isLetter = c => /^[\p{L}\p{N}]/u.test(c);
+const chars = w => w.match(/[\p{L}\p{N}]\p{M}*|[^]/gu)||[];
+function hintState(){
   const by=(lang==="ar"&&cur.byAr)||cur.by;
-  return [
+  const genre=G[lang].split("|")[cur.genre];
+  const clues=[
+    genre&&"🎭 "+genre,
     cur.year&&"📅 "+cur.year,
-    G[lang].split("|")[cur.genre]&&"🎭 "+G[lang].split("|")[cur.genre],
-    by&&"🎬 "+X[lang][cur.cat==="series"?2:1]+": "+by,
-    "🔤 "+t("first")+": "+Array.from(title())[0]
+    by&&"🎬 "+X[lang][cur.cat==="series"?2:1]+": "+by
   ].filter(Boolean);
+  const words=title().trim().split(/\s+/).map(chars);
+  const count=words.flat().filter(isLetter).length;
+  const total=clues.length+1+Math.max(0,count-2);
+  return {clues,words,count,total};
+}
+// step 1 shows the first and last letters; each later step adds the next one.
+function letterHint({words,count},step){
+  const li=el("li",""), box=el("span",""), spoken=[];
+  li.className="letters"; box.className="pattern";
+  box.dir=lang==="ar"?"rtl":"ltr"; box.lang=lang==="ar"?"ar":"en";
+  let n=0, full=true;
+  for(const word of words){
+    const w=el("span",""); w.className="word"; let said="";
+    for(const c of word){
+      if(!isLetter(c)){const p=el("span",c);p.className="punct";w.append(p);said+=c;continue}
+      const open=n<step||n===count-1; n++;
+      if(!open) full=false;
+      const cell=el("span",open?c.toLocaleUpperCase(box.lang):""); cell.className="cell"; w.append(cell);
+      said+=open?c:"_";
+    }
+    box.append(w); spoken.push(said.split("").join(" "));
+  }
+  box.setAttribute("role","img"); box.setAttribute("aria-label",spoken.join("   "));
+  li.append(box);
+  if(full) li.append(el("span","✓ "+t("full")));
+  return li;
 }
 
 function finish(msg){done=true;blur=0;status=msg;render()}
@@ -327,7 +365,7 @@ $("form").onsubmit=e=>{
   else{status="no";render()}
 };
 $("clarify").onclick=()=>{if(!clears||spend(1)){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
-$("hint").onclick=()=>{if(!hints||spend(1)){hints++;status="";render()}};
+$("hint").onclick=()=>{if(!cur||done||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 $("next").onclick=next;
 $("close").onclick=()=>$("store").close();
