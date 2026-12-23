@@ -1,61 +1,342 @@
 <!DOCTYPE html>
-<!--
-قاعدة البيانات: نفس جدول public.scores ودالة public.submit_score السابقين، دون تغيير.
--->
+<!-- قاعدة البيانات: نفس جدول public.scores ودالة public.submit_score دون تغيير. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رمي صور</title>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#10343a;--panel:#17454c;--ink:#f3fbf8;--mute:#a9cbc6;--hot:#ffb52e;--bad:#ff8a7a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-main{max-width:520px;margin:auto;padding:16px 0 32px}
-h1{font:700 2.4rem "Reem Kufi",Tahoma,sans-serif;color:var(--hot);margin:0;text-align:center}
-h2{font-size:1.1rem}
-.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+body{margin:0;background:#10343a;color:#f3fbf8;font:16px/1.6 Tahoma,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:12px 0 32px;text-align:center}
+h1{color:#ffb52e;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .row>*{flex:1}
 button,input{font:inherit;min-height:46px;border-radius:12px;border:1px solid #3c7179;padding:8px 12px}
-button{background:var(--panel);color:var(--ink);cursor:pointer}
-button.on,button.main{background:var(--hot);color:#23180a;border-color:var(--hot);font-weight:600}
-button:disabled,input:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button{background:#17454c;color:#f3fbf8;cursor:pointer}
+button.on,button.main{background:#ffb52e;color:#23180a}
+button:disabled,input:disabled{opacity:.45}
 input{width:100%;min-width:0;background:#fff;color:#10272b}
-.stage{background:var(--panel);border-radius:20px;padding:14px;text-align:center}
-.frame{position:relative;aspect-ratio:4/3;overflow:hidden;border:6px solid var(--hot);border-radius:8px;background:#0b272c}
-#art{position:absolute;inset:0;transition:filter .5s}
-#art img{width:100%;height:100%;object-fit:contain}
-.poster{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:repeating-conic-gradient(from 0deg,#1f5a63 0 15deg,#17454c 0 30deg)}
+.frame{position:relative;aspect-ratio:4/3;overflow:hidden;border:6px solid #ffb52e;border-radius:8px;background:#0b272c}
+#art,#art img,#cover{position:absolute;inset:0;width:100%;height:100%}
+#art img{object-fit:contain}
+.poster{height:100%;display:flex;flex-direction:column;justify-content:center;background:#1f5a63;font-size:1.3rem}
 .poster span{font-size:4rem}
-.poster b{font:700 1.6rem "Reem Kufi",Tahoma,sans-serif}
-#cover{position:absolute;inset:0;display:grid;place-items:center;background:#0b272c;font-size:1.2rem}
+#cover{display:flex;align-items:center;justify-content:center;background:#0b272c}
 [hidden]{display:none!important}
-#timer{font:700 2rem "Reem Kufi",Tahoma,sans-serif}
-.mute{color:var(--mute);font-size:.9rem}
-#msg,#net{min-height:1.6em;text-align:center}
-.bad{color:var(--bad)}
-li{display:flex;justify-content:space-between;border-bottom:1px solid #3c7179;padding:6px 0;gap:8px}
-ol{padding:0;list-style-position:inside}
+#timer{font-size:2rem;font-weight:700}
+#status{background:#0b272c;border-radius:8px;padding:6px 10px;margin:8px 0}
+#status.bad,.bad{color:#ff8a7a}
+li{display:flex;justify-content:space-between;border-bottom:1px solid #3c7179;padding:6px 0}
+ol{padding:0}
 </style>
 </head>
 <body>
 <main>
-  <h1 id="brand"></h1>
-  <p class="mute" style="text-align:center">نقاطك: <b id="score">0</b></p>
-  <div class="row" id="filters">
-    <button data-f="all" class="on">الكل</button>
-    <button data-f="movie">أفلام</button>
-    <button data-f="series">مسلسلات</button>
-  </div>
-  <section class="stage">
-    <div id="meta" class="mute"></div>
-    <div class="frame"><div id="art"></div><div id="cover"></div></div>
-    <div id="timer">45</div>
-    <div id="source" class="mute" role="status"></div>
-    <div class="row">
-      <button id="start" class="main">ابدأ</button>
-      <button id="clear">توضيح الصورة</button>
-      <button id="hint">تلميح</button>
-      <button id="skip">كشف الإجابة</button>
+<h1>رمي صور</h1>
+<div id="status" role="status">جارٍ تشغيل اللعبة…</div>
+<div>نقاطك: <b id="score">0</b></div>
+<div class="row" id="filters">
+<button type="button" data-f="all" class="on">الكل</button>
+<button type="button" data-f="movie">أفلام</button>
+<button type="button" data-f="series">مسلسلات</button>
+</div>
+<div id="meta"></div>
+<div class="frame"><div id="art"></div><div id="cover">اضغط ابدأ</div></div>
+<div id="timer">45</div>
+<div id="source"></div>
+<div class="row">
+<button type="button" id="start" class="main">ابدأ</button>
+<button type="button" id="clear">توضيح الصورة</button>
+<button type="button" id="hint">تلميح</button>
+<button type="button" id="skip">كشف الإجابة</button>
+</div>
+<div id="hints"></div>
+<form id="form" class="row">
+<input id="answer" placeholder="اسم الفيلم أو المسلسل" autocomplete="off">
+<button id="check" class="main">تحقّق</button>
+</form>
+<div id="msg" role="status"></div>
+<div class="row"><button type="button" id="next">السؤال التالي</button></div>
+<h2>أفضل 100 لاعب</h2>
+<div class="row">
+<input id="name" maxlength="20" placeholder="اسمك في القائمة">
+<button type="button" id="save">حفظ وإرسال</button>
+<button type="button" id="reload">تحديث القائمة</button>
+</div>
+<ol id="top"></ol>
+</main>
+<script>
+function status(text, bad) {
+  var el = document.getElementById("status");
+  el.textContent = text;
+  el.className = bad ? "bad" : "";
+}
+window.addEventListener("error", function (e) { if (e.message) status("خطأ JavaScript: " + e.message + " (سطر " + e.lineno + ")", true); });
+window.addEventListener("unhandledrejection", function (e) { status("خطأ غير متوقع: " + (e.reason && e.reason.message || e.reason), true); });
+</script>
+<script>
+"use strict";
+const CONFIG = {
+  BRAND_NAME: "رمي صور",
+  SUPABASE_URL: "https://pviqxxemvheyrduenbtp.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_mTY_i0YTZ0LtLesN_vl-gQ_z-oQMohG",
+  SECONDS: 45
+};
+const CATALOG = [
+  ["m_001","🏢🔫🍢","الإرهاب والكباب|Terrorism and Kebab",1992,"كوميديا","بطولة عادل إمام","تدور أحداثه في مجمع التحرير"],
+  ["m_002","🕶️🛵🎶","الكيت كات|Kit Kat",1991,"دراما","بطولة محمود عبد العزيز","بطله كفيف اسمه الشيخ حسني"],
+  ["m_003","⚔️🐎🏰","الناصر صلاح الدين|صلاح الدين|Saladin",1963,"تاريخي","إخراج يوسف شاهين","بطولة أحمد مظهر"],
+  ["m_004","✈️🛂🍯","عسل أسود|Asal Eswed",2010,"كوميديا","بطولة أحمد حلمي","مغترب يعود إلى مصر"],
+  ["m_005","🚢🧊💎","Titanic|تايتانك|تيتانيك",1997,"رومانسي","إخراج جيمس كاميرون","قصة حب على متن رحلة بحرية"],
+  ["m_006","💤🌀🏙️","Inception|انسبشن|البداية",2010,"خيال علمي","إخراج كريستوفر نولان","أحلام داخل أحلام"],
+  ["m_007","🌹🐴🤵","The Godfather|العراب|الأب الروحي",1972,"جريمة","بطولة مارلون براندو","عائلة كورليوني"],
+  ["m_008","🦁👑🌅","The Lion King|الأسد الملك|ليون كينج",1994,"رسوم متحركة","من إنتاج ديزني","شبل اسمه سيمبا"],
+  ["s_001","🚪🏘️☕","باب الحارة|Bab Al Hara",2006,"دراما شامية","حارة دمشقية قديمة","من شخصياته أبو عصام"],
+  ["s_002","😂🌙📺","طاش ما طاش|طاش|Tash Ma Tash",1993,"كوميديا","مسلسل سعودي رمضاني","عبدالله السدحان وناصر القصبي"],
+  ["s_003","🌃🏘️⏳","ليالي الحلمية",1987,"دراما","تأليف أسامة أنور عكاشة","شخصية سليم البدري"],
+  ["s_004","🕵️📡🗝️","رأفت الهجان",1988,"جاسوسية","بطولة محمود عبد العزيز","من ملفات المخابرات المصرية"],
+  ["s_005","⚗️🚐🏜️","Breaking Bad|بريكنج باد|بريكنغ باد",2008,"جريمة","معلم كيمياء","اسمه المستعار هايزنبرغ"],
+  ["s_006","🐉❄️🪑","Game of Thrones|صراع العروش|لعبة العروش",2011,"فانتازيا","عن روايات جورج مارتن","صراع على العرش الحديدي"],
+  ["s_007","🛋️☕👫","Friends|فريندز|الأصدقاء",1994,"كوميديا","ستة أشخاص في نيويورك","مقهى سنترال بيرك"],
+  ["s_008","🎭💶🏦","Money Heist|La Casa de Papel|لا كاسا دي بابيل|البروفيسور",2017,"إثارة","مسلسل إسباني","أقنعة دالي وبدلات حمراء"]
+].map(([id, icons, names, year, genre, h1, h2]) => ({
+  id, icons, year, genre, names: names.split("|"), hints: [h1, h2 + " (" + year + ")"],
+  type: id[0] === "m" ? "movie" : "series"
+}));
+
+const $ = id => document.getElementById(id);
+const KEY = "rami_v1";
+const state = { id: "", name: "", score: 0, done: [], pending: false };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); }
+catch (e) { status("تعذّرت قراءة الحفظ المحلي، اللعبة تعمل دونه", true); }
+if (!Array.isArray(state.done)) state.done = [];
+state.score = Number(state.score) || 0;
+if (!state.id) state.id = "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
+  (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { status("تعذّر الحفظ المحلي في هذا المتصفح", true); }
+}
+const normalize = text => String(text).toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىئ]/g, "ي")
+  .replace(/ؤ/g, "و").replace(/ء/g, "")
+  .replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ")
+  .map(w => w.replace(/^ال(?=.{2,})/, ""))
+  .filter(w => w !== "the").join("");
+
+let filter = "all", item, left, hints, clears, clock = null, over, token = 0;
+const seen = new Set();
+
+function sharpen() {
+  const level = Math.min(3, hints + clears);
+  $("art").style.filter = over ? "none" : "blur(" + [20, 13, 7, 2][level] + "px)";
+  $("clear").disabled = !clock || level >= 3;
+}
+
+function say(text, bad) {
+  $("msg").textContent = text;
+  $("msg").className = bad ? "bad" : "";
+}
+
+function loadImage() {
+  const mine = ++token, current = item, types = ["jpg", "webp", "png"];
+  $("art").replaceChildren(poster(current));
+  $("source").textContent = "ملصق رمزي، جارٍ البحث عن الصورة…";
+  function attempt(i) {
+    if (mine !== token) return;
+    if (i === types.length) {
+      $("source").textContent = "الصورة غير مرفوعة بعد، خمّن من الملصق الرمزي";
+      return;
+    }
+    const img = new Image();
+    img.alt = "صورة السؤال";
+    img.onload = () => {
+      if (mine !== token) return;
+      $("art").replaceChildren(img);
+      $("source").textContent = "";
+    };
+    img.onerror = () => attempt(i + 1);
+    img.src = "./images/" + current.id + "." + types[i];
+  }
+  attempt(0);
+}
+
+function poster(x) {
+  const card = document.createElement("div");
+  card.className = "poster";
+  const icons = document.createElement("span");
+  icons.textContent = x.icons;
+  const label = document.createElement("div");
+  label.textContent = (x.type === "movie" ? "فيلم " : "مسلسل ") + x.genre + "، " + x.year;
+  card.append(icons, label);
+  return card;
+}
+
+function setPlaying(on) {
+  $("answer").disabled = $("check").disabled = $("hint").disabled = $("skip").disabled = !on;
+}
+
+function next() {
+  clearInterval(clock);
+  clock = null;
+  over = false;
+  const all = CATALOG.filter(x => filter === "all" || x.type === filter);
+  let pool = all.filter(x => !state.done.includes(x.id) && !seen.has(x.id));
+  if (!pool.length) pool = all.filter(x => !state.done.includes(x.id));
+  if (!pool.length) pool = all;
+  const others = pool.filter(x => x !== item);
+  if (others.length) pool = others;
+  item = pool[Math.floor(Math.random() * pool.length)];
+  seen.add(item.id);
+  left = CONFIG.SECONDS;
+  hints = clears = 0;
+  $("answer").value = "";
+  $("hints").textContent = "";
+  $("timer").textContent = left;
+  $("meta").textContent = (item.type === "movie" ? "فيلم" : "مسلسل") + "، " + item.genre;
+  $("cover").hidden = false;
+  $("start").disabled = false;
+  setPlaying(false);
+  say(state.done.includes(item.id) ? "جولة تدريبية: سبق أن لعبت هذا السؤال، دون نقاط" : "");
+  sharpen();
+  loadImage();
+}
+
+function start() {
+  if (clock || over) return;
+  $("cover").hidden = true;
+  $("start").disabled = true;
+  setPlaying(true);
+  const end = Date.now() + left * 1000;
+  clock = setInterval(() => {
+    left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $("timer").textContent = left;
+    if (!left) finish("انتهى الوقت.", 0);
+  }, 250);
+  sharpen();
+}
+
+function finish(prefix, points) {
+  if (over) return;
+  over = true;
+  clearInterval(clock);
+  clock = null;
+  if (state.done.includes(item.id)) points = 0;
+  else state.done.push(item.id);
+  state.score += points;
+  if (points) state.pending = true;
+  persist();
+  setPlaying(false);
+  $("cover").hidden = true;
+  $("start").disabled = true;
+  sharpen();
+  $("score").textContent = state.score;
+  say(prefix + " الإجابة: " + item.names[0] + (points ? " (+" + points + ")" : ""));
+  sync();
+}
+
+async function api(path, body) {
+  const abort = new AbortController();
+  const t = setTimeout(() => abort.abort(), 10000);
+  try {
+    const res = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/" + path, {
+      method: body ? "POST" : "GET",
+      headers: { apikey: CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: abort.signal
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error("خطأ " + res.status + " من Supabase: " + text.slice(0, 150));
+    return text ? JSON.parse(text) : null;
+  } catch (e) {
+    if (e.message.startsWith("خطأ")) throw e;
+    throw new Error("تعذّر الاتصال بـ Supabase (" + e.message + ")");
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+let sending = false;
+async function sync() {
+  if (sending || !state.pending) return;
+  if (state.name.length < 2) return status("اكتب اسمك واضغط حفظ لإرسال نقاطك");
+  sending = true;
+  const sent = { p_player: state.id, p_name: state.name, p_score: state.score };
+  let ok = false;
+  try {
+    await api("rpc/submit_score", sent);
+    ok = true;
+    state.pending = state.score !== sent.p_score || state.name !== sent.p_name;
+    persist();
+    status("تم حفظ نقاطك");
+    loadTop();
+  } catch (e) {
+    status("نقاطك محفوظة وسنعيد إرسالها. " + e.message, true);
+  }
+  sending = false;
+  if (ok && state.pending) sync();
+}
+
+async function loadTop() {
+  try {
+    const rows = await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=100");
+    $("top").replaceChildren(...rows.map((r, i) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span"), b = document.createElement("b");
+      a.textContent = (i + 1) + ". " + r.name;
+      b.textContent = r.score;
+      li.append(a, b);
+      return li;
+    }));
+  } catch (e) {
+    status("تعذّر تحميل القائمة. " + e.message, true);
+  }
+}
+
+$("start").onclick = start;
+$("next").onclick = next;
+$("skip").onclick = () => finish("تم الكشف.", 0);
+$("clear").onclick = () => { clears++; sharpen(); };
+$("hint").onclick = () => {
+  if (hints >= 2) return;
+  const line = document.createElement("div");
+  line.textContent = item.hints[hints++];
+  $("hints").append(line);
+  $("hint").disabled = hints >= 2;
+  sharpen();
+};
+$("form").onsubmit = e => {
+  e.preventDefault();
+  if (!clock) return;
+  const guess = normalize($("answer").value);
+  if (guess && item.names.some(n => normalize(n) === guess)) finish("صحيح!", Math.max(10, 50 + left - hints * 20 - clears * 10));
+  else say("ليست صحيحة، حاول مرة أخرى", true);
+};
+document.querySelectorAll("#filters button").forEach(btn => btn.onclick = () => {
+  filter = btn.dataset.f;
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b === btn));
+  if (clock) finish("غيّرت القسم.", 0);
+  next();
+});
+$("save").onclick = () => {
+  const name = $("name").value.trim();
+  if (name.length < 2) return status("الاسم يحتاج حرفين على الأقل", true);
+  state.name = name;
+  state.pending = true;
+  persist();
+  sync();
+};
+$("reload").onclick = loadTop;
+window.addEventListener("online", sync);
+setInterval(sync, 30000);
+$("score").textContent = state.score;
+$("name").value = state.name;
+persist();
+status("اللعبة جاهزة");
+next();
+loadTop().then(sync);
+</script>
+</body>
+</html>
