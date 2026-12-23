@@ -91,7 +91,7 @@ window.addEventListener("unhandledrejection", function (e) { status("خطأ غي
 const CONFIG = {
   BRAND_NAME: "رمي صور",
   SUPABASE_URL: "https://pviqxxemvheyrduenbtp.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_mTY_i0YTZ0LtLesN_vl-gQ_z-oQMohG",
+  SUPABASE_ANON_KEY: "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG",
   SECONDS: 45
 };
 const CATALOG = [
@@ -286,6 +286,7 @@ async function api(path, body) {
   }
 }
 
+const code = e => (e.message.match(/^خطأ (\d+)/) || [])[1] ? " (خطأ " + e.message.match(/\d+/)[0] + ")" : " (الشبكة)";
 let sending = false;
 async function sync() {
   if (sending || !state.pending) return;
@@ -301,7 +302,7 @@ async function sync() {
     status("تم حفظ نقاطك");
     loadTop();
   } catch (e) {
-    status("نقاطك محفوظة وسنعيد إرسالها. " + e.message, true);
+    status("تعذّر الإرسال" + code(e) + ". نقاطك محفوظة على جهازك، واللعب مستمر.", true);
   }
   sending = false;
   if (ok && state.pending) sync();
@@ -319,7 +320,7 @@ async function loadTop() {
       return li;
     }));
   } catch (e) {
-    status("تعذّر تحميل القائمة. " + e.message, true);
+    status("تعذّر تحميل الصدارة" + code(e) + ". اللعب مستمر.", true);
   }
 }
 
