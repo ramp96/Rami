@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رمي صور</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23818cf8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22rotate%2812%2020%2015%29%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2214%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23312e81%22/%3E%3Cpath%20d%3D%22M17.5%2011.500v5l4.500-2.500z%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M4%2012h5M3%2017h6M5%2022h5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#090b10;--card:#121622;--line:#242a3b;--text:#eef0f7;--mute:#8d94aa;--acc:#6366f1;color-scheme:dark}
@@ -12,7 +13,8 @@ body{background:var(--bg);color:var(--text);font:16px/1.6 Sora,Cairo,system-ui,s
 html[dir=rtl] body{font-family:Cairo,system-ui,sans-serif}
 main{max-width:520px;margin:auto;display:grid;gap:20px}
 header,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-h1{font-size:1.4rem;font-weight:800}
+h1{font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:10px;line-height:1.2}
+.logo{width:34px;height:34px;flex:none}
 button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
 button{cursor:pointer;font-weight:600}
 button:hover:not(:disabled){border-color:var(--acc)}
@@ -69,7 +71,7 @@ dialog .box{display:grid;gap:12px}
 <body>
 <main>
   <header>
-    <h1>رمي صور</h1>
+    <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
     <select id="lang" aria-label="Language"></select>
   </header>
   <div class="row">
@@ -171,7 +173,207 @@ const items = [
 ["s2","series","Stranger Things","أشياء غريبة","Stranger Things",2016,0,"The Duffer Brothers","Millie Bobby Brown", "ميلي بوبي براون", "الأخوان دافر", ["stranger things", "أشياء غريبة", "سترينجر ثينقز", "سترينجر ثينجز", "سترينجر ثينغز"]],
 ["s3","series","Money Heist","البروفيسور","Money Heist",2017,2,"Álex Pina","Álvaro Morte", "ألفارو مورتي", "أليكس بينا", ["money heist", "la casa de papel", "casa de papel", "البروفيسور", "لا كاسا دي بابيل", "لا كاسا دي بابل", "البيت الورقي", "بيت من ورق"]],
 ["s4","series","Dark","دارك","Dark (TV series)",2017,5,"Baran bo Odar","Louis Hofmann", "لويس هوفمان", "باران بو أودار", ["dark", "دارك"]],
-["s5","series","Paranormal","ما وراء الطبيعة","Paranormal (TV series)",2020,8,"Amr Salama","Ahmed Amin", "أحمد أمين", "عمرو سلامة", ["paranormal", "ما وراء الطبيعة", "ما ورا الطبيعة", "ما وراء الطبيعه"]]
+["s5","series","Paranormal","ما وراء الطبيعة","Paranormal (TV series)",2020,8,"Amr Salama","Ahmed Amin", "أحمد أمين", "عمرو سلامة", ["paranormal", "ما وراء الطبيعة", "ما ورا الطبيعة", "ما وراء الطبيعه"]],
+["f7","foreign","The Dark Knight","فارس الظلام","The Dark Knight",2008,2,"Christopher Nolan","Christian Bale", "كريستيان بيل", "كريستوفر نولان", ["the dark knight", "فارس الظلام", "دارك نايت"]],
+["f8","foreign","The Prestige","العظمة","The Prestige (film)",2006,5,"Christopher Nolan","Hugh Jackman", "هيو جاكمان", "كريستوفر نولان", ["the prestige", "العظمة", "برستيج"]],
+["f9","foreign","Dunkirk","دونكيرك","Dunkirk (2017 film)",2017,7,"Christopher Nolan","Fionn Whitehead", "فيون وايتهيد", "كريستوفر نولان", ["dunkirk", "دونكيرك", "دنكيرك"]],
+["f10","foreign","Oppenheimer","أوبنهايمر","Oppenheimer (film)",2023,6,"Christopher Nolan","Cillian Murphy", "كيليان مورفي", "كريستوفر نولان", ["oppenheimer", "أوبنهايمر", "اوبنهيمر"]],
+["f11","foreign","Memento","تذكار","Memento (film)",2000,5,"Christopher Nolan","Guy Pearce", "غاي بيرس", "كريستوفر نولان", ["memento", "تذكار", "ميمنتو"]],
+["f12","foreign","Avatar","أفاتار","Avatar (2009 film)",2009,0,"James Cameron","Sam Worthington", "سام ورثينغتون", "جيمس كاميرون", ["avatar", "أفاتار", "افاتار"]],
+["f13","foreign","The Terminator","المدمر","The Terminator",1984,0,"James Cameron","Arnold Schwarzenegger", "أرنولد شوارزنيجر", "جيمس كاميرون", ["the terminator", "المدمر", "ترمنيتر", "ترميناتور"]],
+["f14","foreign","Aliens","الغرباء","Aliens (film)",1986,0,"James Cameron","Sigourney Weaver", "سيغورني ويفر", "جيمس كاميرون", ["aliens", "الغرباء", "إيليينز"]],
+["f15","foreign","Alien","الفضائي","Alien (film)",1979,8,"Ridley Scott","Sigourney Weaver", "سيغورني ويفر", "ريدلي سكوت", ["alien", "الفضائي", "إيلين"]],
+["f16","foreign","Gladiator","المصارع","Gladiator (2000 film)",2000,6,"Ridley Scott","Russell Crowe", "راسل كرو", "ريدلي سكوت", ["gladiator", "المصارع", "جلادييتور", "غلادييتر"]],
+["f17","foreign","Blade Runner","عداء النصل","Blade Runner",1982,0,"Ridley Scott","Harrison Ford", "هاريسون فورد", "ريدلي سكوت", ["blade runner", "عداء النصل", "بليد رانر"]],
+["f18","foreign","The Martian","المريخي","The Martian (film)",2015,0,"Ridley Scott","Matt Damon", "مات ديمون", "ريدلي سكوت", ["the martian", "المريخي", "ذا مارشن"]],
+["f19","foreign","Pulp Fiction","خيال رخيص","Pulp Fiction",1994,2,"Quentin Tarantino","John Travolta", "جون ترافولتا", "كوينتن تارانتينو", ["pulp fiction", "خيال رخيص", "بالب فيكشن"]],
+["f20","foreign","Django Unchained","جانغو الحر","Django Unchained",2012,1,"Quentin Tarantino","Jamie Foxx", "جيمي فوكس", "كوينتن تارانتينو", ["django unchained", "جانغو الحر", "django", "جانغو", "جانجو"]],
+["f21","foreign","Inglourious Basterds","أوغاد مجهولون","Inglourious Basterds",2009,7,"Quentin Tarantino","Brad Pitt", "براد بيت", "كوينتن تارانتينو", ["inglourious basterds", "أوغاد مجهولون", "انجلوريوس باستردز"]],
+["f22","foreign","Kill Bill","اقتل بيل","Kill Bill: Volume 1",2003,4,"Quentin Tarantino","Uma Thurman", "أوما ثورمان", "كوينتن تارانتينو", ["kill bill", "اقتل بيل", "كيل بيل"]],
+["f23","foreign","Fight Club","نادي القتال","Fight Club",1999,1,"David Fincher","Edward Norton", "إدوارد نورتون", "ديفيد فينشر", ["fight club", "نادي القتال", "فايت كلوب"]],
+["f24","foreign","Se7en","سبعة","Seven (1995 film)",1995,2,"David Fincher","Brad Pitt", "براد بيت", "ديفيد فينشر", ["se7en", "سبعة", "seven", "سفن"]],
+["f25","foreign","Gone Girl","الفتاة المفقودة","Gone Girl (film)",2014,4,"David Fincher","Ben Affleck", "بن أفليك", "ديفيد فينشر", ["gone girl", "الفتاة المفقودة", "قون قيرل"]],
+["f26","foreign","The Social Network","الشبكة الاجتماعية","The Social Network",2010,1,"David Fincher","Jesse Eisenberg", "جيسي آيزنبرغ", "ديفيد فينشر", ["the social network", "الشبكة الاجتماعية", "سوشيال نتورك"]],
+["f27","foreign","Goodfellas","الأصدقاء الطيبون","Goodfellas",1990,2,"Martin Scorsese","Ray Liotta", "راي ليوتا", "مارتن سكورسيزي", ["goodfellas", "الأصدقاء الطيبون", "قود فيلاز", "جودفيلاز"]],
+["f28","foreign","Taxi Driver","سائق التاكسي","Taxi Driver",1976,1,"Martin Scorsese","Robert De Niro", "روبرت دي نيرو", "مارتن سكورسيزي", ["taxi driver", "سائق التاكسي", "تاكسي درايفر"]],
+["f29","foreign","The Departed","المغادرون","The Departed",2006,2,"Martin Scorsese","Leonardo DiCaprio", "ليوناردو دي كابريو", "مارتن سكورسيزي", ["the departed", "المغادرون", "ديبارتد"]],
+["f30","foreign","The Wolf of Wall Street","ذئب وول ستريت","The Wolf of Wall Street (2013 film)",2013,3,"Martin Scorsese","Leonardo DiCaprio", "ليوناردو دي كابريو", "مارتن سكورسيزي", ["the wolf of wall street", "ذئب وول ستريت"]],
+["f31","foreign","Shutter Island","جزيرة شاتر","Shutter Island (film)",2010,5,"Martin Scorsese","Leonardo DiCaprio", "ليوناردو دي كابريو", "مارتن سكورسيزي", ["shutter island", "جزيرة شاتر", "شاتر آيلاند"]],
+["f32","foreign","The Shawshank Redemption","الخلاص من شاوشانك","The Shawshank Redemption",1994,1,"Frank Darabont","Tim Robbins", "تيم روبنز", "فرانك دارابونت", ["the shawshank redemption", "الخلاص من شاوشانك", "shawshank", "شاوشانك"]],
+["f33","foreign","The Green Mile","الميل الأخضر","The Green Mile (film)",1999,1,"Frank Darabont","Tom Hanks", "توم هانكس", "فرانك دارابونت", ["the green mile", "الميل الأخضر", "جرين مايل"]],
+["f34","foreign","Forrest Gump","فورست غامب","Forrest Gump",1994,1,"Robert Zemeckis","Tom Hanks", "توم هانكس", "روبرت زيميكيس", ["forrest gump", "فورست غامب", "فورست جامب", "فورست قامب"]],
+["f35","foreign","Back to the Future","العودة إلى المستقبل","Back to the Future",1985,0,"Robert Zemeckis","Michael J. Fox", "مايكل جي فوكس", "روبرت زيميكيس", ["back to the future", "العودة إلى المستقبل"]],
+["f36","foreign","Cast Away","المنبوذ","Cast Away",2000,1,"Robert Zemeckis","Tom Hanks", "توم هانكس", "روبرت زيميكيس", ["cast away", "المنبوذ", "castaway", "كاست أواي"]],
+["f37","foreign","Saving Private Ryan","إنقاذ الجندي رايان","Saving Private Ryan",1998,7,"Steven Spielberg","Tom Hanks", "توم هانكس", "ستيفن سبيلبرغ", ["saving private ryan", "إنقاذ الجندي رايان"]],
+["f38","foreign","Schindler's List","قائمة شندلر","Schindler's List",1993,6,"Steven Spielberg","Liam Neeson", "ليام نيسون", "ستيفن سبيلبرغ", ["schindler's list", "قائمة شندلر"]],
+["f39","foreign","Jurassic Park","الحديقة الجوراسية","Jurassic Park (film)",1993,0,"Steven Spielberg","Sam Neill", "سام نيل", "ستيفن سبيلبرغ", ["jurassic park", "الحديقة الجوراسية", "جوراسيك بارك"]],
+["f40","foreign","Jaws","الفك المفترس","Jaws (film)",1975,4,"Steven Spielberg","Roy Scheider", "روي شايدر", "ستيفن سبيلبرغ", ["jaws", "الفك المفترس", "جوز"]],
+["f41","foreign","E.T.","إي تي","E.T. the Extra-Terrestrial",1982,0,"Steven Spielberg","Henry Thomas", "هنري توماس", "ستيفن سبيلبرغ", ["e.t.", "إي تي", "et", "e t the extra terrestrial"]],
+["f42","foreign","Raiders of the Lost Ark","سارقو التابوت الضائع","Raiders of the Lost Ark",1981,6,"Steven Spielberg","Harrison Ford", "هاريسون فورد", "ستيفن سبيلبرغ", ["raiders of the lost ark", "سارقو التابوت الضائع", "indiana jones", "انديانا جونز"]],
+["f43","foreign","Catch Me If You Can","أمسكني إن استطعت","Catch Me If You Can",2002,2,"Steven Spielberg","Leonardo DiCaprio", "ليوناردو دي كابريو", "ستيفن سبيلبرغ", ["catch me if you can", "أمسكني إن استطعت"]],
+["f44","foreign","Star Wars","حرب النجوم","Star Wars (film)",1977,0,"George Lucas","Mark Hamill", "مارك هاميل", "جورج لوكاس", ["star wars", "حرب النجوم", "ستار وورز"]],
+["f45","foreign","The Lord of the Rings","سيد الخواتم","The Lord of the Rings: The Fellowship of the Ring",2001,6,"Peter Jackson","Elijah Wood", "إيلايجا وود", "بيتر جاكسون", ["the lord of the rings", "سيد الخواتم", "fellowship of the ring", "لورد أوف ذا رينجز"]],
+["f46","foreign","Braveheart","قلب شجاع","Braveheart",1995,6,"Mel Gibson","Mel Gibson", "ميل غيبسون", "ميل غيبسون", ["braveheart", "قلب شجاع", "بريف هارت"]],
+["f47","foreign","The Silence of the Lambs","صمت الحملان","The Silence of the Lambs (film)",1991,4,"Jonathan Demme","Jodie Foster", "جودي فوستر", "جوناثان ديمي", ["the silence of the lambs", "صمت الحملان"]],
+["f48","foreign","The Shining","البريق","The Shining (film)",1980,8,"Stanley Kubrick","Jack Nicholson", "جاك نيكلسون", "ستانلي كوبريك", ["the shining", "البريق", "ذا شاينينغ"]],
+["f49","foreign","2001: A Space Odyssey","أوديسا الفضاء","2001: A Space Odyssey",1968,0,"Stanley Kubrick","Keir Dullea", "كير دوليا", "ستانلي كوبريك", ["2001: a space odyssey", "أوديسا الفضاء", "2001"]],
+["f50","foreign","Psycho","سايكو","Psycho (1960 film)",1960,8,"Alfred Hitchcock","Anthony Perkins", "أنتوني بيركنز", "ألفريد هيتشكوك", ["psycho", "سايكو"]],
+["f51","foreign","The Exorcist","طارد الأرواح الشريرة","The Exorcist",1973,8,"William Friedkin","Ellen Burstyn", "إيلين بورستين", "ويليام فريدكين", ["the exorcist", "طارد الأرواح الشريرة", "اكسورسيست"]],
+["f52","foreign","The Conjuring","الشعوذة","The Conjuring",2013,8,"James Wan","Vera Farmiga", "فيرا فارميغا", "جيمس وان", ["the conjuring", "الشعوذة", "كونجرينج"]],
+["f53","foreign","Get Out","اخرج","Get Out",2017,8,"Jordan Peele","Daniel Kaluuya", "دانيال كالويا", "جوردان بيل", ["get out", "اخرج", "قت أوت"]],
+["f54","foreign","A Quiet Place","مكان هادئ","A Quiet Place (film)",2018,8,"John Krasinski","Emily Blunt", "إيميلي بلانت", "جون كراسينسكي", ["a quiet place", "مكان هادئ"]],
+["f55","foreign","The Sixth Sense","الحاسة السادسة","The Sixth Sense",1999,5,"M. Night Shyamalan","Bruce Willis", "بروس ويليس", "إم نايت شيامالان", ["the sixth sense", "الحاسة السادسة"]],
+["f56","foreign","Die Hard","صعب القتل","Die Hard",1988,4,"John McTiernan","Bruce Willis", "بروس ويليس", "جون ماكتيرنان", ["die hard", "صعب القتل", "داي هارد"]],
+["f57","foreign","Mad Max: Fury Road","ماد ماكس طريق الغضب","Mad Max: Fury Road",2015,0,"George Miller","Tom Hardy", "توم هاردي", "جورج ميلر", ["mad max: fury road", "ماد ماكس طريق الغضب", "mad max", "ماد ماكس"]],
+["f58","foreign","John Wick","جون ويك","John Wick (film)",2014,4,"Chad Stahelski","Keanu Reeves", "كيانو ريفز", "تشاد ستاهيلسكي", ["john wick", "جون ويك"]],
+["f59","foreign","The Grand Budapest Hotel","فندق بودابست الكبير","The Grand Budapest Hotel",2014,3,"Wes Anderson","Ralph Fiennes", "رالف فاينز", "ويس أندرسون", ["the grand budapest hotel", "فندق بودابست الكبير"]],
+["f60","foreign","La La Land","لا لا لاند","La La Land",2016,1,"Damien Chazelle","Ryan Gosling", "رايان غوسلينغ", "داميان شازيل", ["la la land", "لا لا لاند"]],
+["f61","foreign","Whiplash","ويبلاش","Whiplash (2014 film)",2014,1,"Damien Chazelle","Miles Teller", "مايلز تيلر", "داميان شازيل", ["whiplash", "ويبلاش"]],
+["f62","foreign","The Truman Show","عرض ترومان","The Truman Show",1998,3,"Peter Weir","Jim Carrey", "جيم كاري", "بيتر وير", ["the truman show", "عرض ترومان", "ترومان شو"]],
+["f63","foreign","The Mask","القناع","The Mask (1994 film)",1994,3,"Chuck Russell","Jim Carrey", "جيم كاري", "تشاك راسل", ["the mask", "القناع", "ذا ماسك"]],
+["f64","foreign","Home Alone","وحدي في المنزل","Home Alone",1990,3,"Chris Columbus","Macaulay Culkin", "ماكولي كولكين", "كريس كولومبوس", ["home alone", "وحدي في المنزل", "هوم الون"]],
+["f65","foreign","Harry Potter and the Philosopher's Stone","هاري بوتر وحجر الفيلسوف","Harry Potter and the Philosopher's Stone (film)",2001,5,"Chris Columbus","Daniel Radcliffe", "دانيال رادكليف", "كريس كولومبوس", ["harry potter and the philosopher's stone", "هاري بوتر وحجر الفيلسوف", "harry potter", "هاري بوتر"]],
+["f66","foreign","Pirates of the Caribbean","قراصنة الكاريبي","Pirates of the Caribbean: The Curse of the Black Pearl",2003,6,"Gore Verbinski","Johnny Depp", "جوني ديب", "غور فيربينسكي", ["pirates of the caribbean", "قراصنة الكاريبي"]],
+["f67","foreign","The Pursuit of Happyness","السعي وراء السعادة","The Pursuit of Happyness",2006,1,"Gabriele Muccino","Will Smith", "ويل سميث", "غابرييلي موتشينو", ["the pursuit of happyness", "السعي وراء السعادة", "the pursuit of happiness"]],
+["f68","foreign","The Pianist","عازف البيانو","The Pianist (2002 film)",2002,7,"Roman Polanski","Adrien Brody", "أدريان برودي", "رومان بولانسكي", ["the pianist", "عازف البيانو"]],
+["f69","foreign","1917","1917","1917 (2019 film)",2019,7,"Sam Mendes","George MacKay", "جورج ماكاي", "سام مينديز", ["1917"]],
+["f70","foreign","Life Is Beautiful","الحياة جميلة","Life Is Beautiful",1997,7,"Roberto Benigni","Roberto Benigni", "روبرتو بينيني", "روبرتو بينيني", ["life is beautiful", "الحياة جميلة", "la vita e bella"]],
+["f71","foreign","Amélie","أميلي","Amélie",2001,3,"Jean-Pierre Jeunet","Audrey Tautou", "أودري توتو", "جان بيير جونيه", ["amélie", "أميلي"]],
+["f72","foreign","The Intouchables","المنبوذان","The Intouchables",2011,3,"Nakache & Toledano","Omar Sy", "عمر سي", "نقاش وتوليدانو", ["the intouchables", "المنبوذان", "intouchables", "انتوشابلز"]],
+["f73","foreign","Parasite","طفيلي","Parasite (2019 film)",2019,4,"Bong Joon-ho","Song Kang-ho", "سونغ كانغ هو", "بونغ جون هو", ["parasite", "طفيلي", "باراسايت", "الطفيلي"]],
+["f74","foreign","Oldboy","أولد بوي","Oldboy (2003 film)",2003,5,"Park Chan-wook","Choi Min-sik", "تشوي مين سيك", "بارك تشان ووك", ["oldboy", "أولد بوي", "old boy"]],
+["f75","foreign","Train to Busan","قطار إلى بوسان","Train to Busan",2016,8,"Yeon Sang-ho","Gong Yoo", "غونغ يو", "يون سانغ هو", ["train to busan", "قطار إلى بوسان"]],
+["f76","foreign","Seven Samurai","الساموراي السبعة","Seven Samurai",1954,6,"Akira Kurosawa","Toshiro Mifune", "توشيرو ميفوني", "أكيرا كوروساوا", ["seven samurai", "الساموراي السبعة"]],
+["f77","foreign","Spirited Away","المخطوفة","Spirited Away",2001,5,"Hayao Miyazaki","Rumi Hiiragi", "رومي هيراغي", "هاياو ميازاكي", ["spirited away", "المخطوفة", "سبيريتد أواي"]],
+["f78","foreign","My Neighbor Totoro","جاري توتورو","My Neighbor Totoro",1988,3,"Hayao Miyazaki","Noriko Hidaka", "نوريكو هيداكا", "هاياو ميازاكي", ["my neighbor totoro", "جاري توتورو", "توتورو", "totoro"]],
+["f79","foreign","3 Idiots","ثلاثة أغبياء","3 Idiots",2009,3,"Rajkumar Hirani","Aamir Khan", "عامر خان", "راجكومار هيراني", ["3 idiots", "ثلاثة أغبياء", "three idiots"]],
+["f80","foreign","Dangal","دانغال","Dangal (film)",2016,1,"Nitesh Tiwari","Aamir Khan", "عامر خان", "نيتيش تيواري", ["dangal", "دانغال", "دنقل"]],
+["f81","foreign","The Lion King","الأسد الملك","The Lion King",1994,1,"Allers & Minkoff","Matthew Broderick", "ماثيو برودريك", "ألرز ومينكوف", ["the lion king", "الأسد الملك", "lion king", "ليون كينج"]],
+["f82","foreign","Toy Story","حكاية لعبة","Toy Story",1995,3,"John Lasseter","Tom Hanks", "توم هانكس", "جون لاسيتر", ["toy story", "حكاية لعبة", "توي ستوري"]],
+["f83","foreign","Finding Nemo","البحث عن نيمو","Finding Nemo",2003,3,"Andrew Stanton","Albert Brooks", "ألبرت بروكس", "أندرو ستانتون", ["finding nemo", "البحث عن نيمو", "نيمو"]],
+["f84","foreign","WALL-E","وول-إي","WALL-E",2008,0,"Andrew Stanton","Ben Burtt", "بن بيرت", "أندرو ستانتون", ["wall-e", "وول-إي", "wall e", "وولي"]],
+["f85","foreign","Up","فوق","Up (2009 film)",2009,3,"Pete Docter","Ed Asner", "إد أسنر", "بيت دوكتر", ["up", "فوق", "أب"]],
+["f86","foreign","Inside Out","قلباً وقالباً","Inside Out (2015 film)",2015,3,"Pete Docter","Amy Poehler", "إيمي بولر", "بيت دوكتر", ["inside out", "قلباً وقالباً", "انسايد اوت", "قلبا وقالبا"]],
+["f87","foreign","Coco","كوكو","Coco (2017 film)",2017,5,"Lee Unkrich","Anthony Gonzalez", "أنتوني غونزاليس", "لي أنكريتش", ["coco", "كوكو"]],
+["f88","foreign","Ratatouille","خلطبيطة بالصلصة","Ratatouille (film)",2007,3,"Brad Bird","Patton Oswalt", "باتون أوزوالت", "براد بيرد", ["ratatouille", "خلطبيطة بالصلصة", "راتاتوي"]],
+["f89","foreign","Shrek","شريك","Shrek",2001,3,"Adamson & Jenson","Mike Myers", "مايك مايرز", "أدامسون وجنسون", ["shrek", "شريك"]],
+["f90","foreign","Frozen","ملكة الثلج","Frozen (2013 film)",2013,3,"Buck & Lee","Kristen Bell", "كريستين بيل", "باك ولي", ["frozen", "ملكة الثلج", "فروزن"]],
+["f91","foreign","The Avengers","المنتقمون","The Avengers (2012 film)",2012,0,"Joss Whedon","Robert Downey Jr.", "روبرت داوني جونيور", "جوس ويدون", ["the avengers", "المنتقمون", "افنجرز"]],
+["f92","foreign","Iron Man","الرجل الحديدي","Iron Man (2008 film)",2008,0,"Jon Favreau","Robert Downey Jr.", "روبرت داوني جونيور", "جون فافرو", ["iron man", "الرجل الحديدي", "ايرون مان"]],
+["f93","foreign","Spider-Man","الرجل العنكبوت","Spider-Man (2002 film)",2002,0,"Sam Raimi","Tobey Maguire", "توبي ماغواير", "سام ريمي", ["spider-man", "الرجل العنكبوت", "spiderman", "سبايدر مان"]],
+["f94","foreign","Dune","كثيب","Dune (2021 film)",2021,0,"Denis Villeneuve","Timothée Chalamet", "تيموثي شالاميه", "دوني فيلنوف", ["dune", "كثيب", "ديون"]],
+["f95","foreign","Arrival","الوصول","Arrival (film)",2016,0,"Denis Villeneuve","Amy Adams", "إيمي آدامز", "دوني فيلنوف", ["arrival", "الوصول", "ارايفل"]],
+["f96","foreign","Lion of the Desert","أسد الصحراء","Lion of the Desert",1980,7,"Moustapha Akkad","Anthony Quinn", "أنتوني كوين", "مصطفى العقاد", ["lion of the desert", "أسد الصحراء", "عمر المختار", "omar mukhtar"]],
+["a8","arabic","Cairo Station","باب الحديد","Cairo Station",1958,1,"Youssef Chahine","Hind Rostom", "هند رستم", "يوسف شاهين", ["cairo station", "باب الحديد", "bab al hadid"]],
+["a9","arabic","The Land","الأرض","The Land (1969 film)",1969,1,"Youssef Chahine","Mahmoud El-Meliguy", "محمود المليجي", "يوسف شاهين", ["the land", "الأرض", "al ard"]],
+["a10","arabic","Alexandria... Why?","إسكندرية ليه","Alexandria... Why?",1979,1,"Youssef Chahine","Mohsen Mohiedine", "محسن محيي الدين", "يوسف شاهين", ["alexandria... why?", "إسكندرية ليه"]],
+["a11","arabic","Destiny","المصير","Destiny (1997 film)",1997,6,"Youssef Chahine","Nour El-Sherif", "نور الشريف", "يوسف شاهين", ["destiny", "المصير", "al massir"]],
+["a12","arabic","The Night of Counting the Years","المومياء","The Night of Counting the Years",1969,1,"Shadi Abdel Salam","Ahmed Marei", "أحمد مرعي", "شادي عبد السلام", ["the night of counting the years", "المومياء", "al mummia", "the mummy"]],
+["a13","arabic","The Nightingale's Prayer","دعاء الكروان","The Nightingale's Prayer",1959,1,"Henry Barakat","Faten Hamama", "فاتن حمامة", "هنري بركات", ["the nightingale's prayer", "دعاء الكروان"]],
+["a14","arabic","The Sin","الحرام","The Sin (1965 film)",1965,1,"Henry Barakat","Faten Hamama", "فاتن حمامة", "هنري بركات", ["the sin", "الحرام", "al haram"]],
+["a15","arabic","A Rumor of Love","إشاعة حب","A Rumor of Love",1960,3,"Fatin Abdel Wahab","Omar Sharif", "عمر الشريف", "فطين عبد الوهاب", ["a rumor of love", "إشاعة حب"]],
+["a16","arabic","My Wife, the Director General","مراتي مدير عام","My Wife, the Director General",1966,3,"Fatin Abdel Wahab","Shadia", "شادية", "فطين عبد الوهاب", ["my wife, the director general", "مراتي مدير عام"]],
+["a17","arabic","The Message","الرسالة","The Message (1976 film)",1976,6,"Moustapha Akkad","Abdullah Gheith", "عبد الله غيث", "مصطفى العقاد", ["the message", "الرسالة", "al risala"]],
+["a18","arabic","The Innocent","البريء","The Innocent (1986 film)",1986,1,"Atef El-Tayeb","Ahmed Zaki", "أحمد زكي", "عاطف الطيب", ["the innocent", "البريء"]],
+["a19","arabic","The Wife of an Important Man","زوجة رجل مهم","Wife of an Important Man",1988,1,"Mohamed Khan","Ahmed Zaki", "أحمد زكي", "محمد خان", ["the wife of an important man", "زوجة رجل مهم"]],
+["a20","arabic","Nasser 56","ناصر 56","Nasser 56",1996,6,"Mohamed Fadel","Ahmed Zaki", "أحمد زكي", "محمد فاضل", ["nasser 56", "ناصر 56"]],
+["a21","arabic","Days of Sadat","أيام السادات","Days of Sadat",2001,6,"Mohamed Khan","Ahmed Zaki", "أحمد زكي", "محمد خان", ["days of sadat", "أيام السادات"]],
+["a22","arabic","The Kit Kat","الكيت كات","Kit Kat (film)",1991,3,"Daoud Abdel Sayed","Mahmoud Abdel Aziz", "محمود عبد العزيز", "داود عبد السيد", ["the kit kat", "الكيت كات"]],
+["a23","arabic","The Terrorist","الإرهابي","The Terrorist (1994 film)",1994,1,"Nader Galal","Adel Imam", "عادل إمام", "نادر جلال", ["the terrorist", "الإرهابي"]],
+["a24","arabic","Birds of Darkness","طيور الظلام","Birds of Darkness",1995,1,"Sherif Arafa","Adel Imam", "عادل إمام", "شريف عرفة", ["birds of darkness", "طيور الظلام"]],
+["a25","arabic","The Embassy in the Building","السفارة في العمارة","The Embassy in the Building",2005,3,"Amr Arafa","Adel Imam", "عادل إمام", "عمرو عرفة", ["the embassy in the building", "السفارة في العمارة"]],
+["a26","arabic","Hassan and Marcus","حسن ومرقص","Hassan and Marcus",2008,3,"Rami Imam","Adel Imam", "عادل إمام", "رامي إمام", ["hassan and marcus", "حسن ومرقص"]],
+["a27","arabic","An Upper Egyptian at the American University","صعيدي في الجامعة الأمريكية","Saidi at the American University",1998,3,"Said Hamed","Mohamed Henedy", "محمد هنيدي", "سعيد حامد", ["an upper egyptian at the american university", "صعيدي في الجامعة الأمريكية"]],
+["a28","arabic","Hammam in Amsterdam","همام في أمستردام","Hammam in Amsterdam",1999,3,"Said Hamed","Mohamed Henedy", "محمد هنيدي", "سعيد حامد", ["hammam in amsterdam", "همام في أمستردام"]],
+["a29","arabic","El Limby","اللمبي","El Limby",2002,3,"Wael Ihsan","Mohamed Saad", "محمد سعد", "وائل إحسان", ["el limby", "اللمبي"]],
+["a30","arabic","Mafia","مافيا","Mafia (2002 film)",2002,4,"Sherif Arafa","Ahmed El Sakka", "أحمد السقا", "شريف عرفة", ["mafia", "مافيا"]],
+["a31","arabic","Tito","تيتو","Tito (2004 film)",2004,2,"Tarek Al Arian","Ahmed El Sakka", "أحمد السقا", "طارق العريان", ["tito", "تيتو"]],
+["a32","arabic","The Island","الجزيرة","El Gezira",2007,2,"Sherif Arafa","Ahmed El Sakka", "أحمد السقا", "شريف عرفة", ["the island", "الجزيرة", "al gezira"]],
+["a33","arabic","Zaki Chan","زكي شان","Zaki Chan",2005,3,"Wael Ihsan","Ahmed Helmy", "أحمد حلمي", "وائل إحسان", ["zaki chan", "زكي شان"]],
+["a34","arabic","A Thousand Congratulations","ألف مبروك","Alf Mabrouk",2009,3,"Ahmed Nader Galal","Ahmed Helmy", "أحمد حلمي", "أحمد نادر جلال", ["a thousand congratulations", "ألف مبروك", "alf mabrouk"]],
+["a35","arabic","Black Honey","عسل أسود","Asal Eswed",2010,3,"Khaled Marei","Ahmed Helmy", "أحمد حلمي", "خالد مرعي", ["black honey", "عسل أسود", "asal eswed"]],
+["a36","arabic","X-Large","إكس لارج","X-Large (film)",2011,3,"Sherif Arafa","Ahmed Helmy", "أحمد حلمي", "شريف عرفة", ["x-large", "إكس لارج", "اكس لارج"]],
+["a37","arabic","Teer Enta","طير إنت","Teer Enta",2009,3,"Ahmed El Gendy","Ahmed Mekky", "أحمد مكي", "أحمد الجندي", ["teer enta", "طير إنت"]],
+["a38","arabic","Sleepless Nights","سهر الليالي","Sleepless Nights (2003 film)",2003,1,"Hani Khalifa","Mona Zaki", "منى زكي", "هاني خليفة", ["sleepless nights", "سهر الليالي"]],
+["a39","arabic","Cairo 678","678","Cairo 678",2010,1,"Mohamed Diab","Nelly Karim", "نيللي كريم", "محمد دياب", ["cairo 678", "678"]],
+["a40","arabic","Clash","اشتباك","Clash (2016 film)",2016,4,"Mohamed Diab","Nelly Karim", "نيللي كريم", "محمد دياب", ["clash", "اشتباك", "eshtebak"]],
+["a41","arabic","Welad Rizk","ولاد رزق","Welad Rizk",2015,2,"Tarek Al Arian","Ahmed Ezz", "أحمد عز", "طارق العريان", ["welad rizk", "ولاد رزق", "أولاد رزق"]],
+["a42","arabic","Hepta","هيبتا","Hepta: The Last Lecture",2016,1,"Hadi El Bagoury","Maged El Kedwany", "ماجد الكدواني", "هادي الباجوري", ["hepta", "هيبتا"]],
+["a43","arabic","Diamond Dust","تراب الماس","Diamond Dust (2018 film)",2018,4,"Marwan Hamed","Asser Yassin", "آسر ياسين", "مروان حامد", ["diamond dust", "تراب الماس"]],
+["a44","arabic","Kira & El Gin","كيرة والجن","Kira & El Gin",2022,6,"Marwan Hamed","Karim Abdel Aziz", "كريم عبد العزيز", "مروان حامد", ["kira & el gin", "كيرة والجن", "kira and el gin"]],
+["a45","arabic","The Nile Hilton Incident","حادثة النيل هيلتون","The Nile Hilton Incident",2017,2,"Tarik Saleh","Fares Fares", "فارس فارس", "طارق صالح", ["the nile hilton incident", "حادثة النيل هيلتون"]],
+["a46","arabic","Yomeddine","يوم الدين","Yomeddine",2018,1,"A. B. Shawky","Rady Gamal", "راضي جمال", "أبو بكر شوقي", ["yomeddine", "يوم الدين"]],
+["a47","arabic","Feathers","ريش","Feathers (2021 film)",2021,1,"Omar El Zohairy","Demyana Nassar", "دميانة نصار", "عمر الزهيري", ["feathers", "ريش"]],
+["a48","arabic","West Beirut","بيروت الغربية","West Beirut",1998,7,"Ziad Doueiri","Rami Doueiri", "رامي دويري", "زياد دويري", ["west beirut", "بيروت الغربية", "west beyrouth"]],
+["a49","arabic","Caramel","سكر بنات","Caramel (film)",2007,3,"Nadine Labaki","Nadine Labaki", "نادين لبكي", "نادين لبكي", ["caramel", "سكر بنات"]],
+["a50","arabic","Where Do We Go Now?","وهلأ لوين","Where Do We Go Now?",2011,3,"Nadine Labaki","Nadine Labaki", "نادين لبكي", "نادين لبكي", ["where do we go now?", "وهلأ لوين"]],
+["a51","arabic","The Insult","قضية رقم 23","The Insult (film)",2017,1,"Ziad Doueiri","Adel Karam", "عادل كرم", "زياد دويري", ["the insult", "قضية رقم 23", "القضية 23"]],
+["a52","arabic","Paradise Now","الجنة الآن","Paradise Now",2005,4,"Hany Abu-Assad","Kais Nashef", "قيس ناشف", "هاني أبو أسعد", ["paradise now", "الجنة الآن"]],
+["a53","arabic","Omar","عمر","Omar (film)",2013,4,"Hany Abu-Assad","Adam Bakri", "آدم بكري", "هاني أبو أسعد", ["omar", "عمر"]],
+["a54","arabic","Barakah Meets Barakah","بركة يقابل بركة","Barakah Meets Barakah",2016,3,"Mahmoud Sabbagh","Hisham Fageeh", "هشام فقيه", "محمود صباغ", ["barakah meets barakah", "بركة يقابل بركة"]],
+["a55","arabic","The Perfect Candidate","المرشحة المثالية","The Perfect Candidate",2019,1,"Haifaa al-Mansour","Mila Al Zahrani", "ميلا الزهراني", "هيفاء المنصور", ["the perfect candidate", "المرشحة المثالية"]],
+["s6","series","Game of Thrones","صراع العروش","Game of Thrones",2011,6,"Benioff & Weiss","Kit Harington", "كيت هارينغتون", "بينيوف ووايس", ["game of thrones", "صراع العروش", "got", "قيم اوف ثرونز"]],
+["s7","series","Better Call Saul","من الأفضل أن تتصل بسول","Better Call Saul",2015,2,"Vince Gilligan","Bob Odenkirk", "بوب أودنكيرك", "فينس غيليغان", ["better call saul", "من الأفضل أن تتصل بسول", "بيتر كول سول"]],
+["s8","series","The Sopranos","آل سوبرانو","The Sopranos",1999,2,"David Chase","James Gandolfini", "جيمس غاندولفيني", "ديفيد تشيس", ["the sopranos", "آل سوبرانو", "سوبرانوز"]],
+["s9","series","The Wire","ذا واير","The Wire",2002,2,"David Simon","Dominic West", "دومينيك ويست", "ديفيد سايمون", ["the wire", "ذا واير"]],
+["s10","series","Peaky Blinders","بيكي بلايندرز","Peaky Blinders (TV series)",2013,2,"Steven Knight","Cillian Murphy", "كيليان مورفي", "ستيفن نايت", ["peaky blinders", "بيكي بلايندرز"]],
+["s11","series","Narcos","ناركوس","Narcos",2015,2,"Brancato, Bernard & Miro","Wagner Moura", "فاغنر مورا", "برانكاتو وبرنارد وميرو", ["narcos", "ناركوس"]],
+["s12","series","Ozark","أوزارك","Ozark (TV series)",2017,2,"Dubuque & Williams","Jason Bateman", "جيسون بيتمان", "دوبوك وويليامز", ["ozark", "أوزارك"]],
+["s13","series","Dexter","ديكستر","Dexter (TV series)",2006,2,"James Manos Jr.","Michael C. Hall", "مايكل سي هول", "جيمس مانوس", ["dexter", "ديكستر"]],
+["s14","series","Sherlock","شيرلوك","Sherlock (TV series)",2010,5,"Moffat & Gatiss","Benedict Cumberbatch", "بينديكت كامبرباتش", "موفات وغاتيس", ["sherlock", "شيرلوك"]],
+["s15","series","True Detective","محقق حقيقي","True Detective",2014,5,"Nic Pizzolatto","Matthew McConaughey", "ماثيو ماكونهي", "نيك بيزولاتو", ["true detective", "محقق حقيقي", "ترو ديتكتيف"]],
+["s16","series","Mindhunter","صائد العقول","Mindhunter (TV series)",2017,2,"Joe Penhall","Jonathan Groff", "جوناثان غروف", "جو بنهول", ["mindhunter", "صائد العقول", "مايند هانتر"]],
+["s17","series","Prison Break","الهروب من السجن","Prison Break",2005,4,"Paul Scheuring","Wentworth Miller", "وينتورث ميلر", "بول شيورينغ", ["prison break", "الهروب من السجن", "بريزون بريك"]],
+["s18","series","24","24","24 (TV series)",2001,4,"Surnow & Cochran","Kiefer Sutherland", "كيفر سذرلاند", "سورنو وكوكران", ["24"]],
+["s19","series","Lost","الضائعون","Lost (TV series)",2004,5,"Abrams, Lindelof & Lieber","Matthew Fox", "ماثيو فوكس", "أبرامز وليندلوف وليبر", ["lost", "الضائعون", "لوست"]],
+["s20","series","The X-Files","الملفات الغامضة","The X-Files",1993,0,"Chris Carter","David Duchovny", "ديفيد دوكوفني", "كريس كارتر", ["the x-files", "الملفات الغامضة", "x files"]],
+["s21","series","Black Mirror","المرآة السوداء","Black Mirror",2011,0,"Charlie Brooker","", "", "تشارلي بروكر", ["black mirror", "المرآة السوداء", "بلاك ميرور"]],
+["s22","series","Westworld","ويست وورلد","Westworld (TV series)",2016,0,"Nolan & Joy","Evan Rachel Wood", "إيفان ريتشل وود", "نولان وجوي", ["westworld", "ويست وورلد"]],
+["s23","series","Severance","انفصال","Severance (TV series)",2022,5,"Dan Erickson","Adam Scott", "آدم سكوت", "دان إريكسون", ["severance", "انفصال", "سيفرنس"]],
+["s24","series","The Mandalorian","الماندالوري","The Mandalorian",2019,0,"Jon Favreau","Pedro Pascal", "بيدرو باسكال", "جون فافرو", ["the mandalorian", "الماندالوري", "ماندالوريان"]],
+["s25","series","The Last of Us","آخرنا","The Last of Us (TV series)",2023,8,"Mazin & Druckmann","Pedro Pascal", "بيدرو باسكال", "مازن ودروكمان", ["the last of us", "آخرنا", "ذا لاست اوف اس"]],
+["s26","series","The Walking Dead","الموتى السائرون","The Walking Dead (TV series)",2010,8,"Frank Darabont","Andrew Lincoln", "أندرو لينكولن", "فرانك دارابونت", ["the walking dead", "الموتى السائرون", "ووكينج ديد"]],
+["s27","series","American Horror Story","قصة رعب أمريكية","American Horror Story",2011,8,"Murphy & Falchuk","Evan Peters", "إيفان بيترز", "ميرفي وفالتشوك", ["american horror story", "قصة رعب أمريكية"]],
+["s28","series","The Witcher","ذا ويتشر","The Witcher (TV series)",2019,5,"Lauren Schmidt Hissrich","Henry Cavill", "هنري كافيل", "لورين شميت هيسريتش", ["the witcher", "ذا ويتشر", "الويتشر"]],
+["s29","series","House of the Dragon","آل التنين","House of the Dragon",2022,6,"Condal & Martin","Emma D'Arcy", "إيما دارسي", "كوندال ومارتن", ["house of the dragon", "آل التنين"]],
+["s30","series","Vikings","الفايكنج","Vikings (2013 TV series)",2013,6,"Michael Hirst","Travis Fimmel", "ترافيس فيمل", "مايكل هيرست", ["vikings", "الفايكنج", "فايكنجز"]],
+["s31","series","The Crown","التاج","The Crown (TV series)",2016,6,"Peter Morgan","Claire Foy", "كلير فوي", "بيتر مورغان", ["the crown", "التاج", "ذا كراون"]],
+["s32","series","Chernobyl","تشيرنوبل","Chernobyl (miniseries)",2019,6,"Craig Mazin","Jared Harris", "جاريد هاريس", "كريغ مازن", ["chernobyl", "تشيرنوبل", "تشرنوبل"]],
+["s33","series","Band of Brothers","عصبة الإخوة","Band of Brothers (miniseries)",2001,7,"Spielberg & Hanks","Damian Lewis", "داميان لويس", "سبيلبرغ وهانكس", ["band of brothers", "عصبة الإخوة"]],
+["s34","series","Succession","الخلافة","Succession (TV series)",2018,1,"Jesse Armstrong","Brian Cox", "براين كوكس", "جيسي أرمسترونغ", ["succession", "الخلافة", "سكسيشن"]],
+["s35","series","Suits","البدلات","Suits (American TV series)",2011,1,"Aaron Korsh","Gabriel Macht", "غابرييل ماخت", "آرون كورش", ["suits", "البدلات", "سوتس"]],
+["s36","series","House","هاوس","House (TV series)",2004,1,"David Shore","Hugh Laurie", "هيو لوري", "ديفيد شور", ["house", "هاوس", "house md", "دكتور هاوس"]],
+["s37","series","Grey's Anatomy","غريز أناتومي","Grey's Anatomy",2005,1,"Shonda Rhimes","Ellen Pompeo", "إلين بومبيو", "شوندا رايمز", ["grey's anatomy", "غريز أناتومي"]],
+["s38","series","This Is Us","هذا نحن","This Is Us",2016,1,"Dan Fogelman","Milo Ventimiglia", "مايلو فنتيميليا", "دان فوغلمان", ["this is us", "هذا نحن"]],
+["s39","series","Squid Game","لعبة الحبار","Squid Game",2021,4,"Hwang Dong-hyuk","Lee Jung-jae", "لي جونغ جاي", "هوانغ دونغ هيوك", ["squid game", "لعبة الحبار", "سكويد قيم"]],
+["s40","series","Lupin","لوبين","Lupin (French TV series)",2021,2,"George Kay","Omar Sy", "عمر سي", "جورج كاي", ["lupin", "لوبين"]],
+["s41","series","Elite","النخبة","Elite (TV series)",2018,4,"Montero & Madrona","Itzan Escamilla", "إيتزان إسكاميلا", "مونتيرو ومادرونا", ["elite", "النخبة"]],
+["s42","series","Friends","الأصدقاء","Friends",1994,3,"Crane & Kauffman","Jennifer Aniston", "جنيفر أنيستون", "كرين وكوفمان", ["friends", "الأصدقاء", "فريندز"]],
+["s43","series","The Office","المكتب","The Office (American TV series)",2005,3,"Greg Daniels","Steve Carell", "ستيف كاريل", "غريغ دانيلز", ["the office", "المكتب", "ذا أوفيس"]],
+["s44","series","How I Met Your Mother","كيف قابلت أمكم","How I Met Your Mother",2005,3,"Bays & Thomas","Josh Radnor", "جوش رادنور", "بايز وتوماس", ["how i met your mother", "كيف قابلت أمكم"]],
+["s45","series","The Big Bang Theory","نظرية الانفجار العظيم","The Big Bang Theory",2007,3,"Lorre & Prady","Jim Parsons", "جيم بارسونز", "لوري وبرادي", ["the big bang theory", "نظرية الانفجار العظيم", "بيج بانج ثيوري"]],
+["s46","series","Seinfeld","ساينفلد","Seinfeld",1989,3,"David & Seinfeld","Jerry Seinfeld", "جيري ساينفلد", "ديفيد وساينفلد", ["seinfeld", "ساينفلد"]],
+["s47","series","Brooklyn Nine-Nine","بروكلين 99","Brooklyn Nine-Nine",2013,3,"Goor & Schur","Andy Samberg", "آندي سامبرغ", "غور وشور", ["brooklyn nine-nine", "بروكلين 99", "brooklyn 99"]],
+["s48","series","Modern Family","العائلة العصرية","Modern Family",2009,3,"Lloyd & Levitan","Ed O'Neill", "إد أونيل", "لويد وليفيتان", ["modern family", "العائلة العصرية", "مودرن فاميلي"]],
+["s49","series","Ted Lasso","تيد لاسو","Ted Lasso",2020,3,"Lawrence & Sudeikis","Jason Sudeikis", "جيسون سوديكيس", "لورانس وسوديكيس", ["ted lasso", "تيد لاسو"]],
+["s50","series","Wednesday","وينزداي","Wednesday (TV series)",2022,5,"Gough & Millar","Jenna Ortega", "جينا أورتيغا", "غوف وميلر", ["wednesday", "وينزداي", "الأربعاء"]],
+["s51","series","The Boys","الفتيان","The Boys (TV series)",2019,0,"Eric Kripke","Karl Urban", "كارل أوربان", "إريك كريبكي", ["the boys", "الفتيان", "ذا بويز"]],
+["s52","series","Arcane","أركين","Arcane (TV series)",2021,0,"Linke & Yee","Hailee Steinfeld", "هايلي ستاينفيلد", "لينكه ويي", ["arcane", "أركين"]],
+["s53","series","Attack on Titan","هجوم العمالقة","Attack on Titan (TV series)",2013,8,"Tetsuro Araki","Yuki Kaji", "يوكي كاجي", "تيتسورو أراكي", ["attack on titan", "هجوم العمالقة", "shingeki no kyojin"]],
+["s54","series","Death Note","مذكرة الموت","Death Note (2006 TV series)",2006,4,"Tetsuro Araki","Mamoru Miyano", "مامورو ميانو", "تيتسورو أراكي", ["death note", "مذكرة الموت", "ديث نوت"]],
+["s55","series","Resurrection: Ertugrul","قيامة أرطغرل","Diriliş: Ertuğrul",2014,6,"Mehmet Bozdağ","Engin Altan Düzyatan", "إنجين ألتان", "محمد بوزداغ", ["resurrection: ertugrul", "قيامة أرطغرل", "ertugrul", "أرطغرل"]],
+["s56","series","Grand Hotel","جراند أوتيل","Grand Hotel (Egyptian TV series)",2016,5,"Mohamed Shaker Khodeir","Amr Youssef", "عمرو يوسف", "محمد شاكر خضير", ["grand hotel", "جراند أوتيل"]],
+["s57","series","Al Hayba","الهيبة","Al Hayba",2017,2,"Samer Barqawi","Taim Hasan", "تيم حسن", "سامر برقاوي", ["al hayba", "الهيبة"]],
+["s58","series","Bab Al-Hara","باب الحارة","Bab Al-Hara",2006,1,"Bassam al-Malla","Abbas al-Nouri", "عباس النوري", "بسام الملا", ["bab al-hara", "باب الحارة"]],
+["s59","series","Tash Ma Tash","طاش ما طاش","Tash ma Tash",1993,3,"Al-Sadhan & Al-Qasabi","Nasser Al-Qasabi", "ناصر القصبي", "السدحان والقصبي", ["tash ma tash", "طاش ما طاش"]],
+["s60","series","Al Ekhteyar","الاختيار","The Choice (TV series)",2020,7,"Peter Mimi","Amir Karara", "أمير كرارة", "بيتر ميمي", ["al ekhteyar", "الاختيار", "the choice"]],
+["s61","series","Under Guardianship","تحت الوصاية","Under Guardianship",2023,1,"Mohamed Shaker Khodeir","Mona Zaki", "منى زكي", "محمد شاكر خضير", ["under guardianship", "تحت الوصاية"]],
+["s62","series","AlRawabi School for Girls","مدرسة الروابي للبنات","AlRawabi School for Girls",2021,1,"Tima Shomali","Andria Tayeh", "أندريا طايع", "تيما الشوملي", ["alrawabi school for girls", "مدرسة الروابي للبنات"]],
+["s63","series","Jinn","جن","Jinn (TV series)",2019,5,"Mir-Jean Bou Chaaya","Salma Malhas", "سلمى ملحس", "مير جان بو شعيا", ["jinn", "جن"]],
+["s64","series","Finding Ola","البحث عن علا","Finding Ola",2022,3,"Hadi El Bagoury","Hend Sabry", "هند صبري", "هادي الباجوري", ["finding ola", "البحث عن علا"]],
+["s65","series","Raafat Al-Haggan","رأفت الهجان","Raafat Al-Haggan",1988,4,"Yehia El-Alamy","Mahmoud Abdel Aziz", "محمود عبد العزيز", "يحيى العلمي", ["raafat al-haggan", "رأفت الهجان"]],
+["s66","series","Layali El Helmeya","ليالي الحلمية","Layali Al Helmeya",1987,1,"Ismail Abdel Hafez","Yehia El-Fakharany", "يحيى الفخراني", "إسماعيل عبد الحافظ", ["layali el helmeya", "ليالي الحلمية"]],
+["s67","series","Omar (series)","مسلسل عمر","Omar (TV series)",2012,6,"Hatem Ali","Samer Ismail", "سامر إسماعيل", "حاتم علي", ["omar (series)", "مسلسل عمر", "omar", "عمر"]]
 ].map(([id,cat,title_en,title_ar,wiki,year,genre,by,leadActor,leadActorAr,byAr,aliases])=>({id,cat,title_en,title_ar,wiki,year,genre,by,byAr,leadActor,leadActorAr,aliases}));
 // Common Arabic pronunciation or second name, shown beside title_ar.
 const SAID={f1:"انسبشن",f2:"إنترستيلر",f3:"ذا ماتريكس",f5:"ذا جودفاذر",s2:"سترينجر ثينقز",s3:"لا كاسا دي بابيل"};
@@ -272,7 +474,11 @@ async function wikiImage(page,site="en"){
     const c=new AbortController(); setTimeout(()=>c.abort(),7000);
     const r=await fetch("https://"+site+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(page),{signal:c.signal});
     if(!r.ok) return null;
-    return (await r.json()).thumbnail?.source||null;
+    const d=await r.json();
+    // Skips pages that share a name with a title but are about something else (a city, a temple...).
+    const about=(d.description||"")+" "+String(d.extract||"").slice(0,250);
+    if(!/film|series|sitcom|anime|movie|serial|drama|فيلم|فلم|مسلسل/i.test(about)) return null;
+    return d.thumbnail?.source||null;
   }catch(e){return null}
 }
 async function findImage(it){
@@ -287,6 +493,30 @@ async function findImage(it){
   return null;
 }
 
+// Fisher-Yates: every order is equally likely.
+function shuffle(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+// Recently shown ids, oldest first. Kept between visits.
+const SEEN_KEY="rami_seen";
+const readSeen=()=>{const v=read(SEEN_KEY,[]);return Array.isArray(v)?v:[]};
+const markSeen=id=>write(SEEN_KEY,[...readSeen().filter(x=>x!==id),id]);
+// A new queue of titles not shown yet. When 10% or less of the pool is left,
+// the history for this pool is cleared, except its most recent quarter.
+function refill(pool){
+  let seen=readSeen();
+  if(pool.filter(i=>!seen.includes(i.id)).length<=Math.floor(pool.length*.1)){
+    const ids=new Set(pool.map(i=>i.id));
+    const n=Math.floor(pool.length*.25);
+    const keep=n?seen.filter(id=>ids.has(id)).slice(-n):[];
+    seen=seen.filter(id=>!ids.has(id)).concat(keep);
+    write(SEEN_KEY,seen);
+  }
+  return shuffle(pool.filter(i=>!seen.includes(i.id)));
+}
+
 async function next(){
   const my=++token;
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
@@ -295,13 +525,13 @@ async function next(){
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
   for(let tries=pool.length;tries>0;tries--){
     queue=queue.filter(i=>!i.broken);
-    if(!queue.length) queue=pool.filter(i=>!i.broken).sort(()=>Math.random()-.5);
+    if(!queue.length) queue=refill(pool.filter(i=>!i.broken));
     const it=queue.pop();
     if(!it) break;
     const src=await findImage(it);
     if(my!==token) return;
     if(!src){it.broken=true;continue}
-    cur=it;$("pic").src=src;render();$("pic").hidden=false;
+    cur=it;markSeen(it.id);$("pic").src=src;render();$("pic").hidden=false;
     $("frame").classList.remove("loading");
     return;
   }
