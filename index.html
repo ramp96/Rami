@@ -12,6 +12,7 @@ main{max-width:520px;margin:auto;padding:12px 0 32px;text-align:center}
 h1{color:#ffb52e;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .row>*{flex:1}
+#filters button{flex:1 1 40%}
 button,input{font:inherit;min-height:46px;border-radius:12px;border:1px solid #3c7179;padding:8px 12px}
 button{background:#17454c;color:#f3fbf8;cursor:pointer}
 button.on,button.main{background:#ffb52e;color:#23180a}
@@ -42,8 +43,14 @@ ol{padding:0}
 <div class="row"><button type="button" id="shop">شراء مفاتيح</button></div>
 <div class="row" id="filters">
 <button type="button" data-f="all" class="on">الكل</button>
-<button type="button" data-f="movie">أفلام</button>
+<button type="button" data-f="movie-en">أفلام أجنبية</button>
+<button type="button" data-f="movie-ar">أفلام عربية</button>
 <button type="button" data-f="series">مسلسلات</button>
+</div>
+<div class="row" id="sub" hidden>
+<button type="button" data-f="series" class="on">كل المسلسلات</button>
+<button type="button" data-f="series-ar">عربية</button>
+<button type="button" data-f="series-en">أجنبية</button>
 </div>
 <div id="meta"></div>
 <div class="frame"><div id="art"></div><div id="cover">اضغط ابدأ</div></div>
@@ -96,27 +103,32 @@ const CONFIG = {
   LEADERBOARD_ENABLED: false
 };
 const CATALOG = [
-  ["m_001","🏢🔫🍢","الإرهاب والكباب|Terrorism and Kebab",1992,"كوميديا","بطولة عادل إمام","تدور أحداثه في مجمع التحرير"],
-  ["m_002","🕶️🛵🎶","الكيت كات|Kit Kat",1991,"دراما","بطولة محمود عبد العزيز","بطله كفيف اسمه الشيخ حسني"],
-  ["m_003","⚔️🐎🏰","الناصر صلاح الدين|صلاح الدين|Saladin",1963,"تاريخي","إخراج يوسف شاهين","بطولة أحمد مظهر"],
-  ["m_004","✈️🛂🍯","عسل أسود|Asal Eswed",2010,"كوميديا","بطولة أحمد حلمي","مغترب يعود إلى مصر"],
-  ["m_005","🚢🧊💎","Titanic|تايتانك|تيتانيك",1997,"رومانسي","إخراج جيمس كاميرون","قصة حب على متن رحلة بحرية"],
-  ["m_006","💤🌀🏙️","Inception|انسبشن|البداية",2010,"خيال علمي","إخراج كريستوفر نولان","أحلام داخل أحلام"],
-  ["m_007","🌹🐴🤵","The Godfather|العراب|الأب الروحي",1972,"جريمة","بطولة مارلون براندو","عائلة كورليوني"],
-  ["m_008","🦁👑🌅","The Lion King|الأسد الملك|ليون كينج",1994,"رسوم متحركة","من إنتاج ديزني","شبل اسمه سيمبا"],
-  ["s_001","🚪🏘️☕","باب الحارة|Bab Al Hara",2006,"دراما شامية","حارة دمشقية قديمة","من شخصياته أبو عصام"],
-  ["s_002","😂🌙📺","طاش ما طاش|طاش|Tash Ma Tash",1993,"كوميديا","مسلسل سعودي رمضاني","عبدالله السدحان وناصر القصبي"],
-  ["s_003","🌃🏘️⏳","ليالي الحلمية",1987,"دراما","تأليف أسامة أنور عكاشة","شخصية سليم البدري"],
-  ["s_004","🕵️📡🗝️","رأفت الهجان",1988,"جاسوسية","بطولة محمود عبد العزيز","من ملفات المخابرات المصرية"],
-  ["s_005","⚗️🚐🏜️","Breaking Bad|بريكنج باد|بريكنغ باد",2008,"جريمة","معلم كيمياء","اسمه المستعار هايزنبرغ"],
-  ["s_006","🐉❄️🪑","Game of Thrones|صراع العروش|لعبة العروش",2011,"فانتازيا","عن روايات جورج مارتن","صراع على العرش الحديدي"],
-  ["s_007","🛋️☕👫","Friends|فريندز|الأصدقاء",1994,"كوميديا","ستة أشخاص في نيويورك","مقهى سنترال بيرك"],
-  ["s_008","🎭💶🏦","Money Heist|La Casa de Papel|لا كاسا دي بابيل|البروفيسور",2017,"إثارة","مسلسل إسباني","أقنعة دالي وبدلات حمراء"]
-].map(([id, icons, names, year, genre, h1, h2]) => ({
-  id, icons, year, genre, names: names.split("|"), hints: [h1, h2 + " (" + year + ")"],
-  type: id[0] === "m" ? "movie" : "series"
+  ["m_001","movie","ar","الإرهاب والكباب|Terrorism and Kebab",1992,"كوميديا","بطولة عادل إمام","تدور أحداثه في مجمع التحرير"],
+  ["m_002","movie","ar","الكيت كات|Kit Kat",1991,"دراما","بطولة محمود عبد العزيز","بطله كفيف اسمه الشيخ حسني"],
+  ["m_003","movie","ar","الناصر صلاح الدين|صلاح الدين|Saladin",1963,"تاريخي","إخراج يوسف شاهين","بطولة أحمد مظهر"],
+  ["m_004","movie","ar","عسل أسود|Asal Eswed",2010,"كوميديا","بطولة أحمد حلمي","مغترب يعود إلى مصر"],
+  ["m_005","movie","en","Titanic|تايتانك|تيتانيك",1997,"رومانسي","إخراج جيمس كاميرون","قصة حب على متن رحلة بحرية"],
+  ["m_006","movie","en","Inception|انسبشن|البداية",2010,"خيال علمي","إخراج كريستوفر نولان","أحلام داخل أحلام"],
+  ["m_007","movie","en","The Godfather|العراب|الأب الروحي",1972,"جريمة","بطولة مارلون براندو","عائلة كورليوني"],
+  ["m_008","movie","en","The Lion King|الأسد الملك|ليون كينج",1994,"رسوم متحركة","من إنتاج ديزني","شبل اسمه سيمبا"],
+  ["s_001","series","ar","باب الحارة|Bab Al Hara",2006,"دراما شامية","حارة دمشقية قديمة","من شخصياته أبو عصام"],
+  ["s_002","series","ar","طاش ما طاش|طاش|Tash Ma Tash",1993,"كوميديا","مسلسل سعودي رمضاني","عبدالله السدحان وناصر القصبي"],
+  ["s_003","series","ar","ليالي الحلمية",1987,"دراما","تأليف أسامة أنور عكاشة","شخصية سليم البدري"],
+  ["s_004","series","ar","رأفت الهجان",1988,"جاسوسية","بطولة محمود عبد العزيز","من ملفات المخابرات المصرية"],
+  ["s_005","series","en","Breaking Bad|بريكنج باد|بريكنغ باد",2008,"جريمة","معلم كيمياء","اسمه المستعار هايزنبرغ"],
+  ["s_006","series","en","Game of Thrones|صراع العروش|لعبة العروش",2011,"فانتازيا","عن روايات جورج مارتن","صراع على العرش الحديدي"],
+  ["s_007","series","en","Friends|فريندز|الأصدقاء",1994,"كوميديا","ستة أشخاص في نيويورك","مقهى سنترال بيرك"],
+  ["s_008","series","en","Money Heist|La Casa de Papel|لا كاسا دي بابيل|البروفيسور",2017,"إثارة","مسلسل إسباني","أقنعة دالي وبدلات حمراء"]
+// lang: "ar" عربي، "en" أجنبي
+].map(([id, type, lang, names, year, genre, h1, h2]) => ({
+  id, type, lang, year, genre, names: names.split("|"), hints: [h1, h2 + " (" + year + ")"]
 }));
 
+// اللقطات: ضع الملفات في images بأسماء مثل m_001.jpg أو m_001_2.jpg
+// ويمكنك إضافة روابط مباشرة تملك حق استخدامها هنا، مثل: m_001: ["https://..."]
+const EXTRA_IMAGES = {};
+const imagesFor = id => ["", "_2", "_3"].flatMap(n => ["jpg", "webp", "png"].map(t => "./images/" + id + n + "." + t))
+  .concat(EXTRA_IMAGES[id] || []);
 const $ = id => document.getElementById(id);
 const KEY = "rami_v1";
 const state = { id: "", name: "", score: 0, done: [], pending: false, keys: 3, spent: 0, trial: false };
@@ -138,7 +150,7 @@ const normalize = text => String(text).toLowerCase()
   .map(w => w.replace(/^ال(?=.{2,})/, ""))
   .filter(w => w !== "the").join("");
 
-let advance, filter = "all", item, left, hints, clears, clock = null, over, token = 0;
+let advance, lastId, clues = [], filter = "all", item, left, hints, clears, clock = null, over, token = 0;
 const seen = new Set();
 
 function wallet() {
@@ -166,75 +178,90 @@ function say(text, bad) {
   $("msg").className = bad ? "bad" : "";
 }
 
-function loadImage() {
-  const mine = ++token, current = item, types = ["jpg", "webp", "png"];
-  $("art").replaceChildren(poster(current));
-  $("source").textContent = "ملصق رمزي، جارٍ البحث عن الصورة…";
-  function attempt(i) {
-    if (mine !== token) return;
-    if (i === types.length) {
-      $("source").textContent = "الصورة غير مرفوعة بعد، خمّن من الملصق الرمزي";
-      return;
-    }
+const cache = new Map();
+function tryUrl(url) {
+  return new Promise(done => {
     const img = new Image();
-    img.alt = "صورة السؤال";
-    img.onload = () => {
-      if (mine !== token) return;
-      $("art").replaceChildren(img);
-      $("source").textContent = "";
-      sharpen();
-    };
-    img.onerror = () => attempt(i + 1);
-    img.src = "./images/" + current.id + "." + types[i];
-  }
-  attempt(0);
+    const t = setTimeout(() => done(null), 6000);
+    img.onload = () => { clearTimeout(t); done(img); };
+    img.onerror = () => { clearTimeout(t); done(null); };
+    img.src = url;
+  });
 }
-
-function poster(x) {
-  const card = document.createElement("div");
-  card.className = "poster";
-  const icons = document.createElement("span");
-  icons.textContent = x.icons;
-  const label = document.createElement("div");
-  label.textContent = (x.type === "movie" ? "فيلم " : "مسلسل ") + x.genre + "، " + x.year;
-  card.append(icons, label);
-  return card;
+function probe(x) {
+  if (!cache.has(x.id)) cache.set(x.id, Promise.all(imagesFor(x.id).map(tryUrl)).then(list => {
+    const good = list.filter(Boolean);
+    if (!good.length) console.warn("[للمطور] لا توجد لقطة صالحة للسؤال " + x.id);
+    return good;
+  }));
+  return cache.get(x.id);
 }
 
 function setPlaying(on) {
   $("answer").disabled = $("check").disabled = $("hint").disabled = $("skip").disabled = !on;
 }
 
-function next() {
+async function next() {
   clearTimeout(advance);
   clearInterval(clock);
   clock = null;
-  over = false;
+  over = true;
+  item = null;
+  const mine = ++token;
+  const [type, lang] = filter.split("-");
+  const all = CATALOG.filter(x => (type === "all" || x.type === type) && (!lang || x.lang === lang));
   $("next").className = "";
-  const all = CATALOG.filter(x => filter === "all" || x.type === filter);
-  let pool = all.filter(x => !state.done.includes(x.id) && !seen.has(x.id));
-  if (!pool.length) pool = all.filter(x => !state.done.includes(x.id));
-  if (!pool.length) pool = all;
-  const others = pool.filter(x => x !== item);
-  if (others.length) pool = others;
-  item = pool[Math.floor(Math.random() * pool.length)];
-  seen.add(item.id);
-  left = CONFIG.SECONDS;
-  hints = clears = 0;
+  $("start").disabled = true;
+  setPlaying(false);
+  $("clear").disabled = true;
   $("answer").value = "";
   $("hints").textContent = "";
-  $("timer").textContent = left;
-  $("meta").textContent = (item.type === "movie" ? "فيلم" : "مسلسل") + "، " + item.genre;
+  $("art").replaceChildren();
   $("cover").hidden = false;
+  $("cover").textContent = "جارٍ تجهيز اللقطة…";
+  say("");
+  const found = await Promise.all(all.map(probe));
+  if (mine !== token) return;
+  const withImage = all.filter((x, i) => found[i].length);
+  const base = withImage.length ? withImage : all;
+  let pool = base.filter(x => !state.done.includes(x.id) && !seen.has(x.id));
+  if (!pool.length) pool = base.filter(x => !state.done.includes(x.id));
+  if (!pool.length) pool = base;
+  const others = pool.filter(x => x.id !== lastId);
+  if (others.length) pool = others;
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  const shots = await probe(chosen);
+  if (mine !== token) return;
+  item = chosen;
+  lastId = item.id;
+  seen.add(item.id);
+  over = false;
+  left = CONFIG.SECONDS;
+  hints = clears = 0;
+  if (shots.length) {
+    const img = shots[Math.floor(Math.random() * shots.length)];
+    img.alt = "لقطة السؤال";
+    $("art").replaceChildren(img);
+    clues = item.hints;
+    $("source").textContent = "";
+  } else {
+    const riddle = document.createElement("div");
+    riddle.className = "poster";
+    riddle.textContent = item.hints[0];
+    $("art").replaceChildren(riddle);
+    clues = item.hints.slice(1);
+    $("source").textContent = "سؤال نصي: خمّن من الوصف";
+  }
+  $("timer").textContent = left;
+  $("meta").textContent = (item.type === "movie" ? "فيلم" : "مسلسل") + (item.lang === "ar" ? " عربي" : " أجنبي") + "، " + item.genre;
+  $("cover").textContent = "اضغط ابدأ";
   $("start").disabled = false;
-  setPlaying(false);
-  say(state.done.includes(item.id) ? "جولة تدريبية: سبق أن لعبت هذا السؤال، دون نقاط" : "");
+  if (state.done.includes(item.id)) say("جولة تدريبية: سبق أن لعبت هذا السؤال، دون نقاط");
   sharpen();
-  loadImage();
 }
 
 function start() {
-  if (clock || over) return;
+  if (clock || over || !item) return;
   $("cover").hidden = true;
   $("start").disabled = true;
   setPlaying(true);
@@ -340,11 +367,11 @@ $("clear").onclick = () => {
   sharpen();
 };
 $("hint").onclick = () => {
-  if (!clock || hints >= 2 || !useKey()) return;
+  if (!clock || hints >= clues.length || !useKey()) return;
   const line = document.createElement("div");
-  line.textContent = item.hints[hints++];
+  line.textContent = clues[hints++];
   $("hints").append(line);
-  $("hint").disabled = hints >= 2;
+  $("hint").disabled = hints >= clues.length;
   sharpen();
 };
 $("form").onsubmit = e => {
@@ -357,9 +384,14 @@ $("form").onsubmit = e => {
   }
   else say("ليست صحيحة، حاول مرة أخرى", true);
 };
-document.querySelectorAll("#filters button").forEach(btn => btn.onclick = () => {
+document.querySelectorAll("#filters button, #sub button").forEach(btn => btn.onclick = () => {
+  const row = btn.parentElement;
   filter = btn.dataset.f;
-  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b === btn));
+  row.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === btn));
+  if (row.id === "filters") {
+    $("sub").hidden = filter !== "series";
+    $("sub").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === 0));
+  }
   if (clock) finish("غيّرت القسم.", 0);
   next();
 });
