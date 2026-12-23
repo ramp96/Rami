@@ -92,7 +92,8 @@ const CONFIG = {
   BRAND_NAME: "رمي صور",
   SUPABASE_URL: "https://pviqxxemvheyrduenbtp.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG",
-  SECONDS: 45
+  SECONDS: 45,
+  LEADERBOARD_ENABLED: false
 };
 const CATALOG = [
   ["m_001","🏢🔫🍢","الإرهاب والكباب|Terrorism and Kebab",1992,"كوميديا","بطولة عادل إمام","تدور أحداثه في مجمع التحرير"],
@@ -137,7 +138,7 @@ const normalize = text => String(text).toLowerCase()
   .map(w => w.replace(/^ال(?=.{2,})/, ""))
   .filter(w => w !== "the").join("");
 
-let filter = "all", item, left, hints, clears, clock = null, over, token = 0;
+let advance, filter = "all", item, left, hints, clears, clock = null, over, token = 0;
 const seen = new Set();
 
 function wallet() {
@@ -205,6 +206,7 @@ function setPlaying(on) {
 }
 
 function next() {
+  clearTimeout(advance);
   clearInterval(clock);
   clock = null;
   over = false;
@@ -289,7 +291,7 @@ async function api(path, body) {
 const code = e => (e.message.match(/^خطأ (\d+)/) || [])[1] ? " (خطأ " + e.message.match(/\d+/)[0] + ")" : " (الشبكة)";
 let sending = false;
 async function sync() {
-  if (sending || !state.pending) return;
+  if (!CONFIG.LEADERBOARD_ENABLED || sending || !state.pending) return;
   if (state.name.length < 2) return status("اكتب اسمك واضغط حفظ لإرسال نقاطك");
   sending = true;
   const sent = { p_player: state.id, p_name: state.name, p_score: state.score };
@@ -302,13 +304,17 @@ async function sync() {
     status("تم حفظ نقاطك");
     loadTop();
   } catch (e) {
-    status("تعذّر الإرسال" + code(e) + ". نقاطك محفوظة على جهازك، واللعب مستمر.", true);
+    console.warn(e.message);
   }
   sending = false;
   if (ok && state.pending) sync();
 }
 
 async function loadTop() {
+  if (!CONFIG.LEADERBOARD_ENABLED) {
+    $("top").textContent = "الصدارة متوقفة مؤقتاً، نقاطك محفوظة على جهازك.";
+    return;
+  }
   try {
     const rows = await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=100");
     $("top").replaceChildren(...rows.map((r, i) => {
@@ -320,7 +326,7 @@ async function loadTop() {
       return li;
     }));
   } catch (e) {
-    status("تعذّر تحميل الصدارة" + code(e) + ". اللعب مستمر.", true);
+    console.warn(e.message);
   }
 }
 
@@ -345,7 +351,10 @@ $("form").onsubmit = e => {
   e.preventDefault();
   if (!clock) return;
   const guess = normalize($("answer").value);
-  if (guess && item.names.some(n => normalize(n) === guess)) finish("✅ صح! اضغط «السؤال التالي».", Math.max(10, 50 + left - hints * 20 - clears * 10));
+  if (guess && item.names.some(n => normalize(n) === guess)) {
+    finish("✅ صح!", Math.max(10, 50 + left - hints * 20 - clears * 10));
+    advance = setTimeout(next, 2500);
+  }
   else say("ليست صحيحة، حاول مرة أخرى", true);
 };
 document.querySelectorAll("#filters button").forEach(btn => btn.onclick = () => {
@@ -360,6 +369,7 @@ $("save").onclick = () => {
   state.name = name;
   state.pending = true;
   persist();
+  if (!CONFIG.LEADERBOARD_ENABLED) status("حُفظ اسمك على جهازك");
   sync();
 };
 $("reload").onclick = loadTop;
