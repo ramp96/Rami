@@ -50,6 +50,7 @@ dialog::backdrop{background:#000b}
 dialog .box{display:grid;gap:12px}
 .pack{display:flex;justify-content:space-between;gap:12px;padding:16px}
 .note{color:var(--mute);font-size:.85rem}
+.testBadge{background:#f59e0b;color:#1c1003;border-radius:12px;padding:8px 12px;text-align:center;font-weight:800;font-size:.9rem}
 #top{list-style:none;padding:0;max-height:340px;overflow:auto}
 #top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
 #top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -102,15 +103,24 @@ dialog .box{display:grid;gap:12px}
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
+    <p class="testBadge" id="testBadge" hidden></p>
     <button class="pack" data-pack="0"><span data-t="p1"></span><strong data-t="c1"></strong></button>
     <button class="pack" data-pack="1"><span data-t="p2"></span><strong data-t="c2"></strong></button>
     <button class="pack" data-pack="2"><span data-t="p3"></span><strong data-t="c3"></strong></button>
-    <p class="note" data-t="gate"></p>
-    <p id="soon" role="status" data-t="soon" hidden></p>
+    <p class="note" id="gateNote" data-t="gate"></p>
+    <p id="payMsg" role="status"></p>
     <button id="close" data-t="close"></button>
   </div>
 </dialog>
 <script>
+// "test": keys are added for free on this device. "gateway": keys are added only after the server confirms payment.
+const PAYMENT_MODE = "test";
+// Server endpoint used in "gateway" mode (https only):
+//   POST {player_id, keys, amount_sar, return_url} -> {order_id, checkout_url}
+//   GET  ?order_id=...&player_id=...               -> {status:"paid"|"pending"|"failed"|"cancelled", keys}
+// The server must set the price itself from "keys" and confirm "paid" with the payment provider.
+const PAYMENT_CHECKOUT_URL = "";
+
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
@@ -307,10 +317,93 @@ $("clarify").onclick=()=>{if(!clears||spend(1)){clears++;status="";blur=Math.max
 $("hint").onclick=()=>{if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 $("next").onclick=next;
-$("buy").onclick=()=>{$("soon").hidden=true;$("store").showModal()};
 $("close").onclick=()=>$("store").close();
-// Connect the payment gateway here. Keys must only be added after the server confirms payment.
-document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>{$("soon").hidden=false});
+
+// ---- Store
+// [test badge, keys added, awaiting confirmation, payment failed]
+const PAY = {
+en:["Test mode: you will not be charged","Keys added","Waiting for payment confirmation","The payment was not completed"],
+ar:["وضع تجريبي - لا يوجد خصم مالي","تمت إضافة المفاتيح","بانتظار تأكيد الدفع","لم تكتمل عملية الدفع"],
+es:["Modo de prueba: no se cobra nada","Llaves añadidas","Esperando la confirmación del pago","El pago no se completó"],
+fr:["Mode test : aucun débit","Clés ajoutées","En attente de confirmation du paiement","Le paiement n’a pas abouti"],
+de:["Testmodus: Es wird nichts abgebucht","Schlüssel hinzugefügt","Warten auf die Zahlungsbestätigung","Die Zahlung wurde nicht abgeschlossen"],
+pt:["Modo de teste: nada será cobrado","Chaves adicionadas","Aguardando a confirmação do pagamento","O pagamento não foi concluído"],
+it:["Modalità di prova: nessun addebito","Chiavi aggiunte","In attesa di conferma del pagamento","Il pagamento non è andato a buon fine"],
+tr:["Test modu: ücret alınmaz","Anahtarlar eklendi","Ödeme onayı bekleniyor","Ödeme tamamlanmadı"],
+ru:["Тестовый режим: деньги не списываются","Ключи добавлены","Ожидаем подтверждение оплаты","Оплата не прошла"],
+ja:["テストモード：料金はかかりません","カギを追加しました","支払いの確認を待っています","支払いは完了しませんでした"]
+};
+const PACKS=[{keys:10,sar:10},{keys:30,sar:20},{keys:100,sar:65}];
+const isTest=PAYMENT_MODE==="test"; // any other value is treated as "gateway"
+let payNote=null, paying=false, checking=false;
+
+function paintStore(){
+  $("testBadge").hidden=!isTest;
+  $("testBadge").textContent=PAY[lang][0];
+  $("gateNote").hidden=isTest;
+  $("payMsg").textContent=!payNote?"":
+    payNote==="soon"?t("soon"):
+    payNote==="added"?"✓ "+PAY[lang][1]+" · 🔑 "+keys:
+    PAY[lang][payNote==="pending"?2:3];
+  document.querySelectorAll(".pack").forEach(x=>x.disabled=paying);
+}
+function note(n){payNote=n;paintStore()}
+
+function addKeys(n){
+  let stored=keys;
+  try{stored=parseInt(localStorage.getItem("cb_keys")??keys,10)||0}catch(e){}
+  setKeys(Math.max(0,stored)+n);
+  if(status==="need") status="";
+  render();
+}
+
+const gatewayReady=()=>PAYMENT_CHECKOUT_URL.startsWith("https://");
+async function gateway(url,body){
+  const r=await fetch(url,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(10000),cache:"no-store"});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// Asks the server about every open order. The return address is never trusted as proof of payment.
+async function checkOrders(){
+  if(isTest||!gatewayReady()||checking) return;
+  checking=true;
+  for(const id of read("rami_orders",[])){
+    try{
+      const u=new URL(PAYMENT_CHECKOUT_URL);
+      u.searchParams.set("order_id",id);u.searchParams.set("player_id",me.id);
+      const res=await gateway(u.href);
+      const orders=read("rami_orders",[]); // re-read: another tab may have handled it
+      if(!orders.includes(id)) continue;
+      const paid=res.status==="paid"&&PACKS.some(p=>p.keys===res.keys);
+      if(paid||res.status==="failed"||res.status==="cancelled"){
+        write("rami_orders",orders.filter(x=>x!==id));
+        if(paid) addKeys(res.keys);
+        note(paid?"added":"failed");
+      }else note("pending");
+    }catch(e){note("pending")}
+  }
+  checking=false;
+}
+
+async function buyPack(pack){
+  if(paying) return;
+  if(isTest){addKeys(pack.keys);note("added");return}
+  if(!gatewayReady()){note("soon");return}
+  paying=true;note(null);
+  try{
+    const res=await gateway(PAYMENT_CHECKOUT_URL,{player_id:me.id,keys:pack.keys,amount_sar:pack.sar,return_url:location.origin+location.pathname});
+    const target=new URL(res.checkout_url);
+    if(target.protocol!=="https:"||!res.order_id) throw new Error("bad response");
+    write("rami_orders",[...read("rami_orders",[]),String(res.order_id)]);
+    location.assign(target.href);
+  }catch(e){note("soon")}
+  paying=false;paintStore();
+}
+
+$("buy").onclick=()=>{payNote=null;paintStore();$("store").showModal();checkOrders()};
+document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>buyPack(PACKS[b.dataset.pack]));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkOrders()});
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;queue=[];next()}};
 for(const code of "ar en es fr de pt it tr ru ja".split(" ")) $("lang").add(new Option(code.toUpperCase()+" - "+L[code][0],code));
 $("lang").value=lang;
@@ -379,6 +472,7 @@ async function loadRemote(){
 next();
 sync();
 loadRemote();
+checkOrders();
 </script>
 </body>
 </html>
