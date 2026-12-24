@@ -1052,6 +1052,7 @@ function saveDaily(){
   if(done){daily.status=status;daily.points=earned||0;daily.secs=Math.min(LIMIT,Math.round((Date.now()-daily.start)/1000))}
   if(filter==="daily"){write("rami_daily",daily);if(daily.status==="ok") bumpStreak(daily.day)}
   keepArchive(daily);
+  pushProgress(daily);
 }
 const GAME_URL="https://ramp96.github.io/Rami/";
 const answerName=()=>(lang==="ar"&&cur.title_ar)||cur.title_en;
@@ -1160,6 +1161,7 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
+  if(isDailyView()&&daily) daily.attempts=(daily.attempts||0)+1;
   if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
@@ -1220,14 +1222,15 @@ function paintStore(){
   $("testBadge").hidden=!isTest;
   $("testBadge").textContent=PAY[lang][0];
   $("gateNote").hidden=isTest;
-  $("payMsg").textContent=!payNote?"":
+  $("payMsg").textContent=!payNote?(VIP_PAY_ENABLED?"":vipText().soon):
     payNote==="soon"?t("soon"):
     payNote==="added"?"✓ "+PAY[lang][1]+" · 🔑 "+keys:
     payNote==="vipOn"?"✓ "+vipText().on+" "+vipUntilText():
     payNote==="vipSoon"?vipText().soon:
     payNote==="vipTest"?vipText().test:
     PAY[lang][payNote==="pending"?2:3];
-  document.querySelectorAll(".pack,.vipbtn").forEach(x=>x.disabled=paying);
+  document.querySelectorAll(".pack").forEach(x=>x.disabled=paying);
+  document.querySelectorAll(".vipbtn").forEach(x=>x.disabled=paying||!VIP_PAY_ENABLED);
   paintPlans();
 }
 function note(n){payNote=n;paintStore()}
@@ -1461,7 +1464,8 @@ async function loadRemote(){
 // Streak, archive, hints and shields are client features; the public crown comes from the server.
 const VIP_LIMITS={assist:5,shield:3,archiveDays:7}; // per Riyadh day
 // Shown until the server list arrives. The amount charged is always set by the server.
-let vipPlans={vip_week:{sar:39,days:7},vip_month:{sar:69,days:30}};
+let vipPlans={vip_week:{sar:39,hours:6},vip_month:{sar:69,hours:48}};
+const VIP_PAY_ENABLED=false; // اجعلها true بعد اعتماد Paylink
 let vipNames=new Set();
 const vipCache=read("rami_vip",{});
 let vipUntil=Number(vipCache.until)||0, clockSkew=Number(vipCache.skew)||0;
@@ -1473,15 +1477,15 @@ function vipUse(kind){
   const u=readUse();u[kind]++;write("rami_vip_use",u);status="";return true;
 }
 const vipText=()=>lang==="ar"?{
-  title:"👑 اشتراك VIP",week:"VIP أسبوعي (7 أيام)",month:"VIP شهري (30 يوماً)",sar:"ريال",
+  title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة يومين",sar:"ريال",
   perks:`تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • أرشيف آخر ${VIP_LIMITS.archiveDays} أيام • يومياً ${VIP_LIMITS.assist} تلميحات/توضيح مجانية و${VIP_LIMITS.shield} دروع تخطي. الاشتراك مربوط بهذا المتصفح ولا يتجدد تلقائياً.`,
   on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP."
 }:{
-  title:"👑 VIP",week:"Weekly VIP (7 days)",month:"Monthly VIP (30 days)",sar:"SAR",
+  title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 2 days",sar:"SAR",
   perks:`Crown in the top 10 • Daily streak survives one missed day • Last ${VIP_LIMITS.archiveDays} days archive • Each day ${VIP_LIMITS.assist} free hints/clarifies and ${VIP_LIMITS.shield} skip shields. Tied to this browser, no auto-renewal.`,
   on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP."
 };
-const vipUntilText=()=>new Date(vipUntil).toLocaleDateString(lang==="ar"?"ar-SA-u-ca-gregory":"en-GB",{day:"numeric",month:"long",timeZone:"Asia/Riyadh"});
+const vipUntilText=()=>new Date(vipUntil).toLocaleString(lang==="ar"?"ar-SA-u-ca-gregory":"en-GB",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
 
 // Streak: consecutive Riyadh days with a solved daily challenge. VIP survives one missed day.
 const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -1507,18 +1511,52 @@ function keepArchive(d){
   for(const day in all) if(day<oldest) delete all[day];
   write("rami_archive",all);
 }
-function openArchive(){
-  if(!vipActive()){$("buy").click();return}
+// ---- Server archive (Cloudflare Worker: /archive and /archive/progress)
+const ARCHIVE_URL=new URL("/archive",PAYMENT_CHECKOUT_URL).href;
+let lastPushed="";
+async function pushProgress(d){
+  const body={player_id:me.id,puzzle_date:d.day,solved:d.status==="ok",attempts:d.attempts||0};
+  if(d.status==="open"&&!body.attempts) return;
+  const sig=body.puzzle_date+"|"+body.solved+"|"+body.attempts;
+  if(sig===lastPushed) return;
+  lastPushed=sig;
+  try{await gateway(ARCHIVE_URL+"/progress",body)}catch(e){lastPushed=""} // the local copy is still kept
+}
+async function fetchArchive(){
+  try{return await gateway(ARCHIVE_URL+"?player_id="+encodeURIComponent(me.id))}catch(e){return null}
+}
+function paintArchive(remote,locked){
   const ar=lang==="ar", all=readArchive();
+  const server=new Map((remote?.plays||[]).map(p=>[p.puzzle_date,p]));
   $("archTitle").textContent=ar?"أرشيف تحدي اليوم":"Daily challenge archive";
   $("archClose").textContent=t("close");
-  $("archList").replaceChildren(...pastDays().map(day=>{
-    const b=el("button",""),st=all[day]?.status;b.type="button";
-    b.append(el("span",day),el("span",st==="ok"?(ar?"✓ محلول":"✓ Solved"):st==="answer"?(ar?"انكشفت":"Revealed"):(ar?"العب":"Play")));
+  const days=locked?[...server.keys()]:pastDays();
+  const rows=days.map(day=>{
+    const b=el("button",""),p=server.get(day),st=p?.solved?"ok":all[day]?.status;b.type="button";
+    b.append(el("span",day),el("span",locked?(p.solved?"🔒 ✓":"🔒"):st==="ok"?(ar?"✓ محلول":"✓ Solved"):st==="answer"?(ar?"انكشفت":"Revealed"):(ar?"العب":"Play")));
+    // Locked samples are read only. A day solved on the server with no local copy can't be replayed for points.
+    b.disabled=locked||Boolean(p?.solved&&!all[day]);
     b.onclick=()=>{$("archive").close();if(!vipActive()) return;archDay=day;filter="archive";queue=[];next()};
     return b;
-  }));
-  $("archive").showModal();
+  });
+  if(locked){
+    const more=el("button",ar?"👑 افتح الأرشيف مع VIP":"👑 Unlock the archive with VIP");more.type="button";
+    more.onclick=()=>{$("archive").close();$("buy").click()};
+    rows.push(more);
+  }
+  $("archList").replaceChildren(...rows);
+}
+async function openArchive(){
+  if(vipActive()){
+    paintArchive(null,false);$("archive").showModal();
+    const remote=await fetchArchive();
+    if(remote&&!remote.locked&&$("archive").open) paintArchive(remote,false);
+    return;
+  }
+  const remote=await fetchArchive();
+  if(!remote?.plays?.length){$("buy").click();return}
+  if($("archive").open) return;
+  paintArchive(remote,true);$("archive").showModal();
 }
 $("archBtn").onclick=openArchive;
 $("archClose").onclick=()=>$("archive").close();
@@ -1559,7 +1597,7 @@ async function loadVipPublic(){
     paintTop(read("rami_top",[]));
   }catch(e){}
   try{
-    for(const p of await api("rpc/vip_plan_list",{})) if(vipPlans[p.product]) vipPlans[p.product]={sar:p.sar,days:p.days};
+    for(const p of await api("rpc/vip_plan_list",{})) if(vipPlans[p.product]) vipPlans[p.product].sar=p.sar;
     paintStore();
   }catch(e){}
 }
@@ -1567,7 +1605,7 @@ async function loadVipPublic(){
 async function buyVip(product){
   if(paying) return;
   if(isTest){note("vipTest");return}
-  if(!gatewayReady()){note("vipSoon");return}
+  if(!VIP_PAY_ENABLED||!gatewayReady()){note("vipSoon");return}
   paying=true;note(null);
   try{
     // No price is sent: the server reads it from its own table.
