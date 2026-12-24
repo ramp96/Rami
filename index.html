@@ -151,7 +151,8 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #keys,#score,#timer,#top b,.chip,.reward,.pack{font-variant-numeric:tabular-nums}
 /* Shorter question image */
 .frame{aspect-ratio:auto;height:185px;max-height:185px;border-radius:14px}
-.frame img{object-fit:cover;object-position:50% 25%}
+.frame img{object-fit:contain;object-position:center}
+.frame img.sharp{filter:none;transform:none;transition:none;will-change:auto}
 .frame.crest img{padding:12px}
 /* Compact correct-answer box */
 .win{padding:6px 10px;gap:0;border-width:1px;border-radius:12px;font-size:.8rem;line-height:1.35}
@@ -825,8 +826,9 @@ function render(){
   $("check").disabled=$("reveal").disabled=off;
   $("clarify").disabled=off||!left||blur<=0;
   $("hint").disabled=off||!left||noMore;
-  $("pic").style.filter=`blur(${blur}px)`;
-  $("pic").style.transform=blur?"scale(1.04)":"none";
+  $("pic").classList.toggle("sharp",blur<=0);
+  $("pic").style.filter=blur>0?`blur(${blur}px)`:"none";
+  $("pic").style.transform=blur>0?"scale(1.04)":"none";
 }
 
 // ---- 40s question timer: at 00:00 only Hint and Clarify lock.
