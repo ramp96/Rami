@@ -168,6 +168,9 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #top .who{display:flex;flex:1;align-items:center;gap:5px;min-width:0}
 #top span,#top bdi{min-width:0;overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere}
 #top .rank{flex:none;white-space:nowrap}
+/* Skip penalty note under the Next button */
+.actions .skipNote{grid-column:1/-1;margin-top:-3px;text-align:center;font-size:.72rem;line-height:1.5;color:var(--mute);transition:color .3s}
+.actions .skipNote.hit{color:#b4434b}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -204,6 +207,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
       <button type="button" class="act" id="clarify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" data-t="clarify"></span><span class="chip" id="clarifyCost" dir="ltr"></span></button>
       <button type="button" class="act" id="reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.500l3 3 5-6"/></svg><span class="lbl" data-t="reveal"></span></button>
       <button type="button" class="act go" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="lbl" data-t="next"></span></button>
+      <p class="skipNote" id="skipNote" role="status"></p>
     </div>
   </section>
   <section class="card" aria-labelledby="boardTitle">
@@ -765,6 +769,19 @@ en:["Starring","Director","Creator"],ar:["بطولة","المخرج","صاحب �
 fr:["Avec","Réalisation","Création"],de:["Hauptrolle","Regie","Idee"],pt:["Estrelando","Direção","Criação"],
 it:["Con","Regia","Ideatore"],tr:["Başrol","Yönetmen","Yaratıcı"],ru:["В главной роли","Режиссёр","Создатель"],ja:["主演","監督","制作者"]
 };
+// Skip penalty note: [before skipping, just deducted, score already 0]
+const SKIP={
+ar:["تخطي السؤال يخصم 10 نقاط (الحد الأدنى 0)","تم خصم {n} نقاط • النقاط الحالية: {x}","النقاط بالفعل 0 • لم يتم الخصم"],
+en:["Skipping costs 10 points (minimum 0)","{n} points deducted • Score: {x}","Score is already 0 • Nothing deducted"],
+es:["Saltar resta 10 puntos (mínimo 0)","{n} puntos descontados • Puntos: {x}","Ya tienes 0 puntos • No se descontó nada"],
+fr:["Passer coûte 10 points (minimum 0)","{n} points retirés • Score : {x}","Score déjà à 0 • Rien n’a été retiré"],
+de:["Überspringen kostet 10 Punkte (Minimum 0)","{n} Punkte abgezogen • Punkte: {x}","Punktestand ist schon 0 • Kein Abzug"],
+pt:["Pular custa 10 pontos (mínimo 0)","{n} pontos descontados • Pontos: {x}","Você já tem 0 pontos • Nada foi descontado"],
+it:["Saltare costa 10 punti (minimo 0)","{n} punti sottratti • Punti: {x}","Hai già 0 punti • Nessuna sottrazione"],
+tr:["Soruyu geçmek 10 puan götürür (en az 0)","{n} puan düşüldü • Puan: {x}","Puan zaten 0 • Düşülmedi"],
+ru:["Пропуск стоит 10 очков (минимум 0)","Списано очков: {n} • Счёт: {x}","Очков уже 0 • Ничего не списано"],
+ja:["スキップすると10点減点（最低0点）","{n}点減点 • 現在のスコア: {x}","スコアはすでに0点 • 減点なし"]
+};
 const $ = id => document.getElementById(id);
 let lang="ar", filter="all", cur=null, earned=false, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
 let keys=3;
@@ -820,6 +837,7 @@ function render(){
   $("boardTitle").textContent=t("board").replace("100","10");
   $("nameMsg").textContent=ar?"ماخوذ الاسم شوف غيره":"Name taken, try another";
   $("score").textContent=me.score;
+  paintSkip();
   $("name").placeholder=t("name")+" / @username";
   $("name").setAttribute("aria-label",t("name"));
   const off=!cur||done;
@@ -1018,13 +1036,28 @@ $("form").onsubmit=e=>{
 $("clarify").onclick=()=>{if(left&&(!clears||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
 $("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
+// skipLost: null = quiet text, 0 = score was already 0, above 0 = points just deducted.
+let skipLost=null, skipTimer=0;
+function paintSkip(){
+  const note=$("skipNote");
+  note.textContent=SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
+  note.classList.toggle("hit",skipLost>0);
+}
+function showSkip(lost){
+  clearTimeout(skipTimer);
+  skipLost=lost;paintSkip();
+  if(lost!==null) skipTimer=setTimeout(()=>showSkip(null),lost?2500:2000);
+}
 // Skipping an unsolved question costs 10 points (never below 0).
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
-  if(cur&&!solved&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
+  const skipping=cur&&!solved, before=me.score;
+  if(skipping&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.id&&me.name.length>=2) sync(true); // true: send even when the new score is 0
   }
+  if(skipping) showSkip(before-me.score);
+  else if(cur) showSkip(null); // moving on from a solved question clears an old notice
   next();
 };
 $("close").onclick=()=>$("store").close();
