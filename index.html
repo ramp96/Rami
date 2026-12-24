@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رمي صور</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23818cf8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22rotate%2812%2020%2015%29%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2214%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23312e81%22/%3E%3Cpath%20d%3D%22M17.5%2011.500v5l4.500-2.500z%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M4%2012h5M3%2017h6M5%2022h5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a5456a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23611e38%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22rotate%2812%2020%2015%29%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2214%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23312e81%22/%3E%3Cpath%20d%3D%22M17.5%2011.500v5l4.500-2.500z%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M4%2012h5M3%2017h6M5%2022h5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f9;--card:#fff;--line:#c9cfdf;--text:#171b2a;--mute:#566079;--acc:#4f46e5;color-scheme:light}
@@ -69,50 +69,49 @@ dialog .box{display:grid;gap:12px}
 #top{list-style:none;padding:0;max-height:340px;overflow:auto}
 #top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
 #top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Colored light theme */
-html{background:#eef4ff}
-body{min-height:100vh;background:linear-gradient(160deg,#e0f2fe 0%,#ede9fe 45%,#fce7f3 75%,#fef3e2 100%) fixed}
-.card,dialog{background:#fffaf2;border-color:#e2d4f0;box-shadow:0 10px 28px #6d5bd026}
-button:not(.primary):not(.act),select{background:#fffdf8;border-color:#bfc3e6}
-input{background:#fff;border-color:#bfc3e6}
-.primary{background:#4f46e5;border-color:#4338ca;color:#fff}
-.frame{background:#eef0ff;border:4px solid #d9d2fb;box-shadow:0 6px 18px #6d5bd02e}
-.frame.crest{background:#fff}
-.actions{background:linear-gradient(160deg,#eaf4ff,#f1ebff);border-color:#cfc6f2}
-.act:not(.go){border-color:var(--edge);background:var(--tint)}
-.act svg{color:var(--ink)}
-#hint{--tint:#fef3c7;--edge:#d9a520;--ink:#92580a}
-#clarify{--tint:#dbeafe;--edge:#5b8fe0;--ink:#1d4ed8}
-#reveal{--tint:#d1fae5;--edge:#34a878;--ink:#047857}
-.act.go svg{color:#fff}
-.act .chip{background:#312e81;color:#fff;border-color:#312e81;font-weight:800}
-.act .chip.is-free{background:#065f46;color:#fff;border-color:#065f46}
-#hintBox li{background:#f3efff;border-color:#cfc6f2}
-#msg.answer{background:#eef0ff}
-.pack[data-pack="0"]{background:#dbeafe!important}
-.pack[data-pack="1"]{background:#d1fae5!important}
-.pack[data-pack="2"]{background:#fef3c7!important}
-/* Buttons and key counter */
-button,select{border-radius:14px}
-button{box-shadow:0 3px 0 #4338ca1f,0 4px 10px #4338ca14;transition:transform .1s,box-shadow .1s,border-color .2s}
-button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #4338ca26}
+/* Ivory & wine theme */
+:root{--bg:#f8f4ed;--card:#fffdf9;--line:#e9dfd2;--text:#2b1f23;--mute:#75666a;--acc:#7a2848;--acc-d:#611e38;--soft:#f5ece6;--gold:#a87a35;--shadow:0 1px 2px #4a28200a,0 8px 24px #4a28200d}
+html,body{background:var(--bg)}
+body{min-height:100vh}
+main{gap:16px}
+h1{color:var(--acc)}
+.card,dialog{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+dialog{box-shadow:0 24px 60px #2b1f2333}
+dialog::backdrop{background:#2b1f2399}
+button,select,input{border-color:var(--line);border-radius:14px}
+button,select{background:var(--card);box-shadow:0 1px 3px #4a28200d;transition:background-color .2s,border-color .2s,box-shadow .2s,transform .1s}
+input{background:#fff}
+button:hover:not(:disabled){border-color:#b98a97}
+button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{box-shadow:none}
-.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;background:#ffffffb8;border:1px solid #c7c4ee;color:#312e63;backdrop-filter:blur(8px)}
-#tabs .ico{color:#4f46e5}
-#tabs button[aria-pressed=true]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4338ca;color:#fff;box-shadow:0 6px 16px #6d3aed4d}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary:hover:not(:disabled){background:var(--acc-d)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--text)}
+#tabs .ico{color:var(--acc)}
+#tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 14px #7a284833}
 #tabs button[aria-pressed=true] .ico{color:#fff}
 .langwrap{position:relative;display:inline-flex}
-.langwrap::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border:solid #4f46e5;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.langwrap select{appearance:none;-webkit-appearance:none;padding-inline:14px 36px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #4338ca1f}
-#buy{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff4cc,#ffe08a);border:1px solid #c98a0c;color:#5c3a00;font-weight:800;box-shadow:0 3px 0 #c98a0c59,0 6px 14px #c98a0c33}
-.keypill{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 6px;padding-inline-start:14px;border-radius:99px;background:#fff;border:1px solid #c7c4ee;box-shadow:0 4px 12px #6d5bd024;font-weight:600}
-.keypill .ico{color:#b7791f}
-.keypill b{min-width:2.4em;text-align:center;padding:2px 10px;border-radius:99px;background:#312e81;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
-.actions .act,#check,#nameForm button{border-radius:14px}
-.act:not(:disabled){box-shadow:0 3px 0 #4338ca1f,0 4px 10px #4338ca14}
-.act:active:not(:disabled){box-shadow:0 1px 0 #4338ca26}
-.act.go{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4338ca}
+.langwrap::after{content:"";position:absolute;inset-inline-end:15px;top:50%;width:6px;height:6px;border:solid var(--acc);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.langwrap select{appearance:none;-webkit-appearance:none;height:40px;padding-block:0;padding-inline:16px 34px;border-radius:99px;font-size:.85rem;font-weight:600;cursor:pointer}
+#buy{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 18px;border-radius:99px;background:var(--acc);border-color:var(--acc);color:#fff;font-size:.88rem}
+#buy:hover{background:var(--acc-d)}
+.keypill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px;padding-inline-start:14px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:600}
+.keypill .ico{color:var(--gold)}
+.keypill b{min-width:2.6em;text-align:center;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--acc-d);font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums}
+.frame{background:var(--soft);border:1px solid var(--line);box-shadow:none}
+.frame.crest{background:#fff}
+.actions{background:var(--bg);border-color:var(--line)}
+.act,.act:not(.go){background:var(--card);border-color:var(--line)}
+.act svg{color:var(--acc)}
+.act.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.act.go:hover:not(:disabled){background:var(--acc-d)}
+.act.go svg{color:#fff}
+.act .chip{background:var(--acc-d);color:#fff;border-color:var(--acc-d);font-weight:800}
+.act .chip.is-free{background:#2f6447;border-color:#2f6447;color:#fff}
+#hintBox li{background:var(--soft);border-color:var(--line)}
+#msg.answer{background:var(--soft);border-color:#c99aa8}
+.pack:hover{background:var(--soft)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -120,7 +119,7 @@ button:disabled{box-shadow:none}
 <body>
 <main>
   <header>
-    <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
+    <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5456a"/><stop offset="1" stop-color="#611e38"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
     <span class="langwrap"><select id="lang" aria-label="Language"></select></span>
   </header>
   <div class="row">
