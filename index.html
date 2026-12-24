@@ -112,6 +112,40 @@ button:disabled{box-shadow:none}
 #hintBox li{background:var(--soft);border-color:var(--line)}
 #msg.answer{background:var(--soft);border-color:#c99aa8}
 .pack:hover{background:var(--soft)}
+/* Compact mobile sizing */
+body{font-size:14px;line-height:1.5;padding:10px 10px 28px}
+main{gap:8px}
+h1{font-size:1.1rem;gap:7px}
+.logo{width:26px;height:26px}
+.row{gap:6px}
+button,select,input{padding:7px 10px;border-radius:11px}
+.card{padding:9px;gap:8px;border-radius:16px}
+.tabs{gap:5px}
+#tabs button{flex-direction:row;gap:5px;height:38px;min-height:38px;padding:2px 4px;font-size:.74rem;line-height:1.2}
+#tabs .ico{width:15px;height:15px}
+#buy,.keypill{min-height:36px;font-size:.8rem}
+#buy{padding:3px 12px}
+.keypill{padding:3px;padding-inline-start:10px;gap:6px}
+.keypill b{font-size:.92rem;padding:1px 8px}
+.ico{width:17px;height:17px}
+.frame{border-radius:11px}
+input{font-size:16px;height:40px}
+#check,#nameForm button{height:40px;border-radius:11px}
+.actions{gap:9px 6px;padding:9px 6px 6px;border-radius:13px}
+.actions .act{min-height:40px;padding:4px;font-size:.78rem;border-radius:11px}
+.act svg{width:16px;height:16px}
+.act .chip{top:-8px;font-size:.62rem;line-height:15px;padding:0 6px}
+#msg{min-height:0}
+.langwrap{width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--acc)}
+.langwrap::after{display:none}
+.langwrap:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.langwrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;font-size:16px}
+#timer{position:absolute;z-index:1;top:8px;inset-inline-start:8px;padding:1px 10px;border-radius:99px;background:#2b1f23cc;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+#timer.low{background:#b3261e}
+h2{font-size:.95rem}
+#top{max-height:none}
+#top li{padding:3px 4px;font-size:.8rem;line-height:1.35}
+#nameMsg{color:#b3261e;font-weight:800}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -120,7 +154,7 @@ button:disabled{box-shadow:none}
 <main>
   <header>
     <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5456a"/><stop offset="1" stop-color="#611e38"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
-    <span class="langwrap"><select id="lang" aria-label="Language"></select></span>
+    <span class="langwrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></span>
   </header>
   <div class="row">
     <div class="keypill"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="keys"></span><b id="keys">3</b></div>
@@ -135,7 +169,7 @@ button:disabled{box-shadow:none}
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
   <section class="card">
-    <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden></div>
+    <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
     <form class="row" id="form">
@@ -153,9 +187,10 @@ button:disabled{box-shadow:none}
   <section class="card" aria-labelledby="boardTitle">
     <div class="row"><h2 id="boardTitle" data-t="board"></h2><strong><span data-t="score"></span>: <span id="score">0</span></strong></div>
     <form class="row" id="nameForm">
-      <input id="name" minlength="2" maxlength="20" required autocomplete="nickname">
+      <input id="name" dir="auto" pattern="@[A-Za-z0-9_]{1,15}|[^@]{2,20}" minlength="2" maxlength="20" required autocomplete="nickname">
       <button data-t="save"></button>
     </form>
+    <p class="note" id="nameMsg" role="alert" hidden></p>
     <p class="note" id="net" role="status" data-t="offline" hidden></p>
     <ol id="top"></ol>
   </section>
@@ -752,25 +787,46 @@ function render(){
   $("hintBox").replaceChildren(...clueItems);
   $("win").hidden=status!=="ok"||!cur;
   if(!$("win").hidden){
-    const kids=[el("span","✓ "+t("ok").split(/[!！]/)[0]),...titleLines()];
+    const kids=[el("span",ar?"كفو يا وحش! جبتها وهي طايرة 🔥":"✓ "+t("ok").split(/[!！]/)[0]),...titleLines()];
     const reward=el("span","+1 🔑"+(earned?"  |  +"+earned+" ⭐":""));
     reward.className="reward";reward.dir="auto";
     kids[0].dir="auto";
     $("win").replaceChildren(...kids,reward);
   }
-  chip("clarifyCost",clears,!cur||done||blur<=0);
-  chip("hintCost",hints,!cur||done||noMore);
+  chip("clarifyCost",clears,!cur||done||!left||blur<=0);
+  chip("hintCost",hints,!cur||done||!left||noMore);
+  $("boardTitle").textContent=t("board").replace("100","10");
+  $("nameMsg").textContent=ar?"ماخوذ الاسم شوف غيره":"Name taken, try another";
   $("score").textContent=me.score;
-  $("name").placeholder=t("name");
+  $("name").placeholder=t("name")+" / @username";
   $("name").setAttribute("aria-label",t("name"));
   const off=!cur||done;
   $("check").disabled=$("reveal").disabled=off;
-  $("clarify").disabled=off||blur<=0;
-  $("hint").disabled=off||noMore;
+  $("clarify").disabled=off||!left||blur<=0;
+  $("hint").disabled=off||!left||noMore;
   $("pic").style.filter=`blur(${blur}px)`;
   $("pic").style.transform=blur?"scale(1.04)":"none";
 }
 
+// ---- 40s question timer: at 00:00 only Hint and Clarify lock.
+const LIMIT=40;
+let left=LIMIT, tick=0;
+function paintTimer(){
+  $("timer").textContent="00:"+String(left).padStart(2,"0");
+  $("timer").classList.toggle("low",left<=10);
+}
+function stopTimer(){clearInterval(tick)}
+function startTimer(){
+  stopTimer();
+  const end=Date.now()+LIMIT*1000;
+  left=LIMIT;paintTimer();$("timer").hidden=false;
+  tick=setInterval(()=>{
+    const now=Math.max(0,Math.ceil((end-Date.now())/1000));
+    if(now===left) return;
+    left=now;paintTimer();
+    if(!left){stopTimer();render()}
+  },250);
+}
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 function chip(id,used,off){
   const c=$(id);
@@ -858,6 +914,7 @@ function refill(pool){
 
 async function next(){
   const my=++token;
+  stopTimer();left=LIMIT;$("timer").hidden=true;
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
@@ -871,7 +928,7 @@ async function next(){
     if(my!==token) return;
     if(!src){it.broken=true;continue}
     cur=it;markSeen(it.id);if(it.cat==="football") shownClubs.add(it.id);$("pic").src=src;render();$("pic").hidden=false;
-    $("frame").classList.remove("loading");
+    $("frame").classList.remove("loading");startTimer();
     return;
   }
   $("frame").classList.remove("loading");status="empty";render();
@@ -924,7 +981,7 @@ function letterHint({words,count},step){
   return li;
 }
 
-function finish(msg){done=true;blur=0;status=msg;render()}
+function finish(msg){stopTimer();done=true;blur=0;status=msg;render()}
 
 $("form").onsubmit=e=>{
   e.preventDefault();
@@ -933,8 +990,8 @@ $("form").onsubmit=e=>{
   if(matches(cur,g)){setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
-$("clarify").onclick=()=>{if(!clears||spend(1)){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
-$("hint").onclick=()=>{if(!cur||done||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
+$("clarify").onclick=()=>{if(left&&(!clears||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
+$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 $("next").onclick=next;
 $("close").onclick=()=>$("store").close();
@@ -1040,14 +1097,14 @@ $("name").value=me.name;
 
 async function api(path,body){
   const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method:body?"POST":"GET",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
-  if(!r.ok) throw new Error(r.status);
+  if(!r.ok) throw new Error(r.status+" "+await r.text());
   const text=await r.text();
   return text?JSON.parse(text):null;
 }
 function paintTop(rows){
-  $("top").replaceChildren(...rows.map((row,i)=>{
+  $("top").replaceChildren(...rows.slice(0,10).map((row,i)=>{
     const li=document.createElement("li"),who=document.createElement("span"),pts=document.createElement("b");
-    who.textContent=(i+1)+". "+row.name;pts.textContent=row.score;
+    const nm=el("bdi",row.name);who.append((i+1)+". ",nm);pts.textContent=row.score;
     li.append(who,pts);return li;
   }));
 }
@@ -1058,8 +1115,14 @@ function showSaved(){
 }
 async function sync(){
   try{
-    if(me.name.length>=2&&me.score>0) await api("rpc/submit_score",{p_player:me.id,p_name:me.name,p_score:me.score});
-    const rows=await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=100");
+    if(me.name.length>=2&&me.score>0){
+      try{await submit(me.name)}
+      catch(e){
+        if(!isTaken(e)) throw e;
+        me.name="";write("rami_v1",me);$("name").value="";$("nameMsg").hidden=false;
+      }
+    }
+    const rows=await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=10");
     write("rami_top",rows);paintTop(rows);$("net").hidden=true;
   }catch(e){showSaved()}
 }
@@ -1069,10 +1132,26 @@ function award(){
   me.score+=Math.max(10,50-hints*10-clears*5);
   write("rami_v1",me);sync();
 }
-$("nameForm").onsubmit=e=>{
+// IMPORTANT: this browser check is only for quick feedback and can be bypassed.
+// Real uniqueness (and race-condition safety) MUST be enforced in Supabase with a
+// UNIQUE index on the normalized name plus submit_score. See supabase_names.sql.
+const nameKey=n=>String(n).normalize("NFKC").trim().replace(/^@+/,"").toLowerCase().replace(/\s+/g," ");
+const isTaken=e=>/name_taken|23505/.test(e.message);
+const submit=name=>api("rpc/submit_score",{p_player:me.id,p_name:name,p_score:me.score});
+$("nameForm").onsubmit=async e=>{
   e.preventDefault();
   const name=$("name").value.trim();
-  if(name.length<2) return;
+  if(!/^(@[A-Za-z0-9_]{1,15}|[^@]{2,20})$/.test(name)||nameKey(name).length<1) return;
+  $("nameMsg").hidden=true;
+  try{
+    if(nameKey(name)!==nameKey(me.name)){
+      const rows=await api("scores?select=name");
+      if(rows.some(r=>nameKey(r.name)===nameKey(name))){$("nameMsg").hidden=false;return}
+    }
+    if(me.score>0) await submit(name);
+  }catch(err){
+    if(isTaken(err)){$("nameMsg").hidden=false;return}
+  }
   me.name=name;write("rami_v1",me);sync();
 };
 
