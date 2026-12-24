@@ -179,6 +179,20 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #top .who>a.tw:only-of-type{flex:0 1 auto}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#tabs button[data-f="daily"]{grid-column:1/-1;flex:1 0 100%;border-color:#a87a35;font-weight:800}
+#badge{position:absolute;z-index:1;top:8px;inset-inline-end:8px;padding:1px 10px;border-radius:99px;background:#a87a35;color:#fff;font-weight:800;font-size:.75rem}
+#top li:nth-child(-n+3){border-radius:10px;padding-inline:6px}
+#top li:nth-child(1){background:#f8e7b0;color:#2b1f23}
+#top li:nth-child(2){background:#e6e8ec;color:#2b1f23}
+#top li:nth-child(3){background:#f3dac6;color:#2b1f23}
+.pub{margin:4px 0;font-size:.72rem;color:var(--mute);text-align:center}
+.winbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:5px}
+.winbtns button{min-height:36px;padding:4px 12px;font-size:.8rem}
+#shot{box-sizing:border-box;width:min(92vw,380px);aspect-ratio:9/16;max-height:94dvh;padding:20px;border:0;border-radius:24px;background:#611e38;color:#fff;text-align:center;overflow:auto}
+#shot[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#shot::backdrop{background:#000e}
+#shot svg{width:64px;height:64px;flex:none}
+#shot strong{font-size:1.6rem;line-height:1.5;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -192,6 +206,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <button type="button" id="buy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="buy"></span></button>
   </div>
   <nav class="tabs" id="tabs">
+    <button type="button" data-f="daily"></button>
     <button type="button" data-f="all"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span data-t="all"></span></button>
     <button type="button" data-f="arabic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM4 9l-1-4 15-2 1 4M8 4.500l3 4M13 3.800l3 4"/></svg><span data-t="arabic"></span></button>
     <button type="button" data-f="foreign"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span data-t="foreign"></span></button>
@@ -200,7 +215,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
   <section class="card">
-    <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span></div>
+    <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
     <form class="row" id="form">
@@ -224,11 +239,13 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
       <input id="xhandle" autocomplete="off" autocapitalize="none" spellcheck="false">
       <input id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
     </form>
+    <p class="pub" id="pub"></p>
     <p class="note" id="nameMsg" role="alert" hidden></p>
     <p class="note" id="net" role="status" data-t="offline" hidden></p>
     <ol id="top"></ol>
   </section>
 </main>
+<dialog id="shot"></dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
@@ -796,7 +813,10 @@ const cleanX=v=>String(v||"").trim().replace(/^(?:https?:\/\/)?(?:www\.|mobile\.
 // Accepts "@name", "name" or a tiktok.com/@name link. Anything else gives "".
 const cleanTT=v=>{const h=String(v||"").trim().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?tiktok\.com\/(?=@)/i,"").replace(/^@/,"").replace(/[\/?#].*$/,"");return /^[A-Za-z0-9_.]{1,23}[A-Za-z0-9_]$/.test(h)?h:""};
 const $ = id => document.getElementById(id);
-let lang="ar", filter="all", cur=null, earned=false, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
+const FILTERS=["all","arabic","foreign","series","football","cars"];
+let lastFilter="all";
+try{const v=localStorage.getItem("rami_filter");if(FILTERS.includes(v)) lastFilter=v}catch(e){}
+let lang="ar", filter=lastFilter, cur=null, earned=false, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
 let keys=3;
 try{const v=localStorage.getItem("cb_keys"); if(v!==null) keys=Math.max(0,parseInt(v,10)||0)}catch(e){}
 
@@ -843,8 +863,16 @@ function render(){
     const reward=el("span","+1 🔑"+(earned?"  |  +"+earned+" ⭐":""));
     reward.className="reward";reward.dir="auto";
     kids[0].dir="auto";
-    $("win").replaceChildren(...kids,reward);
+    const btns=el("div",""),sh=el("button",ar?"شارك نتيجتك":"Share result"),pic=el("button",ar?"بطاقة للتصوير":"Story card");
+    btns.className="winbtns";sh.type=pic.type="button";sh.onclick=()=>share(sh);pic.onclick=openShot;btns.append(sh,pic);
+    $("win").replaceChildren(...kids,reward,btns);
   }
+  const dayText=ar?"تحدي اليوم":"Daily challenge";
+  document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
+  $("badge").hidden=filter!=="daily"||!cur;
+  $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
+  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 10، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 10. Press Save to update them.";
+  saveDaily();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
   $("boardTitle").textContent=t("board").replace("100","10");
@@ -875,10 +903,10 @@ function paintTimer(){
   $("timer").classList.toggle("low",left<=10);
 }
 function stopTimer(){clearInterval(tick)}
-function startTimer(){
+function startTimer(secs=LIMIT){
   stopTimer();
-  const end=Date.now()+LIMIT*1000;
-  left=LIMIT;paintTimer();$("timer").hidden=false;
+  const end=Date.now()+secs*1000;
+  left=secs;paintTimer();$("timer").hidden=false;
   tick=setInterval(()=>{
     const now=Math.max(0,Math.ceil((end-Date.now())/1000));
     if(now===left) return;
@@ -961,7 +989,7 @@ function refill(pool){
   let seen=readSeen();
   if(pool.filter(i=>!seen.includes(i.id)).length<=Math.floor(pool.length*.1)){
     const ids=new Set(pool.map(i=>i.id));
-    const n=Math.floor(pool.length*.25);
+    const n=Math.floor(pool.length*.5);
     const keep=n?seen.filter(id=>ids.has(id)).slice(-n):[];
     seen=seen.filter(id=>!ids.has(id)).concat(keep);
     write(SEEN_KEY,seen);
@@ -971,13 +999,69 @@ function refill(pool){
   return shuffle(unplayed.length?unplayed:fresh);
 }
 
+// Daily challenge: one question per Riyadh day (UTC+3), picked from the built-in list only.
+const BASE=items.slice().sort((a,b)=>a.id<b.id?-1:1);
+const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+let daily=null;
+async function loadDaily(my){
+  const day=today(), saved=read("rami_daily",null);
+  daily=saved&&saved.day===day?saved:null;
+  let h=2166136261;for(const c of day) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+  const list=(daily?[BASE.find(i=>i.id===daily.id)]:[0,1,2,3,4].map(n=>BASE[(h+n)%BASE.length])).filter(i=>i&&!i.broken);
+  for(const it of list){
+    const src=await findImage(it);
+    if(my!==token) return;
+    if(!src) continue;
+    if(!daily) daily={day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0};
+    cur=it;hints=daily.hints;clears=daily.clears;blur=Math.max(0,7-2.5*clears);
+    if(daily.status!=="open"){done=true;solved=true;blur=0;status=daily.status;earned=daily.points}
+    $("pic").src=src;render();$("pic").hidden=false;$("frame").classList.remove("loading");
+    if(!done){
+      const secs=LIMIT-Math.floor((Date.now()-daily.start)/1000);
+      if(secs>0) startTimer(secs);else{left=0;paintTimer();$("timer").hidden=false;render()}
+    }
+    return;
+  }
+  $("frame").classList.remove("loading");status="empty";render();
+}
+function saveDaily(){
+  if(filter!=="daily"||!cur||!daily||daily.id!==cur.id||daily.status!=="open") return;
+  daily.hints=hints;daily.clears=clears;
+  if(done){daily.status=status;daily.points=earned||0;daily.secs=Math.min(LIMIT,Math.round((Date.now()-daily.start)/1000))}
+  write("rami_daily",daily);
+}
+const GAME_URL="https://ramp96.github.io/Rami/";
+const answerName=()=>(lang==="ar"&&cur.title_ar)||cur.title_en;
+async function share(btn){
+  const ar=lang==="ar";
+  // The daily answer is left out so it isn't spoiled for others.
+  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:answerName();
+  const text=(ar?"حليتها في رمي صور: ":"Solved on Rami: ")+what+"\n⭐ +"+(earned||0)+" ("+me.score+") | 🔑 "+keys;
+  try{
+    if(navigator.share){await navigator.share({text,url:GAME_URL});return}
+  }catch(e){if(e.name==="AbortError") return}
+  try{await navigator.clipboard.writeText(text+"\n"+GAME_URL);btn.textContent=ar?"تم النسخ ✓":"Copied ✓"}
+  catch(e){btn.textContent=ar?"تعذّر النسخ":"Copy failed"}
+}
+function openShot(){
+  const ar=lang==="ar", close=el("button",ar?"إغلاق":"Close");
+  close.type="button";close.onclick=()=>$("shot").close();
+  $("shot").replaceChildren(document.querySelector("h1 .logo").cloneNode(true),el("b","رمي صور"),
+    ...(filter==="daily"?[el("span",(ar?"تحدي اليوم ":"Daily ")+daily.day)]:[]),
+    el("strong",answerName()),el("span","⭐ +"+(earned||0)+" ("+me.score+")  |  🔑 "+keys),
+    el("b","#رمي_صور"),el("small","ramp96.github.io/Rami"),close);
+  $("shot").showModal();
+}
+
 async function next(){
   const my=++token;
   solved=false;
   stopTimer();left=LIMIT;$("timer").hidden=true;
+  if($("shot").open) $("shot").close();
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
+  if(filter==="daily") return loadDaily(my);
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
   for(let tries=pool.length;tries>0;tries--){
     queue=queue.filter(i=>!i.broken);
@@ -1081,6 +1165,7 @@ $("next").onclick=()=>{
   }
   if(skipping) showSkip(before-me.score);
   else if(cur) showSkip(null); // moving on from a solved question clears an old notice
+  if(filter==="daily"){filter=lastFilter;queue=[]}
   next();
 };
 $("close").onclick=()=>$("store").close();
@@ -1170,7 +1255,7 @@ async function buyPack(pack){
 $("buy").onclick=()=>{payNote=null;paintStore();$("store").showModal();checkOrders()};
 document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>buyPack(PACKS[b.dataset.pack]));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkOrders()});
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;queue=[];next()}};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;if(FILTERS.includes(filter)){lastFilter=filter;try{localStorage.setItem("rami_filter",filter)}catch(e){}}queue=[];next()}};
 for(const code of "ar en es fr de pt it tr ru ja".split(" ")) $("lang").add(new Option(code.toUpperCase()+" - "+L[code][0],code));
 $("lang").value=lang;
 $("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("cb_lang",lang)}catch(x){}render()};
@@ -1206,7 +1291,7 @@ const TT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3
 function paintTop(rows){
   $("top").replaceChildren(...rows.slice(0,10).map((row,i)=>{
     const name=String(row.name||row.handle||"").trim()||"—";
-    const li=el("li",""),who=el("span",""),rank=el("span",(i+1)+"."),pts=el("b",row.score);
+    const li=el("li",""),who=el("span",""),rank=el("span",["🥇","🥈","🥉"][i]||(i+1)+"."),pts=el("b",row.score);
     who.className="who";rank.className="rank";
     let nm=el("bdi",name);nm.className="nm";
     const handle=/^[A-Za-z0-9_]{1,15}$/.test(row.x_handle||"")?row.x_handle:"";
