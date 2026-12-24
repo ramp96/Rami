@@ -833,6 +833,7 @@ function render(){
 
 // ---- 40s question timer: at 00:00 only Hint and Clarify lock.
 const LIMIT=40;
+let solved=false;
 let left=LIMIT, tick=0;
 function paintTimer(){
   $("timer").textContent="00:"+String(left).padStart(2,"0");
@@ -937,6 +938,7 @@ function refill(pool){
 
 async function next(){
   const my=++token;
+  solved=false;
   stopTimer();left=LIMIT;$("timer").hidden=true;
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
@@ -1010,13 +1012,17 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
-  if(matches(cur,g)){setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
+  if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
 $("clarify").onclick=()=>{if(left&&(!clears||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
 $("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
-$("next").onclick=next;
+// Skipping an unsolved question costs 10 points (never below 0). Local only: no submit here.
+$("next").onclick=()=>{
+  if(cur&&!solved&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me)}
+  next();
+};
 $("close").onclick=()=>$("store").close();
 
 // ---- Store
