@@ -193,6 +193,16 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #shot::backdrop{background:#000e}
 #shot svg{width:64px;height:64px;flex:none}
 #shot strong{font-size:1.6rem;line-height:1.5;overflow-wrap:anywhere}
+/* VIP (the story card #shot is deliberately untouched) */
+.vipbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:.76rem;color:var(--mute)}
+.vipbar button{min-height:34px;padding:3px 12px;font-size:.76rem}
+.vipbar .on{color:#6b4a12;background:#f8e7b0;border:1px solid var(--gold);border-radius:99px;padding:2px 10px;font-weight:800}
+.vipTag{flex:none;white-space:nowrap;padding:0 6px;border-radius:99px;background:#2b1f23;color:#f8e7b0;font-size:.64rem;font-weight:800;line-height:1.7;direction:ltr}
+#top li.vip a.tw{box-shadow:0 0 0 2px var(--gold)}
+.vipbtn{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-color:var(--gold)}
+#store h3{font-size:.88rem;color:var(--acc)}
+#archList{display:grid;gap:6px}
+#archList button{display:flex;justify-content:space-between;gap:10px}
 </style>
 </head>
 <body>
@@ -214,6 +224,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <button type="button" data-f="football"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-2M14.500 15.500l3 3.500M9.500 15.500L6.500 19M8 11L3.500 9"/></svg><span data-t="football"></span></button>
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
+  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span><button type="button" id="archBtn"></button></div>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
@@ -246,6 +257,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
   </section>
 </main>
 <dialog id="shot"></dialog>
+<dialog id="archive" aria-labelledby="archTitle"><div class="box"><h2 id="archTitle"></h2><div id="archList"></div><button type="button" id="archClose"></button></div></dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
@@ -253,6 +265,10 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <button class="pack" data-pack="0"><span data-t="p1"></span><strong data-t="c1"></strong></button>
     <button class="pack" data-pack="1"><span data-t="p2"></span><strong data-t="c2"></strong></button>
     <button class="pack" data-pack="2"><span data-t="p3"></span><strong data-t="c3"></strong></button>
+    <h3 id="vipTitle"></h3>
+    <p class="note" id="vipPerks"></p>
+    <button type="button" class="vipbtn" data-vip="vip_week"><span></span><strong></strong></button>
+    <button type="button" class="vipbtn" data-vip="vip_month"><span></span><strong></strong></button>
     <p class="note" id="gateNote" data-t="gate"></p>
     <p id="payMsg" role="status"></p>
     <button id="close" data-t="close"></button>
@@ -869,10 +885,11 @@ function render(){
   }
   const dayText=ar?"تحدي اليوم":"Daily challenge";
   document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
-  $("badge").hidden=filter!=="daily"||!cur;
-  $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
+  $("badge").hidden=!isDailyView()||!cur;
+  $("badge").textContent=(filter==="archive"?archDay:dayText)+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
   $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 10، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 10. Press Save to update them.";
   saveDaily();
+  paintVip();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
   $("boardTitle").textContent=t("board").replace("100","10");
@@ -918,9 +935,10 @@ const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;ret
 function chip(id,used,off){
   const c=$(id);
   c.hidden=off;
-  c.textContent=used?"−1 🔑":t("free");
-  c.classList.toggle("is-free",!used);
-  c.parentElement.title=used?t("cost"):t("free");
+  const bonus=used?vipLeft("assist"):0; // VIP daily allowance replaces the key cost
+  c.textContent=!used?t("free"):bonus?"VIP "+bonus:"−1 🔑";
+  c.classList.toggle("is-free",!used||!!bonus);
+  c.parentElement.title=!used||bonus?t("free"):t("cost");
 }
 function setKeys(n){keys=n; try{localStorage.setItem("cb_keys",n)}catch(e){}}
 function spend(n){
@@ -1002,9 +1020,11 @@ function refill(pool){
 // Daily challenge: one question per Riyadh day (UTC+3), picked from the built-in list only.
 const BASE=items.slice().sort((a,b)=>a.id<b.id?-1:1);
 const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
-let daily=null;
+let daily=null, archDay=null;
+const isDailyView=()=>filter==="daily"||filter==="archive";
 async function loadDaily(my){
-  const day=today(), saved=read("rami_daily",null);
+  const past=filter==="archive", day=past?archDay:today();
+  const saved=past?readArchive()[day]:read("rami_daily",null);
   daily=saved&&saved.day===day?saved:null;
   let h=2166136261;for(const c of day) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
   const list=(daily?[BASE.find(i=>i.id===daily.id)]:[0,1,2,3,4].map(n=>BASE[(h+n)%BASE.length])).filter(i=>i&&!i.broken);
@@ -1013,6 +1033,7 @@ async function loadDaily(my){
     if(my!==token) return;
     if(!src) continue;
     if(!daily) daily={day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0};
+    if(past&&daily.status==="open") daily.start=Date.now(); // an unfinished past day gets a fresh timer
     cur=it;hints=daily.hints;clears=daily.clears;blur=Math.max(0,7-2.5*clears);
     if(daily.status!=="open"){done=true;solved=true;blur=0;status=daily.status;earned=daily.points}
     $("pic").src=src;render();$("pic").hidden=false;$("frame").classList.remove("loading");
@@ -1025,17 +1046,19 @@ async function loadDaily(my){
   $("frame").classList.remove("loading");status="empty";render();
 }
 function saveDaily(){
-  if(filter!=="daily"||!cur||!daily||daily.id!==cur.id||daily.status!=="open") return;
+  if(!isDailyView()||!cur||!daily||daily.id!==cur.id) return;
+  if(daily.status!=="open"){if(!readArchive()[daily.day]) keepArchive(daily);return}
   daily.hints=hints;daily.clears=clears;
   if(done){daily.status=status;daily.points=earned||0;daily.secs=Math.min(LIMIT,Math.round((Date.now()-daily.start)/1000))}
-  write("rami_daily",daily);
+  if(filter==="daily"){write("rami_daily",daily);if(daily.status==="ok") bumpStreak(daily.day)}
+  keepArchive(daily);
 }
 const GAME_URL="https://ramp96.github.io/Rami/";
 const answerName=()=>(lang==="ar"&&cur.title_ar)||cur.title_en;
 async function share(btn){
   const ar=lang==="ar";
   // The daily answer is left out so it isn't spoiled for others.
-  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:answerName();
+  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:filter==="archive"?(ar?"أرشيف التحدي ":"Challenge archive ")+daily.day:answerName();
   const text=(ar?"حليتها في رمي صور: ":"Solved on Rami: ")+what+"\n⭐ +"+(earned||0)+" ("+me.score+") | 🔑 "+keys;
   try{
     if(navigator.share){await navigator.share({text,url:GAME_URL});return}
@@ -1061,7 +1084,7 @@ async function next(){
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
-  if(filter==="daily") return loadDaily(my);
+  if(isDailyView()) return loadDaily(my);
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
   for(let tries=pool.length;tries>0;tries--){
     queue=queue.filter(i=>!i.broken);
@@ -1140,14 +1163,17 @@ $("form").onsubmit=e=>{
   if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
-$("clarify").onclick=()=>{if(left&&(!clears||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
-$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
+$("clarify").onclick=()=>{if(left&&(!clears||vipUse("assist")||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
+$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||vipUse("assist")||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 // skipLost: null = quiet text, 0 = score was already 0, above 0 = points just deducted.
 let skipLost=null, skipTimer=0;
 function paintSkip(){
   const note=$("skipNote");
-  note.textContent=SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
+  const shields=vipLeft("shield"), ar=lang==="ar";
+  note.textContent=skipLost==="shield"?(ar?"🛡️ الدرع حماك، ما انخصم شي • المتبقي اليوم: ":"🛡️ Shield used, no points lost • Left today: ")+shields
+    :skipLost===null&&shields?(ar?"🛡️ التخطي محمي بدرع VIP • المتبقي اليوم: ":"🛡️ VIP shield covers skips • Left today: ")+shields
+    :SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
   note.classList.toggle("hit",skipLost>0);
 }
 function showSkip(lost){
@@ -1159,13 +1185,15 @@ function showSkip(lost){
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  if(skipping&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
+  const shielded=skipping&&me.score>0&&vipUse("shield");
+  if(skipping&&me.score>0&&!shielded){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.id&&me.name.length>=2) sync(true); // true: send even when the new score is 0
   }
-  if(skipping) showSkip(before-me.score);
+  if(shielded) showShield();
+  else if(skipping) showSkip(before-me.score);
   else if(cur) showSkip(null); // moving on from a solved question clears an old notice
-  if(filter==="daily"){filter=lastFilter;queue=[]}
+  if(isDailyView()){filter=lastFilter;queue=[]}
   next();
 };
 $("close").onclick=()=>$("store").close();
@@ -1195,8 +1223,12 @@ function paintStore(){
   $("payMsg").textContent=!payNote?"":
     payNote==="soon"?t("soon"):
     payNote==="added"?"✓ "+PAY[lang][1]+" · 🔑 "+keys:
+    payNote==="vipOn"?"✓ "+vipText().on+" "+vipUntilText():
+    payNote==="vipSoon"?vipText().soon:
+    payNote==="vipTest"?vipText().test:
     PAY[lang][payNote==="pending"?2:3];
-  document.querySelectorAll(".pack").forEach(x=>x.disabled=paying);
+  document.querySelectorAll(".pack,.vipbtn").forEach(x=>x.disabled=paying);
+  paintPlans();
 }
 function note(n){payNote=n;paintStore()}
 
@@ -1226,6 +1258,14 @@ async function checkOrders(){
       const res=await gateway(u.href);
       const orders=read("rami_orders",[]); // re-read: another tab may have handled it
       if(!orders.includes(id)) continue;
+      if(String(res.product||"").startsWith("vip_")){
+        // VIP turns on only when Supabase itself reports an active subscription.
+        const failed=res.status==="failed"||res.status==="cancelled";
+        const active=res.status==="paid"&&await loadVip()&&vipActive();
+        if(active||failed) write("rami_orders",read("rami_orders",[]).filter(x=>x!==id));
+        note(active?"vipOn":failed?"failed":"pending");
+        continue;
+      }
       const paid=res.status==="paid"&&PACKS.some(p=>p.keys===res.keys);
       if(paid||res.status==="failed"||res.status==="cancelled"){
         write("rami_orders",orders.filter(x=>x!==id));
@@ -1312,6 +1352,11 @@ function paintTop(rows){
       const link=el("a","");link.href="https://www.tiktok.com/@"+tt;link.target="_blank";link.rel="noopener noreferrer";
       link.className="tw tt";link.title="@"+tt;link.setAttribute("aria-label","TikTok: @"+tt);link.innerHTML=TT_ICON;
       who.append(link);
+    }
+    if(vipNames.has(nameKey(name))){
+      li.className="vip";
+      const tag=el("span","👑 VIP");tag.className="vipTag";
+      nm.after(tag);
     }
     li.append(who,pts);return li;
   }));
@@ -1411,10 +1456,141 @@ async function loadRemote(){
   }catch(e){}
 }
 
+// ---- VIP
+// The subscription lives in Supabase (see vip.sql). This device only caches its end date.
+// Streak, archive, hints and shields are client features; the public crown comes from the server.
+const VIP_LIMITS={assist:5,shield:3,archiveDays:7}; // per Riyadh day
+// Shown until the server list arrives. The amount charged is always set by the server.
+let vipPlans={vip_week:{sar:39,days:7},vip_month:{sar:69,days:30}};
+let vipNames=new Set();
+const vipCache=read("rami_vip",{});
+let vipUntil=Number(vipCache.until)||0, clockSkew=Number(vipCache.skew)||0;
+const vipActive=()=>vipUntil>Date.now()+clockSkew;
+const readUse=()=>{const u=read("rami_vip_use",null);return u&&u.day===today()?u:{day:today(),assist:0,shield:0}};
+const vipLeft=kind=>vipActive()?Math.max(0,VIP_LIMITS[kind]-readUse()[kind]):0;
+function vipUse(kind){
+  if(!vipLeft(kind)) return false;
+  const u=readUse();u[kind]++;write("rami_vip_use",u);status="";return true;
+}
+const vipText=()=>lang==="ar"?{
+  title:"👑 اشتراك VIP",week:"VIP أسبوعي (7 أيام)",month:"VIP شهري (30 يوماً)",sar:"ريال",
+  perks:`تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • أرشيف آخر ${VIP_LIMITS.archiveDays} أيام • يومياً ${VIP_LIMITS.assist} تلميحات/توضيح مجانية و${VIP_LIMITS.shield} دروع تخطي. الاشتراك مربوط بهذا المتصفح ولا يتجدد تلقائياً.`,
+  on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP."
+}:{
+  title:"👑 VIP",week:"Weekly VIP (7 days)",month:"Monthly VIP (30 days)",sar:"SAR",
+  perks:`Crown in the top 10 • Daily streak survives one missed day • Last ${VIP_LIMITS.archiveDays} days archive • Each day ${VIP_LIMITS.assist} free hints/clarifies and ${VIP_LIMITS.shield} skip shields. Tied to this browser, no auto-renewal.`,
+  on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP."
+};
+const vipUntilText=()=>new Date(vipUntil).toLocaleDateString(lang==="ar"?"ar-SA-u-ca-gregory":"en-GB",{day:"numeric",month:"long",timeZone:"Asia/Riyadh"});
+
+// Streak: consecutive Riyadh days with a solved daily challenge. VIP survives one missed day.
+const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const keepsStreak=gap=>gap<=1||(gap===2&&vipActive());
+function bumpStreak(day){
+  const s=read("rami_streak",null);
+  if(s&&dayGap(s.last,day)<=0) return;
+  write("rami_streak",{n:s&&keepsStreak(dayGap(s.last,day))?s.n+1:1,last:day});
+}
+function currentStreak(){
+  const s=read("rami_streak",null);
+  if(!s) return {n:0};
+  const gap=dayGap(s.last,today());
+  return keepsStreak(gap)?{n:s.n,saved:gap===2}:{n:0};
+}
+
+// Archive: finished and started days are remembered so nothing can be replayed for points.
+const pastDays=()=>Array.from({length:VIP_LIMITS.archiveDays},(_,i)=>new Date(Date.parse(today())-(i+1)*864e5).toISOString().slice(0,10));
+const readArchive=()=>read("rami_archive",{});
+function keepArchive(d){
+  const all=readArchive();all[d.day]=d;
+  const oldest=pastDays().pop();
+  for(const day in all) if(day<oldest) delete all[day];
+  write("rami_archive",all);
+}
+function openArchive(){
+  if(!vipActive()){$("buy").click();return}
+  const ar=lang==="ar", all=readArchive();
+  $("archTitle").textContent=ar?"أرشيف تحدي اليوم":"Daily challenge archive";
+  $("archClose").textContent=t("close");
+  $("archList").replaceChildren(...pastDays().map(day=>{
+    const b=el("button",""),st=all[day]?.status;b.type="button";
+    b.append(el("span",day),el("span",st==="ok"?(ar?"✓ محلول":"✓ Solved"):st==="answer"?(ar?"انكشفت":"Revealed"):(ar?"العب":"Play")));
+    b.onclick=()=>{$("archive").close();if(!vipActive()) return;archDay=day;filter="archive";queue=[];next()};
+    return b;
+  }));
+  $("archive").showModal();
+}
+$("archBtn").onclick=openArchive;
+$("archClose").onclick=()=>$("archive").close();
+
+function paintPlans(){
+  const x=vipText();
+  $("vipTitle").textContent=x.title;
+  $("vipPerks").textContent=x.perks;
+  document.querySelectorAll(".vipbtn").forEach(b=>{
+    b.firstElementChild.textContent=b.dataset.vip==="vip_week"?x.week:x.month;
+    b.lastElementChild.textContent=vipPlans[b.dataset.vip].sar+" "+x.sar;
+  });
+}
+function paintVip(){
+  const ar=lang==="ar", on=vipActive(), s=currentStreak();
+  $("vipState").hidden=!on;
+  if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText();
+  $("streak").hidden=!s.n;
+  $("streak").textContent="🔥 "+(ar?"السلسلة: ":"Streak: ")+s.n+(s.saved?(ar?" 🛡️ محمية، حل تحدي اليوم":" 🛡️ protected, solve today"):"");
+  $("archBtn").textContent=(on?"🗂️ ":"🔒 ")+(ar?"أرشيف التحدي":"Challenge archive");
+}
+
+// Returns false when the server can't be asked; the cached end date is then kept.
+async function loadVip(){
+  try{
+    const r=await api("rpc/vip_status",{p_player:me.id});
+    vipUntil=r.expires_at?Date.parse(r.expires_at):0;
+    clockSkew=Date.parse(r.server_now)-Date.now();
+    write("rami_vip",{until:vipUntil,skew:clockSkew});
+    render();return true;
+  }catch(e){return false}
+}
+// Crowns and prices. Any error (for example vip.sql not installed yet) leaves the game as before.
+async function loadVipPublic(){
+  try{
+    const rows=await api("rpc/vip_names",{});
+    vipNames=new Set(rows.map(r=>nameKey(r.name)));
+    paintTop(read("rami_top",[]));
+  }catch(e){}
+  try{
+    for(const p of await api("rpc/vip_plan_list",{})) if(vipPlans[p.product]) vipPlans[p.product]={sar:p.sar,days:p.days};
+    paintStore();
+  }catch(e){}
+}
+
+async function buyVip(product){
+  if(paying) return;
+  if(isTest){note("vipTest");return}
+  if(!gatewayReady()){note("vipSoon");return}
+  paying=true;note(null);
+  try{
+    // No price is sent: the server reads it from its own table.
+    const res=await gateway(PAYMENT_CHECKOUT_URL,{player_id:me.id,product,return_url:location.origin+location.pathname});
+    const target=new URL(res.checkout_url);
+    // An older server that doesn't echo the product must never charge for VIP.
+    if(target.protocol!=="https:"||!res.order_id||res.product!==product) throw new Error("bad response");
+    write("rami_orders",[...read("rami_orders",[]),String(res.order_id)]);
+    location.assign(target.href);
+  }catch(e){note("vipSoon")}
+  paying=false;paintStore();
+}
+document.querySelectorAll(".vipbtn").forEach(b=>b.onclick=()=>buyVip(b.dataset.vip));
+function showShield(){clearTimeout(skipTimer);skipLost="shield";paintSkip();skipTimer=setTimeout(()=>showSkip(null),2500)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadVip();loadVipPublic()}});
+setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}},30000);
+
 next();
 sync();
 loadRemote();
 checkOrders();
+loadVip();
+loadVipPublic();
 </script>
 </body>
 </html>
