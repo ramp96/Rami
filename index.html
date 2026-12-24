@@ -1018,9 +1018,13 @@ $("form").onsubmit=e=>{
 $("clarify").onclick=()=>{if(left&&(!clears||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
 $("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
-// Skipping an unsolved question costs 10 points (never below 0). Local only: no submit here.
+// Skipping an unsolved question costs 10 points (never below 0).
+// A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
-  if(cur&&!solved&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me)}
+  if(cur&&!solved&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
+    $("score").textContent=me.score;
+    if(me.id&&me.name.length>=2) sync(true); // true: send even when the new score is 0
+  }
   next();
 };
 $("close").onclick=()=>$("store").close();
@@ -1150,10 +1154,10 @@ function showSaved(){
   $("net").hidden=false;
 }
 let syncSeq=0;
-async function sync(){
+async function sync(sendZero){
   const seq=++syncSeq;
   try{
-    if(me.name.length>=2&&me.score>0){
+    if(me.name.length>=2&&(me.score>0||sendZero)){
       try{await submit(me.name)}
       catch(e){
         if(!isTaken(e)) throw e;
@@ -1176,7 +1180,13 @@ function award(){
 // UNIQUE index on the normalized name plus submit_score. See supabase_names.sql.
 const nameKey=n=>String(n).normalize("NFKC").trim().replace(/^@+/,"").toLowerCase().replace(/\s+/g," ");
 const isTaken=e=>/name_taken|23505/.test(e.message);
-const submit=name=>api("rpc/submit_score",{p_player:me.id,p_name:name,p_score:me.score});
+// Sent one at a time, so a slow older request can't overwrite a newer score.
+let submitting=Promise.resolve();
+const submit=name=>{
+  const run=submitting.then(()=>api("rpc/submit_score",{p_player:me.id,p_name:name,p_score:me.score}));
+  submitting=run.catch(()=>{});
+  return run;
+};
 $("nameForm").onsubmit=async e=>{
   e.preventDefault();
   const name=$("name").value.trim();
