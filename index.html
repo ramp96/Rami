@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23818cf8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f46e5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22rotate%2812%2020%2015%29%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2214%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23312e81%22/%3E%3Cpath%20d%3D%22M17.5%2011.500v5l4.500-2.500z%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M4%2012h5M3%2017h6M5%2022h5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090b10;--card:#121622;--line:#242a3b;--text:#eef0f7;--mute:#8d94aa;--acc:#6366f1;color-scheme:dark}
+:root{--bg:#f1f3f9;--card:#fff;--line:#c9cfdf;--text:#171b2a;--mute:#566079;--acc:#4f46e5;color-scheme:light}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.6 Sora,Cairo,system-ui,sans-serif;padding:20px 16px 48px}
 html[dir=rtl] body{font-family:Cairo,system-ui,sans-serif}
@@ -21,11 +21,12 @@ button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .primary,.tabs [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.tabs button{grid-column:span 2;padding:9px 4px;font-size:.8rem}
-.tabs button:nth-child(n+4){grid-column:span 3}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs button{min-height:44px;padding:8px 4px;font-size:.82rem;line-height:1.35}
 .frame.crest{background:#fff}
 .frame.crest img{object-fit:contain;padding:28px}
+.frame.car:not(.crest) img{object-fit:contain}
+.frame{border:1px solid var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:16px}
 .frame{aspect-ratio:3/4;max-height:58vh;width:100%;border-radius:14px;overflow:hidden;background:var(--bg);position:relative}
 .frame img{width:100%;height:100%;object-fit:cover;filter:blur(7px);transform:scale(1.04);transition:filter .5s,transform .5s}
@@ -33,11 +34,11 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes spin{to{transform:rotate(360deg)}}
 input{background:var(--bg);flex:1;min-width:0}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:12px 8px 8px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
-.act{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:8px 6px;border-radius:14px;font-size:.86rem;white-space:nowrap;background:linear-gradient(180deg,#1c2233,var(--card));border-color:#2d3450}
-.act svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#a5b4fc}
+.act{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:8px 6px;border-radius:14px;font-size:.86rem;white-space:nowrap;background:linear-gradient(180deg,#fff,var(--card));border-color:#2d3450}
+.act svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#4f46e5}
 .act .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.act .chip{position:absolute;top:-10px;inset-inline-end:8px;font-size:.68rem;line-height:18px;padding:0 8px;border-radius:99px;background:#312e81;color:#e0e7ff;border:1px solid #6366f1;white-space:nowrap}
-.act .chip.is-free{background:#064e3b;color:#d1fae5;border-color:#10b981}
+.act .chip{position:absolute;top:-10px;inset-inline-end:8px;font-size:.68rem;line-height:18px;padding:0 8px;border-radius:99px;background:#e0e7ff;color:#312e81;border:1px solid #6366f1;white-space:nowrap}
+.act .chip.is-free{background:#d1fae5;color:#064e3b;border-color:#059669}
 .act.go{background:linear-gradient(135deg,#6366f1,#4f46e5);border-color:#818cf8;color:#fff}
 .act.go svg{color:#fff}
 html[dir=rtl] .act.go svg{transform:scaleX(-1)}
@@ -50,16 +51,17 @@ html[dir=rtl] .act.go svg{transform:scaleX(-1)}
 .word{display:flex;gap:3px;max-width:100%;min-width:0}
 .cell{width:1.5em;min-width:0;flex:0 1 auto;height:2em;display:grid;place-items:center;border-bottom:2px solid currentColor;font-weight:800;font-size:1.05rem;line-height:1}
 .punct{align-self:center;font-weight:800}
-.win{background:#22c55e;color:#052e16;border-radius:16px;padding:14px;text-align:center;display:grid;gap:4px}
+.win{background:#dcfce7;border:2px solid #16a34a;color:#052e16;border-radius:16px;padding:14px;text-align:center;display:grid;gap:4px}
 .win strong{font-size:1.25rem;font-weight:800;line-height:1.4}
-.win .reward{justify-self:center;background:#052e16;color:#bbf7d0;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
+.win .reward{justify-self:center;background:#166534;color:#fff;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
 #msg:empty{display:none}
 #msg.answer{display:grid;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--acc);background:var(--bg)}
 #msg.answer span{color:var(--mute);font-size:.85rem}
 #msg.answer strong{font-size:1.2rem;line-height:1.5}
 #msg{min-height:1.6em;text-align:center;font-weight:600}
 dialog{margin:auto;width:min(92vw,400px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:20px}
-dialog::backdrop{background:#000b}
+dialog::backdrop{background:#171b2a99}
+dialog{box-shadow:0 20px 50px #171b2a40}
 dialog .box{display:grid;gap:12px}
 .pack{display:flex;justify-content:space-between;gap:12px;padding:16px}
 .note{color:var(--mute);font-size:.85rem}
@@ -87,6 +89,7 @@ dialog .box{display:grid;gap:12px}
     <button data-f="foreign" data-t="foreign"></button>
     <button data-f="series" data-t="series"></button>
     <button data-f="football" data-t="football"></button>
+    <button data-f="cars" data-t="cars"></button>
   </nav>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden></div>
@@ -138,18 +141,18 @@ const PAYMENT_CHECKOUT_URL = "https://throw-images-pay.ramp-2017.workers.dev/che
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
-const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full football".split(" ");
+const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full football cars".split(" ");
 const L = {
-en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed","Football"],
-ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف","كرة القدم"],
-es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas","Fútbol"],
-fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées","Football"],
-de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt","Fußball"],
-pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas","Futebol"],
-it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate","Calcio"],
-tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı","Futbol"],
-ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты","Футбол"],
-ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました","サッカー"]
+en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed","Football","Cars"],
+ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","هجت معاك ياوحش حاول من جديد","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف","كرة القدم","السيارات"],
+es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas","Fútbol","Coches"],
+fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées","Football","Voitures"],
+de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt","Fußball","Autos"],
+pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas","Futebol","Carros"],
+it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate","Calcio","Auto"],
+tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı","Futbol","Arabalar"],
+ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты","Футбол","Машины"],
+ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました","サッカー","車"]
 };
 const G = {
 en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History|War|Horror",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي|حرب|رعب",
@@ -575,6 +578,83 @@ async function clubImage(page){
     return p.thumbnail.source;
   }catch(e){return null}
 }
+// ---- Cars
+// [id, type, English name, Arabic name, Wikipedia page, year, country, aliases]
+const CARS=`
+toyota|brand|Toyota|تويوتا|Toyota|1937|JP|تيوتا
+bmw|brand|BMW|بي إم دبليو|BMW|1916|DE|بي ام,بمو,بي ام دبليو
+mercedes|brand|Mercedes-Benz|مرسيدس|Mercedes-Benz|1926|DE|mercedes,benz,مرسيدس بنز,مرسيدس بينز,مارسيدس
+audi|brand|Audi|أودي|Audi|1909|DE|اودي
+volkswagen|brand|Volkswagen|فولكس فاجن|Volkswagen|1937|DE|vw,فولكس واجن,فولكسفاجن,فولكس
+porsche|brand|Porsche|بورشه|Porsche|1931|DE|بورش,بورشة
+honda|brand|Honda|هوندا|Honda|1948|JP|هندا
+nissan|brand|Nissan|نيسان|Nissan|1933|JP|نيسن
+lexus|brand|Lexus|لكزس|Lexus|1989|JP|لكسز,ليكزس
+mazda|brand|Mazda|مازدا|Mazda|1920|JP|مزدا
+mitsubishi|brand|Mitsubishi|ميتسوبيشي|Mitsubishi Motors|1970|JP|متسوبيشي,ميتسوبيشى
+subaru|brand|Subaru|سوبارو|Subaru|1953|JP|سبارو
+ford|brand|Ford|فورد|Ford Motor Company|1903|US|
+chevrolet|brand|Chevrolet|شيفروليه|Chevrolet|1911|US|chevy,شفر,شيفر,شفروليه
+tesla|brand|Tesla|تسلا|Tesla, Inc.|2003|US|
+jeep|brand|Jeep|جيب|Jeep|1941|US|
+ferrari|brand|Ferrari|فيراري|Ferrari|1939|IT|فراري
+lamborghini|brand|Lamborghini|لامبورغيني|Lamborghini|1963|IT|lambo,لمبرجيني,لامبورجيني,لمبورغيني
+hyundai|brand|Hyundai|هيونداي|Hyundai Motor Company|1967|KR|هونداي,هيونداى
+kia|brand|Kia|كيا|Kia|1944|KR|
+volvo|brand|Volvo|فولفو|Volvo Cars|1927|SE|
+peugeot|brand|Peugeot|بيجو|Peugeot|1810|FR|بيجوت
+renault|brand|Renault|رينو|Renault|1899|FR|
+landrover|brand|Land Rover|لاند روفر|Land Rover|1948|GB|لاندروفر
+landcruiser|suv|Land Cruiser|لاند كروزر|Toyota Land Cruiser|1951|JP|toyota land cruiser,تويوتا لاند كروزر,لاندكروزر,شاص
+camry|sedan|Camry|كامري|Toyota Camry|1982|JP|toyota camry,تويوتا كامري,كامرى
+corolla|sedan|Corolla|كورولا|Toyota Corolla|1966|JP|toyota corolla,تويوتا كورولا,كرولا
+hilux|pickup|Hilux|هايلوكس|Toyota Hilux|1968|JP|toyota hilux,تويوتا هايلوكس,هيلوكس,هايلكس
+patrol|suv|Nissan Patrol|نيسان باترول|Nissan Patrol|1951|JP|patrol,باترول,نيسان بترول
+gtr|sports|Nissan GT-R|نيسان جي تي آر|Nissan GT-R|2007|JP|gtr,جي تي ار
+civic|sedan|Honda Civic|هوندا سيفيك|Honda Civic|1972|JP|civic,سيفيك
+sonata|sedan|Hyundai Sonata|هيونداي سوناتا|Hyundai Sonata|1985|KR|sonata,سوناتا
+mustang|sports|Ford Mustang|فورد موستنج|Ford Mustang|1964|US|mustang,موستنج,موستانج,موستنغ
+fseries|pickup|Ford F-Series|فورد إف سيريز|Ford F-Series|1948|US|f150,f-150,فورد اف 150,اف 150
+corvette|sports|Chevrolet Corvette|شيفروليه كورفيت|Chevrolet Corvette|1953|US|corvette,كورفيت,كورفت
+camaro|sports|Chevrolet Camaro|شيفروليه كامارو|Chevrolet Camaro|1966|US|camaro,كامارو
+tahoe|suv|Chevrolet Tahoe|شيفروليه تاهو|Chevrolet Tahoe|1994|US|tahoe,تاهو
+yukon|suv|GMC Yukon|جي إم سي يوكن|GMC Yukon|1991|US|yukon,يوكن,يوكون,جمس يوكن
+charger|sports|Dodge Charger|دودج تشارجر|Dodge Charger|1966|US|charger,تشارجر,شارجر
+wrangler|suv|Jeep Wrangler|جيب رانجلر|Jeep Wrangler|1986|US|wrangler,رانجلر
+p911|sports|Porsche 911|بورشه 911|Porsche 911|1964|DE|911,بورش 911
+beetle|classic|Volkswagen Beetle|فولكس فاجن بيتل|Volkswagen Beetle|1938|DE|beetle,بيتل,الخنفساء,فولكس خنفسا
+gclass|suv|Mercedes G-Class|مرسيدس جي كلاس|Mercedes-Benz G-Class|1979|DE|g class,g wagon,جي كلاس
+rangerover|suv|Range Rover|رنج روفر|Range Rover|1970|GB|رينج روفر,رنجروفر
+aventador|sports|Lamborghini Aventador|لامبورغيني أفينتادور|Lamborghini Aventador|2011|IT|aventador,افنتادور
+veyron|sports|Bugatti Veyron|بوغاتي فيرون|Bugatti Veyron|2005|FR|veyron,فيرون,بوجاتي فيرون
+`.trim().split("\n");
+for(const line of CARS){
+  const [id,type,title_en,title_ar,wiki,year,country,al]=line.split("|");
+  items.push({id:"car-"+id,cat:"cars",type,country,title_en,title_ar,wiki,year:+year,aliases:al?al.split(","):[]});
+}
+// [English, Arabic]
+const CAR_COUNTRY={JP:["Japan","اليابان"],DE:["Germany","ألمانيا"],US:["United States","أمريكا"],IT:["Italy","إيطاليا"],GB:["United Kingdom","بريطانيا"],FR:["France","فرنسا"],KR:["South Korea","كوريا الجنوبية"],SE:["Sweden","السويد"]};
+const CAR_TYPE={brand:["Car maker","شركة سيارات"],sedan:["Sedan / compact","سيدان / صغيرة"],suv:["SUV","دفع رباعي"],sports:["Sports car","سيارة رياضية"],pickup:["Pickup","بيك أب"],classic:["Classic","كلاسيكية"]};
+function carClues(){
+  const ar=lang==="ar", i=ar?1:0, brand=cur.type==="brand";
+  return [
+    CAR_COUNTRY[cur.country]&&"🌍 "+CAR_COUNTRY[cur.country][i],
+    CAR_TYPE[cur.type]&&"🚗 "+CAR_TYPE[cur.type][i],
+    cur.year&&"📅 "+(brand?(ar?"تأسست ":"Founded "):(ar?"ظهرت ":"Launched "))+cur.year
+  ].filter(Boolean);
+}
+// The lead image of the car's Wikipedia page. For brands, photos (jpg) are rejected.
+async function carImage(it){
+  if(!it.wiki) return null;
+  try{
+    const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=500&pilicense=any&titles="+encodeURIComponent(it.wiki);
+    const r=await fetch(u,{signal:AbortSignal.timeout(7000)});
+    if(!r.ok) return null;
+    const p=(await r.json()).query?.pages?.[0];
+    if(!p?.thumbnail||(it.type==="brand"&&/\.jpe?g$/i.test(p.pageimage||""))) return null;
+    return p.thumbnail.source;
+  }catch(e){return null}
+}
 // Clubs already shown since the page was opened.
 const shownClubs=new Set();
 
@@ -614,9 +694,10 @@ function render(){
   if(shown) $("msg").replaceChildren(el("span",t("answer")+":"),...titleLines());
   else $("msg").textContent=status&&status!=="ok" ? t(status) : "";
   const ar=lang==="ar";
-  $("frame").classList.toggle("crest",cur?.cat==="football");
-  $("actor").hidden=!cur||!cur.leadActor;
-  if(cur&&cur.leadActor){
+  $("frame").classList.toggle("crest",cur?.cat==="football"||cur?.type==="brand");
+  $("frame").classList.toggle("car",cur?.cat==="cars");
+  $("actor").hidden=!cur||!cur.leadActor||cur.cat==="cars";
+  if(cur&&cur.leadActor&&cur.cat!=="cars"){
     const label=document.createElement("span");label.textContent=X[lang][0]+": ";
     $("actor").replaceChildren(label,(ar&&cur.leadActorAr)||cur.leadActor);
   }
@@ -688,6 +769,12 @@ async function findImage(it){
     if(own) return own;
     const crest=await clubImage(it.wiki);
     return crest?load(crest):null;
+  }
+  if(it.cat==="cars"){
+    const own=(it.url&&await load(it.url))||await load(`./images/${it.id}.jpg`);
+    if(own) return own;
+    const pic=await carImage(it);
+    return pic?load(pic):null;
   }
   if(it.url) return load(it.url);
   const local=await load(`./images/${it.id}.jpg`);
@@ -761,7 +848,7 @@ const chars = w => w.match(/[\p{L}\p{N}]\p{M}*|[^]/gu)||[];
 function hintState(){
   const by=(lang==="ar"&&cur.byAr)||cur.by;
   const genre=G[lang].split("|")[cur.genre];
-  const clues=cur.cat==="football"?clubClues():[
+  const clues=cur.cat==="football"?clubClues():cur.cat==="cars"?carClues():[
     genre&&"🎭 "+genre,
     cur.year&&"📅 "+cur.year,
     by&&"🎬 "+X[lang][cur.cat==="series"?2:1]+": "+by
@@ -957,7 +1044,7 @@ async function loadRemote(){
       const title_en=[m.title_en,m.title,...aliases].find(x=>x&&!isAr(x));
       const title_ar=[m.title_ar,m.title,...aliases].find(isAr);
       // A question is added only when both titles exist.
-      if(!title_en||!title_ar||!m.image_url||!["foreign","arabic","series","football"].includes(m.category)) continue;
+      if(!title_en||!title_ar||!m.image_url||!["foreign","arabic","series","football","cars"].includes(m.category)) continue;
       const g=G.en.split("|").indexOf(m.genre);
       items.push({id:"db"+m.id,cat:m.category,title_en,title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??"",leadActor:m.lead_actor||"",leadActorAr:m.lead_actor_ar||"",aliases});
     }
