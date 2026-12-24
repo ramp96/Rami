@@ -69,6 +69,37 @@ dialog .box{display:grid;gap:12px}
 #top{list-style:none;padding:0;max-height:340px;overflow:auto}
 #top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
 #top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Colored light theme */
+html{background:#eef4ff}
+body{min-height:100vh;background:linear-gradient(160deg,#e0f2fe 0%,#ede9fe 45%,#fce7f3 75%,#fef3e2 100%) fixed}
+.card,dialog{background:#fffaf2;border-color:#e2d4f0;box-shadow:0 10px 28px #6d5bd026}
+button:not(.primary):not(.act),select{background:#fffdf8;border-color:#bfc3e6}
+input{background:#fff;border-color:#bfc3e6}
+.tabs button:nth-child(1){--tint:#fef3c7;--edge:#d9a520}
+.tabs button:nth-child(2){--tint:#dbeafe;--edge:#5b8fe0}
+.tabs button:nth-child(3){--tint:#d1fae5;--edge:#34a878}
+.tabs button:nth-child(4){--tint:#ede9fe;--edge:#8b74d8}
+.tabs button:nth-child(5){--tint:#fce7ef;--edge:#c4577c}
+.tabs button:nth-child(6){--tint:#cffafe;--edge:#2a9db5}
+.tabs button[aria-pressed=false]{background:var(--tint);border-color:var(--edge)}
+.tabs button[aria-pressed=true]{background:#4f46e5;border-color:#312e81;color:#fff;box-shadow:0 4px 12px #4f46e54d}
+.primary{background:#4f46e5;border-color:#4338ca;color:#fff}
+.frame{background:#eef0ff;border:4px solid #d9d2fb;box-shadow:0 6px 18px #6d5bd02e}
+.frame.crest{background:#fff}
+.actions{background:linear-gradient(160deg,#eaf4ff,#f1ebff);border-color:#cfc6f2}
+.act:not(.go){border-color:var(--edge);background:var(--tint)}
+.act svg{color:var(--ink)}
+#hint{--tint:#fef3c7;--edge:#d9a520;--ink:#92580a}
+#clarify{--tint:#dbeafe;--edge:#5b8fe0;--ink:#1d4ed8}
+#reveal{--tint:#d1fae5;--edge:#34a878;--ink:#047857}
+.act.go svg{color:#fff}
+.act .chip{background:#312e81;color:#fff;border-color:#312e81;font-weight:800}
+.act .chip.is-free{background:#065f46;color:#fff;border-color:#065f46}
+#hintBox li{background:#f3efff;border-color:#cfc6f2}
+#msg.answer{background:#eef0ff}
+.pack[data-pack="0"]{background:#dbeafe!important}
+.pack[data-pack="1"]{background:#d1fae5!important}
+.pack[data-pack="2"]{background:#fef3c7!important}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
