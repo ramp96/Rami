@@ -161,6 +161,12 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #top .tw{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0 8px;vertical-align:middle;background:#e8f5fd;border:1px solid #bae0fa;border-radius:99px;direction:ltr;font-family:Inter,Cairo,sans-serif}
 .tw i{font-style:normal;font-weight:800;color:#1d9bf0;flex:none}
 .tw bdi{overflow:hidden;text-overflow:ellipsis}
+/* Leaderboard rows: never replace a name with an ellipsis */
+#top li{align-items:center;gap:8px;overflow:visible}
+#top li>b{flex:none}
+#top .who{display:flex;flex:1;align-items:center;gap:5px;min-width:0}
+#top span,#top bdi{min-width:0;overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere}
+#top .rank{flex:none;white-space:nowrap}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1111,22 +1117,23 @@ write("rami_v1",me);
 $("name").value=me.name;
 
 async function api(path,body){
-  const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method:body?"POST":"GET",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+  const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{cache:"no-store",method:body?"POST":"GET",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
   if(!r.ok) throw new Error(r.status+" "+await r.text());
   const text=await r.text();
   return text?JSON.parse(text):null;
 }
 function paintTop(rows){
   $("top").replaceChildren(...rows.slice(0,10).map((row,i)=>{
-    const li=document.createElement("li"),who=document.createElement("span"),pts=document.createElement("b");
-    let nm=el("bdi",row.name);
-    if(String(row.name).startsWith("@")){
+    const name=String(row.name||row.handle||"").trim()||"—";
+    const li=el("li",""),who=el("span",""),rank=el("span",(i+1)+"."),pts=el("b",row.score);
+    who.className="who";rank.className="rank";
+    let nm=el("bdi",name);nm.className="nm";
+    if(name.startsWith("@")){
       nm.dir="ltr";
       const badge=el("span",""),x=el("i","𝕏");badge.className="tw";badge.dir="ltr";x.setAttribute("aria-hidden","true");
       badge.append(x,nm);nm=badge;
     }
-    who.append((i+1)+". ",nm);pts.textContent=row.score;
-    li.append(who,pts);return li;
+    who.append(rank,nm);li.append(who,pts);return li;
   }));
 }
 function showSaved(){
@@ -1134,18 +1141,21 @@ function showSaved(){
   paintTop(saved.length?saved:me.name?[{name:me.name,score:me.score}]:[]);
   $("net").hidden=false;
 }
+let syncSeq=0;
 async function sync(){
+  const seq=++syncSeq;
   try{
     if(me.name.length>=2&&me.score>0){
       try{await submit(me.name)}
       catch(e){
         if(!isTaken(e)) throw e;
-        me.name="";write("rami_v1",me);$("name").value="";$("nameMsg").hidden=false;
+        me.name="";write("rami_v1",me);$("nameMsg").hidden=false;
       }
     }
     const rows=await api("scores?select=name,score&order=score.desc,updated_at.asc&limit=10");
+    if(seq!==syncSeq) return;
     write("rami_top",rows);paintTop(rows);$("net").hidden=true;
-  }catch(e){showSaved()}
+  }catch(e){if(seq===syncSeq) showSaved()}
 }
 function award(){
   if(me.done.includes(cur.id)) return;
@@ -1173,7 +1183,7 @@ $("nameForm").onsubmit=async e=>{
   }catch(err){
     if(isTaken(err)){$("nameMsg").hidden=false;return}
   }
-  me.name=name;write("rami_v1",me);sync();
+  me.name=name;write("rami_v1",me);await sync();
 };
 
 // Optional extra titles from Supabase. Any error (401, network, missing table) is ignored.
