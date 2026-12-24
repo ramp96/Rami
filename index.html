@@ -21,8 +21,11 @@ button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .primary,.tabs [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tabs button{padding:9px 4px;font-size:.8rem}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tabs button{grid-column:span 2;padding:9px 4px;font-size:.8rem}
+.tabs button:nth-child(n+4){grid-column:span 3}
+.frame.crest{background:#fff}
+.frame.crest img{object-fit:contain;padding:28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:16px}
 .frame{aspect-ratio:3/4;max-height:58vh;width:100%;border-radius:14px;overflow:hidden;background:var(--bg);position:relative}
 .frame img{width:100%;height:100%;object-fit:cover;filter:blur(7px);transform:scale(1.04);transition:filter .5s,transform .5s}
@@ -83,6 +86,7 @@ dialog .box{display:grid;gap:12px}
     <button data-f="arabic" data-t="arabic"></button>
     <button data-f="foreign" data-t="foreign"></button>
     <button data-f="series" data-t="series"></button>
+    <button data-f="football" data-t="football"></button>
   </nav>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden></div>
@@ -124,28 +128,28 @@ dialog .box{display:grid;gap:12px}
 </dialog>
 <script>
 // "test": keys are added for free on this device. "gateway": keys are added only after the server confirms payment.
-const PAYMENT_MODE = "test";
+const PAYMENT_MODE = "gateway";
 // Server endpoint used in "gateway" mode (https only):
 //   POST {player_id, keys, amount_sar, return_url} -> {order_id, checkout_url}
 //   GET  ?order_id=...&player_id=...               -> {status:"paid"|"pending"|"failed"|"cancelled", keys}
 // The server must set the price itself from "keys" and confirm "paid" with the payment provider.
-const PAYMENT_CHECKOUT_URL = "";
+const PAYMENT_CHECKOUT_URL = "https://throw-images-pay.ramp-2017.workers.dev/checkout";
 
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
-const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full".split(" ");
+const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full football".split(" ");
 const L = {
-en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed"],
-ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف"],
-es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas"],
-fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées"],
-de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt"],
-pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas"],
-it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate"],
-tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı"],
-ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты"],
-ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました"]
+en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed","Football"],
+ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","ليست صحيحة، حاول مجدداً","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف","كرة القدم"],
+es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas","Fútbol"],
+fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées","Football"],
+de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt","Fußball"],
+pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas","Futebol"],
+it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate","Calcio"],
+tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı","Futbol"],
+ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты","Футбол"],
+ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました","サッカー"]
 };
 const G = {
 en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History|War|Horror",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي|حرب|رعب",
@@ -379,6 +383,202 @@ const items = [
 const SAID={f1:"انسبشن",f2:"إنترستيلر",f3:"ذا ماتريكس",f5:"ذا جودفاذر",s2:"سترينجر ثينقز",s3:"لا كاسا دي بابيل"};
 items.forEach(i=>i.said_ar=SAID[i.id]||"");
 
+// ---- Football clubs
+// [id, country, English name, Arabic name, Wikipedia page, founded, city, city (ar), show league, aliases]
+const CLUBS=[
+["fb-al-hilal","SA","Al Hilal","الهلال","Al Hilal SFC",1957,"Riyadh","الرياض",1,["الزعيم","hilal","Al Hilal FC","نادي الهلال"]],
+["fb-al-nassr","SA","Al Nassr","النصر","Al Nassr FC",1955,"Riyadh","الرياض",1,["العالمي","nasr","al nasr","Al Nassr FC","نادي النصر"]],
+["fb-al-ittihad","SA","Al Ittihad","الاتحاد","Al-Ittihad Club (Jeddah)",1927,"Jeddah","جدة",1,["اتحاد جدة","العميد","ittihad","ittihad jeddah","Al Ittihad FC","نادي الاتحاد"]],
+["fb-al-ahli","SA","Al Ahli","الأهلي","Al-Ahli Saudi FC",1937,"Jeddah","جدة",1,["الأهلي السعودي","أهلي جدة","الراقي","ahli","al ahli saudi","Al Ahli FC","نادي الأهلي"]],
+["fb-al-shabab","SA","Al Shabab","الشباب","Al Shabab FC (Riyadh)",1947,"Riyadh","الرياض",1,["الليث","shabab","Al Shabab FC","نادي الشباب"]],
+["fb-al-ettifaq","SA","Al Ettifaq","الاتفاق","Ettifaq FC",1944,"Dammam","الدمام",1,["ettifaq","al ittifaq","Al Ettifaq FC","نادي الاتفاق"]],
+["fb-al-taawoun","SA","Al Taawoun","التعاون","Al Taawoun FC",1956,"Buraidah","بريدة",1,["taawoun","al taawon","Al Taawoun FC","نادي التعاون"]],
+["fb-al-fateh","SA","Al Fateh","الفتح","Al Fateh SC",1958,"Al-Ahsa","الأحساء",1,["fateh","Al Fateh FC","نادي الفتح"]],
+["fb-al-fayha","SA","Al Fayha","الفيحاء","Al-Fayha FC",1953,"Al Majma'ah","المجمعة",1,["fayha","al feiha","Al Fayha FC","نادي الفيحاء"]],
+["fb-damac","SA","Damac","ضمك","Damac FC",1972,"Khamis Mushait","خميس مشيط",0,["dhamk","Damac FC","نادي ضمك"]],
+["fb-al-riyadh","SA","Al Riyadh","الرياض","Al Riyadh SC",1954,"Riyadh","الرياض",0,["riyadh","Al Riyadh FC","نادي الرياض"]],
+["fb-al-khaleej","SA","Al Khaleej","الخليج","Al Khaleej FC",1945,"Saihat","سيهات",0,["khaleej","Al Khaleej FC","نادي الخليج"]],
+["fb-al-kholood","SA","Al Kholood","الخلود","Al Kholood Club",1970,"Ar Rass","الرس",0,["khulood","al khulood","Al Kholood FC","نادي الخلود"]],
+["fb-al-qadsiah","SA","Al Qadsiah","القادسية","Al Qadsiah FC",1967,"Khobar","الخبر",0,["qadsiah","al qadisiyah","Al Qadsiah FC","نادي القادسية"]],
+["fb-neom-sc","SA","Neom SC","نيوم","Neom SC",1965,"Tabuk","تبوك",0,["neom","Neom SC FC","نادي نيوم"]],
+["fb-al-hazem","SA","Al Hazem","الحزم","Al-Hazem F.C.",1957,"Ar Rass","الرس",0,["hazem","al hazm","Al Hazem FC","نادي الحزم"]],
+["fb-al-najma","SA","Al Najma","النجمة","Al-Najma SC (Saudi Arabia)",1960,"Unaizah","عنيزة",0,["najma","Al Najma FC","نادي النجمة"]],
+["fb-al-wehda","SA","Al Wehda","الوحدة","Al-Wehda Club (Mecca)",1945,"Mecca","مكة المكرمة",0,["وحدة مكة","wehda","Al Wehda FC","نادي الوحدة"]],
+["fb-al-raed","SA","Al Raed","الرائد","Al-Raed FC",1954,"Buraidah","بريدة",0,["raed","Al Raed FC","نادي الرائد"]],
+["fb-al-okhdood","SA","Al Okhdood","الأخدود","Al-Okhdood Club",1976,"Najran","نجران",0,["okhdood","Al Okhdood FC","نادي الأخدود"]],
+["fb-al-tai","SA","Al Tai","الطائي","Al-Tai FC",1961,"Ha'il","حائل",0,["tai","Al Tai FC","نادي الطائي"]],
+["fb-abha","SA","Abha","أبها","Abha Club",1966,"Abha","أبها",0,["abha club","Abha FC","نادي أبها"]],
+["fb-al-faisaly","SA","Al Faisaly","الفيصلي","Al-Faisaly FC (Harmah)",1954,"Harmah","حرمة",0,["faisaly","Al Faisaly FC","نادي الفيصلي"]],
+["fb-al-ain","AE","Al Ain","العين","Al Ain FC",1968,"Al Ain","العين",1,["الزعيم العيناوي","alain","Al Ain FC","نادي العين"]],
+["fb-shabab-al-ahli","AE","Shabab Al Ahli","شباب الأهلي","Shabab Al Ahli Club",1970,"Dubai","دبي",1,["shabab al ahli dubai","شباب الأهلي دبي","الأهلي الإماراتي","Shabab Al Ahli FC","نادي شباب الأهلي"]],
+["fb-al-wasl","AE","Al Wasl","الوصل","Al-Wasl F.C.",1945,"Dubai","دبي",1,["wasl","Al Wasl FC","نادي الوصل"]],
+["fb-al-jazira","AE","Al Jazira","الجزيرة","Al Jazira Club",1968,"Abu Dhabi","أبوظبي",1,["jazira","Al Jazira FC","نادي الجزيرة"]],
+["fb-al-wahda","AE","Al Wahda","الوحدة","Al Wahda FC",1974,"Abu Dhabi","أبوظبي",1,["وحدة أبوظبي","wahda","Al Wahda FC","نادي الوحدة"]],
+["fb-sharjah-fc","AE","Sharjah FC","الشارقة","Sharjah FC",1966,"Sharjah","الشارقة",1,["sharjah","Sharjah FC FC","نادي الشارقة"]],
+["fb-al-nasr-dubai","AE","Al Nasr Dubai","النصر الإماراتي","Al-Nasr SC (Dubai)",1970,"Dubai","دبي",1,["النصر","al nasr","al nassr","Al Nasr Dubai FC","نادي النصر الإماراتي"]],
+["fb-ajman-club","AE","Ajman Club","عجمان","Ajman Club",1974,"Ajman","عجمان",0,["ajman","Ajman Club FC","نادي عجمان"]],
+["fb-al-ittihad-kalba","AE","Al Ittihad Kalba","اتحاد كلباء","Al-Ittihad Kalba SC",1972,"Kalba","كلباء",0,["كلباء","kalba","Al Ittihad Kalba FC","نادي اتحاد كلباء"]],
+["fb-emirates-club","AE","Emirates Club","الإمارات","Emirates Club",1969,"Ras Al Khaimah","رأس الخيمة",0,["emirates","Emirates Club FC","نادي الإمارات"]],
+["fb-baniyas","AE","Baniyas","بني ياس","Baniyas Club",1968,"Fujairah","الفجيرة",0,["bani yas","Baniyas FC","نادي بني ياس"]],
+["fb-al-sadd","QA","Al Sadd","السد","Al Sadd SC",1969,"Doha","الدوحة",1,["sadd","Al Sadd FC","نادي السد"]],
+["fb-al-duhail","QA","Al Duhail","الدحيل","Al-Duhail SC",1938,"Doha","الدوحة",1,["duhail","لخويا","lekhwiya","Al Duhail FC","نادي الدحيل"]],
+["fb-al-rayyan","QA","Al Rayyan","الريان","Al-Rayyan SC",1967,"Al Rayyan","الريان",1,["rayyan","Al Rayyan FC","نادي الريان"]],
+["fb-al-arabi","QA","Al Arabi","العربي","Al-Arabi SC (Qatar)",1964,"Doha","الدوحة",1,["العربي القطري","arabi","Al Arabi FC","نادي العربي"]],
+["fb-al-wakrah","QA","Al Wakrah","الوكرة","Al-Wakrah SC",1959,"Al Wakrah","الوكرة",1,["wakrah","Al Wakrah FC","نادي الوكرة"]],
+["fb-al-gharafa","QA","Al Gharafa","الغرافة","Al-Gharafa SC",1950,"Doha","الدوحة",1,["gharafa","Al Gharafa FC","نادي الغرافة"]],
+["fb-al-ahli-doha","QA","Al Ahli Doha","الأهلي القطري","Al Ahli SC (Doha)",1950,"Doha","الدوحة",1,["الأهلي","al ahli","Al Ahli Doha FC","نادي الأهلي القطري"]],
+["fb-qatar-sc","QA","Qatar SC","نادي قطر","Qatar SC",1940,"Doha","الدوحة",0,["قطر","qatar sports club","Qatar SC FC","نادي نادي قطر"]],
+["fb-umm-salal","QA","Umm Salal","أم صلال","Umm Salal SC",1979,"Umm Salal","أم صلال",0,["um salal","Umm Salal FC","نادي أم صلال"]],
+["fb-al-khor","QA","Al Khor","الخور","Al-Khor SC",1961,"Al Khor","الخور",0,["khor","Al Khor FC","نادي الخور"]],
+["fb-kuwait-sc","KW","Kuwait SC","نادي الكويت","Kuwait SC",1960,"Kuwait City","مدينة الكويت",1,["الكويت","العميد","Kuwait SC FC","نادي نادي الكويت"]],
+["fb-qadsia-sc","KW","Qadsia SC","القادسية الكويتي","Qadsia SC",1960,"Kuwait City","مدينة الكويت",1,["القادسية","al qadsia","Qadsia SC FC","نادي القادسية الكويتي"]],
+["fb-al-arabi-kuwait","KW","Al Arabi Kuwait","العربي الكويتي","Al-Arabi SC (Kuwait)",1960,"Ardiya","العارضية",1,["العربي","al arabi","Al Arabi Kuwait FC","نادي العربي الكويتي"]],
+["fb-al-salmiya","KW","Al Salmiya","السالمية","Al-Salmiya SC",1964,"Farwaniya","الفروانية",1,["salmiya","Al Salmiya FC","نادي السالمية"]],
+["fb-kazma","KW","Kazma","كاظمة","Kazma SC",1962,"Kaifan","كيفان",1,["kazma","Kazma FC","نادي كاظمة"]],
+["fb-al-muharraq","BH","Al Muharraq","المحرق","Al-Muharraq SC",1928,"Muharraq","المحرق",1,["muharraq","Al Muharraq FC","نادي المحرق"]],
+["fb-al-riffa","BH","Al Riffa","الرفاع","Riffa SC",1953,"Riffa","الرفاع",1,["riffa","Al Riffa FC","نادي الرفاع"]],
+["fb-al-ahli-manama","BH","Al Ahli Manama","الأهلي البحريني","Al-Ahli Club (Manama)",1936,"Manama","المنامة",0,["الأهلي","al ahli","Al Ahli Manama FC","نادي الأهلي البحريني"]],
+["fb-dhofar","OM","Dhofar","ظفار","Dhofar Club",1969,"Salalah","صلالة",1,["dhofar club","Dhofar FC","نادي ظفار"]],
+["fb-al-seeb","OM","Al Seeb","السيب","Al-Seeb Club",1972,"Muscat","مسقط",1,["seeb","Al Seeb FC","نادي السيب"]],
+["fb-al-nasr-salalah","OM","Al Nasr Salalah","النصر العماني","Al-Nasr SC (Salalah)",1968,"Salalah","صلالة",0,["النصر","al nasr","Al Nasr Salalah FC","نادي النصر العماني"]],
+["fb-manchester-united","ENG","Manchester United","مانشستر يونايتد","Manchester United F.C.",1878,"Manchester","مانشستر",1,["man united","man utd","mufc","اليونايتد","مان يونايتد","Manchester United FC","نادي مانشستر يونايتد"]],
+["fb-manchester-city","ENG","Manchester City","مانشستر سيتي","Manchester City F.C.",1880,"Manchester","مانشستر",1,["man city","mcfc","السيتي","مان سيتي","Manchester City FC","نادي مانشستر سيتي"]],
+["fb-liverpool","ENG","Liverpool","ليفربول","Liverpool F.C.",1892,"Liverpool","ليفربول",1,["lfc","الريدز","Liverpool FC","نادي ليفربول"]],
+["fb-arsenal","ENG","Arsenal","أرسنال","Arsenal F.C.",1886,"London","لندن",1,["الأرسنال","ارسنال","gunners","المدفعجية","Arsenal FC","نادي أرسنال"]],
+["fb-chelsea","ENG","Chelsea","تشيلسي","Chelsea F.C.",1905,"London","لندن",1,["cfc","البلوز","تشلسي","Chelsea FC","نادي تشيلسي"]],
+["fb-tottenham-hotspur","ENG","Tottenham Hotspur","توتنهام","Tottenham Hotspur F.C.",1882,"London","لندن",1,["tottenham","spurs","توتنهام هوتسبير","Tottenham Hotspur FC","نادي توتنهام"]],
+["fb-newcastle-united","ENG","Newcastle United","نيوكاسل","Newcastle United F.C.",1892,"Newcastle","نيوكاسل",1,["newcastle","nufc","نيوكاسل يونايتد","Newcastle United FC","نادي نيوكاسل"]],
+["fb-aston-villa","ENG","Aston Villa","أستون فيلا","Aston Villa F.C.",1874,"Birmingham","برمنغهام",1,["villa","استون فيلا","Aston Villa FC","نادي أستون فيلا"]],
+["fb-everton","ENG","Everton","إيفرتون","Everton F.C.",1878,"Liverpool","ليفربول",1,["ايفرتون","Everton FC","نادي إيفرتون"]],
+["fb-west-ham-united","ENG","West Ham United","وست هام","West Ham United F.C.",1895,"London","لندن",0,["west ham","وست هام يونايتد","West Ham United FC","نادي وست هام"]],
+["fb-brighton","ENG","Brighton","برايتون","Brighton & Hove Albion F.C.",1901,"Brighton","برايتون",1,["brighton and hove albion","Brighton FC","نادي برايتون"]],
+["fb-crystal-palace","ENG","Crystal Palace","كريستال بالاس","Crystal Palace F.C.",1905,"London","لندن",1,["palace","Crystal Palace FC","نادي كريستال بالاس"]],
+["fb-fulham","ENG","Fulham","فولهام","Fulham F.C.",1879,"London","لندن",1,["Fulham FC","نادي فولهام"]],
+["fb-wolves","ENG","Wolves","وولفرهامبتون","Wolverhampton Wanderers F.C.",1877,"Wolverhampton","ولفرهامبتون",0,["wolverhampton","wolverhampton wanderers","الذئاب","ولفرهامبتون","Wolves FC","نادي وولفرهامبتون"]],
+["fb-nottingham-forest","ENG","Nottingham Forest","نوتنغهام فورست","Nottingham Forest F.C.",1865,"Nottingham","نوتنغهام",1,["forest","Nottingham Forest FC","نادي نوتنغهام فورست"]],
+["fb-bournemouth","ENG","Bournemouth","بورنموث","AFC Bournemouth",1899,"Bournemouth","بورنموث",1,["afc bournemouth","Bournemouth FC","نادي بورنموث"]],
+["fb-brentford","ENG","Brentford","برينتفورد","Brentford F.C.",1889,"London","لندن",1,["برنتفورد","Brentford FC","نادي برينتفورد"]],
+["fb-leicester-city","ENG","Leicester City","ليستر سيتي","Leicester City F.C.",1884,"Leicester","ليستر",0,["leicester","ليستر","Leicester City FC","نادي ليستر سيتي"]],
+["fb-leeds-united","ENG","Leeds United","ليدز يونايتد","Leeds United F.C.",1919,"Leeds","ليدز",0,["leeds","ليدز","Leeds United FC","نادي ليدز يونايتد"]],
+["fb-southampton","ENG","Southampton","ساوثهامبتون","Southampton F.C.",1885,"Southampton","ساوثهامبتون",0,["Southampton FC","نادي ساوثهامبتون"]],
+["fb-sunderland","ENG","Sunderland","سندرلاند","Sunderland A.F.C.",1879,"Sunderland","سندرلاند",0,["Sunderland FC","نادي سندرلاند"]],
+["fb-real-madrid","ES","Real Madrid","ريال مدريد","Real Madrid CF",1902,"Madrid","مدريد",1,["madrid","الملكي","الريال","Real Madrid FC","نادي ريال مدريد"]],
+["fb-barcelona","ES","Barcelona","برشلونة","FC Barcelona",1899,"Barcelona","برشلونة",1,["barca","fcb","البارسا","برشلونه","Barcelona FC","نادي برشلونة"]],
+["fb-atletico-madrid","ES","Atletico Madrid","أتلتيكو مدريد","Atlético Madrid",1903,"Madrid","مدريد",1,["atleti","atletico","اتلتيكو","Atletico Madrid FC","نادي أتلتيكو مدريد"]],
+["fb-sevilla","ES","Sevilla","إشبيلية","Sevilla FC",1890,"Seville","إشبيلية",1,["اشبيلية","Sevilla FC","نادي إشبيلية"]],
+["fb-valencia","ES","Valencia","فالنسيا","Valencia CF",1919,"Valencia","فالنسيا",1,["Valencia FC","نادي فالنسيا"]],
+["fb-villarreal","ES","Villarreal","فياريال","Villarreal CF",1923,"Villarreal","فياريال",1,["Villarreal FC","نادي فياريال"]],
+["fb-athletic-bilbao","ES","Athletic Bilbao","أتلتيك بلباو","Athletic Bilbao",1898,"Bilbao","بلباو",1,["athletic club","bilbao","بلباو","Athletic Bilbao FC","نادي أتلتيك بلباو"]],
+["fb-real-sociedad","ES","Real Sociedad","ريال سوسيداد","Real Sociedad",1909,"San Sebastián","سان سيباستيان",1,["sociedad","سوسيداد","Real Sociedad FC","نادي ريال سوسيداد"]],
+["fb-real-betis","ES","Real Betis","ريال بيتيس","Real Betis",1907,"Seville","إشبيلية",1,["betis","بيتيس","Real Betis FC","نادي ريال بيتيس"]],
+["fb-celta-vigo","ES","Celta Vigo","سيلتا فيغو","RC Celta de Vigo",1923,"Vigo","فيغو",1,["celta","سيلتا","Celta Vigo FC","نادي سيلتا فيغو"]],
+["fb-osasuna","ES","Osasuna","أوساسونا","CA Osasuna",1920,"Pamplona","بامبلونا",1,["Osasuna FC","نادي أوساسونا"]],
+["fb-getafe","ES","Getafe","خيتافي","Getafe CF",1983,"Getafe","خيتافي",1,["Getafe FC","نادي خيتافي"]],
+["fb-girona","ES","Girona","جيرونا","Girona FC",1930,"Girona","جيرونا",0,["Girona FC","نادي جيرونا"]],
+["fb-espanyol","ES","Espanyol","إسبانيول","RCD Espanyol",1900,"Barcelona","برشلونة",0,["اسبانيول","Espanyol FC","نادي إسبانيول"]],
+["fb-juventus","IT","Juventus","يوفنتوس","Juventus FC",1897,"Turin","تورينو",1,["juve","اليوفي","يوفي","Juventus FC","نادي يوفنتوس"]],
+["fb-ac-milan","IT","AC Milan","ميلان","AC Milan",1899,"Milan","ميلانو",1,["milan","اي سي ميلان","إيه سي ميلان","AC Milan FC","نادي ميلان"]],
+["fb-inter-milan","IT","Inter Milan","إنتر ميلان","Inter Milan",1908,"Milan","ميلانو",1,["inter","internazionale","انتر","Inter Milan FC","نادي إنتر ميلان"]],
+["fb-roma","IT","Roma","روما","AS Roma",1927,"Rome","روما",1,["as roma","Roma FC","نادي روما"]],
+["fb-napoli","IT","Napoli","نابولي","SSC Napoli",1926,"Naples","نابولي",1,["Napoli FC","نادي نابولي"]],
+["fb-lazio","IT","Lazio","لاتسيو","SS Lazio",1900,"Rome","روما",1,["Lazio FC","نادي لاتسيو"]],
+["fb-fiorentina","IT","Fiorentina","فيورنتينا","ACF Fiorentina",1926,"Florence","فلورنسا",1,["Fiorentina FC","نادي فيورنتينا"]],
+["fb-atalanta","IT","Atalanta","أتالانتا","Atalanta BC",1907,"Bergamo","بيرغامو",1,["اتلانتا","Atalanta FC","نادي أتالانتا"]],
+["fb-torino","IT","Torino","تورينو","Torino FC",1906,"Turin","تورينو",1,["Torino FC","نادي تورينو"]],
+["fb-bologna","IT","Bologna","بولونيا","Bologna FC 1909",1909,"Bologna","بولونيا",1,["Bologna FC","نادي بولونيا"]],
+["fb-genoa","IT","Genoa","جنوى","Genoa CFC",1893,"Genoa","جنوة",1,["جنوة","Genoa FC","نادي جنوى"]],
+["fb-udinese","IT","Udinese","أودينيزي","Udinese Calcio",1896,"Udine","أوديني",1,["Udinese FC","نادي أودينيزي"]],
+["fb-parma","IT","Parma","بارما","Parma Calcio 1913",1913,"Parma","بارما",0,["Parma FC","نادي بارما"]],
+["fb-bayern-munich","DE","Bayern Munich","بايرن ميونخ","FC Bayern Munich",1900,"Munich","ميونخ",1,["bayern","البايرن","بايرن","Bayern Munich FC","نادي بايرن ميونخ"]],
+["fb-borussia-dortmund","DE","Borussia Dortmund","بوروسيا دورتموند","Borussia Dortmund",1909,"Dortmund","دورتموند",1,["dortmund","bvb","دورتموند","Borussia Dortmund FC","نادي بوروسيا دورتموند"]],
+["fb-bayer-leverkusen","DE","Bayer Leverkusen","باير ليفركوزن","Bayer 04 Leverkusen",1904,"Leverkusen","ليفركوزن",1,["leverkusen","ليفركوزن","Bayer Leverkusen FC","نادي باير ليفركوزن"]],
+["fb-rb-leipzig","DE","RB Leipzig","لايبزيغ","RB Leipzig",2009,"Leipzig","لايبزيغ",1,["leipzig","لايبزيج","RB Leipzig FC","نادي لايبزيغ"]],
+["fb-eintracht-frankfurt","DE","Eintracht Frankfurt","آينتراخت فرانكفورت","Eintracht Frankfurt",1899,"Frankfurt","فرانكفورت",1,["frankfurt","فرانكفورت","Eintracht Frankfurt FC","نادي آينتراخت فرانكفورت"]],
+["fb-vfb-stuttgart","DE","VfB Stuttgart","شتوتغارت","VfB Stuttgart",1893,"Stuttgart","شتوتغارت",1,["stuttgart","VfB Stuttgart FC","نادي شتوتغارت"]],
+["fb-borussia-m-nchengladbach","DE","Borussia Mönchengladbach","بوروسيا مونشنغلادباخ","Borussia Mönchengladbach",1900,"Mönchengladbach","مونشنغلادباخ",1,["gladbach","monchengladbach","مونشنغلادباخ","Borussia Mönchengladbach FC","نادي بوروسيا مونشنغلادباخ"]],
+["fb-werder-bremen","DE","Werder Bremen","فيردر بريمن","SV Werder Bremen",1899,"Bremen","بريمن",1,["werder","bremen","Werder Bremen FC","نادي فيردر بريمن"]],
+["fb-schalke-04","DE","Schalke 04","شالكه","FC Schalke 04",1904,"Gelsenkirchen","غيلزنكيرشن",0,["schalke","شالكة","Schalke 04 FC","نادي شالكه"]],
+["fb-wolfsburg","DE","Wolfsburg","فولفسبورغ","VfL Wolfsburg",1945,"Wolfsburg","فولفسبورغ",0,["Wolfsburg FC","نادي فولفسبورغ"]],
+["fb-hamburger-sv","DE","Hamburger SV","هامبورغ","Hamburger SV",1887,"Hamburg","هامبورغ",0,["hamburg","hsv","Hamburger SV FC","نادي هامبورغ"]],
+["fb-sc-freiburg","DE","SC Freiburg","فرايبورغ","SC Freiburg",1904,"Freiburg","فرايبورغ",1,["freiburg","SC Freiburg FC","نادي فرايبورغ"]],
+["fb-paris-saint-germain","FR","Paris Saint-Germain","باريس سان جيرمان","Paris Saint-Germain FC",1970,"Paris","باريس",1,["psg","بي اس جي","سان جيرمان","Paris Saint-Germain FC","نادي باريس سان جيرمان"]],
+["fb-marseille","FR","Marseille","مارسيليا","Olympique de Marseille",1899,"Marseille","مرسيليا",1,["om","olympique marseille","مرسيليا","أولمبيك مارسيليا","Marseille FC","نادي مارسيليا"]],
+["fb-lyon","FR","Lyon","ليون","Olympique Lyonnais",1950,"Lyon","ليون",1,["ol","olympique lyonnais","أولمبيك ليون","Lyon FC","نادي ليون"]],
+["fb-monaco","FR","Monaco","موناكو","AS Monaco FC",1924,"Monaco","موناكو",1,["as monaco","Monaco FC","نادي موناكو"]],
+["fb-lille","FR","Lille","ليل","Lille OSC",1944,"Lille","ليل",1,["losc","Lille FC","نادي ليل"]],
+["fb-nice","FR","Nice","نيس","OGC Nice",1904,"Nice","نيس",1,["ogc nice","Nice FC","نادي نيس"]],
+["fb-rennes","FR","Rennes","رين","Stade Rennais FC",1901,"Rennes","رين",1,["stade rennais","Rennes FC","نادي رين"]],
+["fb-lens","FR","Lens","لانس","RC Lens",1906,"Lens","لانس",1,["rc lens","Lens FC","نادي لانس"]],
+["fb-saint-etienne","FR","Saint-Etienne","سانت إتيان","AS Saint-Étienne",1933,"Saint-Étienne","سانت إتيان",0,["asse","Saint-Etienne FC","نادي سانت إتيان"]],
+["fb-nantes","FR","Nantes","نانت","FC Nantes",1943,"Nantes","نانت",0,["Nantes FC","نادي نانت"]],
+["fb-benfica","PT","Benfica","بنفيكا","S.L. Benfica",1904,"Lisbon","لشبونة",1,["Benfica FC","نادي بنفيكا"]],
+["fb-porto","PT","Porto","بورتو","FC Porto",1893,"Porto","بورتو",1,["fc porto","Porto FC","نادي بورتو"]],
+["fb-sporting-cp","PT","Sporting CP","سبورتينغ لشبونة","Sporting CP",1906,"Lisbon","لشبونة",1,["sporting","sporting lisbon","سبورتنغ","Sporting CP FC","نادي سبورتينغ لشبونة"]],
+["fb-braga","PT","Braga","براغا","S.C. Braga",1921,"Braga","براغا",1,["sc braga","Braga FC","نادي براغا"]],
+["fb-ajax","NL","Ajax","أياكس","AFC Ajax",1900,"Amsterdam","أمستردام",1,["اياكس امستردام","Ajax FC","نادي أياكس"]],
+["fb-psv-eindhoven","NL","PSV Eindhoven","آيندهوفن","PSV Eindhoven",1913,"Eindhoven","آيندهوفن",1,["psv","PSV Eindhoven FC","نادي آيندهوفن"]],
+["fb-feyenoord","NL","Feyenoord","فينورد","Feyenoord",1908,"Rotterdam","روتردام",1,["Feyenoord FC","نادي فينورد"]],
+["fb-celtic","SCO","Celtic","سيلتيك","Celtic F.C.",1887,"Glasgow","غلاسكو",1,["Celtic FC","نادي سيلتيك"]],
+["fb-rangers","SCO","Rangers","رينجرز","Rangers F.C.",1872,"Glasgow","غلاسكو",1,["Rangers FC","نادي رينجرز"]],
+["fb-galatasaray","TR","Galatasaray","غلطة سراي","Galatasaray S.K. (football)",1905,"Istanbul","إسطنبول",1,["جالاتاسراي","غلطه سراي","Galatasaray FC","نادي غلطة سراي"]],
+["fb-fenerbahce","TR","Fenerbahce","فنربخشة","Fenerbahçe S.K. (football)",1907,"Istanbul","إسطنبول",1,["فنربهتشه","فناربخشه","Fenerbahce FC","نادي فنربخشة"]],
+["fb-besiktas","TR","Besiktas","بشكتاش","Beşiktaş J.K.",1903,"Istanbul","إسطنبول",1,["بيشكتاش","Besiktas FC","نادي بشكتاش"]],
+["fb-trabzonspor","TR","Trabzonspor","طرابزون سبور","Trabzonspor",1967,"Trabzon","طرابزون",1,["Trabzonspor FC","نادي طرابزون سبور"]],
+["fb-club-brugge","BE","Club Brugge","كلوب بروج","Club Brugge KV",1891,"Bruges","بروج",1,["brugge","bruges","Club Brugge FC","نادي كلوب بروج"]],
+["fb-anderlecht","BE","Anderlecht","أندرلخت","R.S.C. Anderlecht",1908,"Brussels","بروكسل",1,["Anderlecht FC","نادي أندرلخت"]],
+["fb-olympiacos","GR","Olympiacos","أولمبياكوس","Olympiacos F.C.",1925,"Piraeus","بيرايوس",1,["olympiakos","Olympiacos FC","نادي أولمبياكوس"]],
+["fb-panathinaikos","GR","Panathinaikos","باناثينايكوس","Panathinaikos F.C.",1908,"Athens","أثينا",1,["Panathinaikos FC","نادي باناثينايكوس"]],
+["fb-shakhtar-donetsk","UA","Shakhtar Donetsk","شاختار دونيتسك","FC Shakhtar Donetsk",1936,"Donetsk","دونيتسك",1,["shakhtar","شاختار","Shakhtar Donetsk FC","نادي شاختار دونيتسك"]]
+];
+for(const [id,country,title_en,title_ar,wiki,year,city,cityAr,top,aliases] of CLUBS)
+  items.push({id,cat:"football",country,title_en,title_ar,wiki,year,city,cityAr,top:!!top,aliases});
+// [country (en), country (ar), league (en), league (ar)]
+const COUNTRY={
+SA:["Saudi Arabia","السعودية","Saudi Pro League","دوري روشن السعودي"],
+AE:["United Arab Emirates","الإمارات","UAE Pro League","دوري أدنوك للمحترفين"],
+QA:["Qatar","قطر","Qatar Stars League","دوري نجوم قطر"],
+KW:["Kuwait","الكويت","Kuwaiti Premier League","الدوري الكويتي"],
+BH:["Bahrain","البحرين","Bahraini Premier League","الدوري البحريني"],
+OM:["Oman","عُمان","Oman Professional League","الدوري العماني"],
+ENG:["England","إنجلترا","Premier League","الدوري الإنجليزي الممتاز"],
+SCO:["Scotland","اسكتلندا","Scottish Premiership","الدوري الاسكتلندي"],
+ES:["Spain","إسبانيا","La Liga","الدوري الإسباني"],
+IT:["Italy","إيطاليا","Serie A","الدوري الإيطالي"],
+DE:["Germany","ألمانيا","Bundesliga","الدوري الألماني"],
+FR:["France","فرنسا","Ligue 1","الدوري الفرنسي"],
+PT:["Portugal","البرتغال","Primeira Liga","الدوري البرتغالي"],
+NL:["Netherlands","هولندا","Eredivisie","الدوري الهولندي"],
+TR:["Turkey","تركيا","Süper Lig","الدوري التركي"],
+BE:["Belgium","بلجيكا","Belgian Pro League","الدوري البلجيكي"],
+GR:["Greece","اليونان","Super League Greece","الدوري اليوناني"],
+UA:["Ukraine","أوكرانيا","Ukrainian Premier League","الدوري الأوكراني"]
+};
+// Club clues: country, league, city, founding year. Arabic or English text.
+function clubClues(){
+  const ar=lang==="ar", i=ar?1:0, c=COUNTRY[cur.country];
+  return [
+    c&&"🌍 "+c[i],
+    c&&cur.top&&"🏆 "+c[i+2],
+    cur.city&&"🏙️ "+((ar&&cur.cityAr)||cur.city),
+    cur.year&&(ar?"📅 تأسس ":"📅 Founded ")+cur.year
+  ].filter(Boolean);
+}
+// Crest = the lead image of the club's Wikipedia page. Photos (jpg) are rejected.
+async function clubImage(page){
+  if(!page) return null;
+  try{
+    const u="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=500&pilicense=any&titles="+encodeURIComponent(page);
+    const r=await fetch(u,{signal:AbortSignal.timeout(7000)});
+    if(!r.ok) return null;
+    const p=(await r.json()).query?.pages?.[0];
+    if(!p?.thumbnail||/\.jpe?g$/i.test(p.pageimage||"")) return null;
+    return p.thumbnail.source;
+  }catch(e){return null}
+}
+// Clubs already shown since the page was opened.
+const shownClubs=new Set();
+
+
 // [lead actor, director, creator]
 const X = {
 en:["Starring","Director","Creator"],ar:["بطولة","المخرج","صاحب الفكرة"],es:["Protagonista","Director","Creador"],
@@ -414,6 +614,7 @@ function render(){
   if(shown) $("msg").replaceChildren(el("span",t("answer")+":"),...titleLines());
   else $("msg").textContent=status&&status!=="ok" ? t(status) : "";
   const ar=lang==="ar";
+  $("frame").classList.toggle("crest",cur?.cat==="football");
   $("actor").hidden=!cur||!cur.leadActor;
   if(cur&&cur.leadActor){
     const label=document.createElement("span");label.textContent=X[lang][0]+": ";
@@ -482,6 +683,12 @@ async function wikiImage(page,site="en"){
   }catch(e){return null}
 }
 async function findImage(it){
+  if(it.cat==="football"){
+    const own=(it.url&&await load(it.url))||await load(`./images/${it.id}.jpg`);
+    if(own) return own;
+    const crest=await clubImage(it.wiki);
+    return crest?load(crest):null;
+  }
   if(it.url) return load(it.url);
   const local=await load(`./images/${it.id}.jpg`);
   if(local) return local;
@@ -514,7 +721,9 @@ function refill(pool){
     seen=seen.filter(id=>!ids.has(id)).concat(keep);
     write(SEEN_KEY,seen);
   }
-  return shuffle(pool.filter(i=>!seen.includes(i.id)));
+  const fresh=pool.filter(i=>!seen.includes(i.id));
+  const unplayed=fresh.filter(i=>!shownClubs.has(i.id));
+  return shuffle(unplayed.length?unplayed:fresh);
 }
 
 async function next(){
@@ -531,7 +740,7 @@ async function next(){
     const src=await findImage(it);
     if(my!==token) return;
     if(!src){it.broken=true;continue}
-    cur=it;markSeen(it.id);$("pic").src=src;render();$("pic").hidden=false;
+    cur=it;markSeen(it.id);if(it.cat==="football") shownClubs.add(it.id);$("pic").src=src;render();$("pic").hidden=false;
     $("frame").classList.remove("loading");
     return;
   }
@@ -552,7 +761,7 @@ const chars = w => w.match(/[\p{L}\p{N}]\p{M}*|[^]/gu)||[];
 function hintState(){
   const by=(lang==="ar"&&cur.byAr)||cur.by;
   const genre=G[lang].split("|")[cur.genre];
-  const clues=[
+  const clues=cur.cat==="football"?clubClues():[
     genre&&"🎭 "+genre,
     cur.year&&"📅 "+cur.year,
     by&&"🎬 "+X[lang][cur.cat==="series"?2:1]+": "+by
@@ -748,7 +957,7 @@ async function loadRemote(){
       const title_en=[m.title_en,m.title,...aliases].find(x=>x&&!isAr(x));
       const title_ar=[m.title_ar,m.title,...aliases].find(isAr);
       // A question is added only when both titles exist.
-      if(!title_en||!title_ar||!m.image_url||!["foreign","arabic","series"].includes(m.category)) continue;
+      if(!title_en||!title_ar||!m.image_url||!["foreign","arabic","series","football"].includes(m.category)) continue;
       const g=G.en.split("|").indexOf(m.genre);
       items.push({id:"db"+m.id,cat:m.category,title_en,title_ar,url:m.image_url,year:m.year??"",genre:g<0?undefined:g,by:m.director??"",leadActor:m.lead_actor||"",leadActorAr:m.lead_actor_ar||"",aliases});
     }
