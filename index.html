@@ -75,14 +75,6 @@ body{min-height:100vh;background:linear-gradient(160deg,#e0f2fe 0%,#ede9fe 45%,#
 .card,dialog{background:#fffaf2;border-color:#e2d4f0;box-shadow:0 10px 28px #6d5bd026}
 button:not(.primary):not(.act),select{background:#fffdf8;border-color:#bfc3e6}
 input{background:#fff;border-color:#bfc3e6}
-.tabs button:nth-child(1){--tint:#fef3c7;--edge:#d9a520}
-.tabs button:nth-child(2){--tint:#dbeafe;--edge:#5b8fe0}
-.tabs button:nth-child(3){--tint:#d1fae5;--edge:#34a878}
-.tabs button:nth-child(4){--tint:#ede9fe;--edge:#8b74d8}
-.tabs button:nth-child(5){--tint:#fce7ef;--edge:#c4577c}
-.tabs button:nth-child(6){--tint:#cffafe;--edge:#2a9db5}
-.tabs button[aria-pressed=false]{background:var(--tint);border-color:var(--edge)}
-.tabs button[aria-pressed=true]{background:#4f46e5;border-color:#312e81;color:#fff;box-shadow:0 4px 12px #4f46e54d}
 .primary{background:#4f46e5;border-color:#4338ca;color:#fff}
 .frame{background:#eef0ff;border:4px solid #d9d2fb;box-shadow:0 6px 18px #6d5bd02e}
 .frame.crest{background:#fff}
@@ -100,6 +92,27 @@ input{background:#fff;border-color:#bfc3e6}
 .pack[data-pack="0"]{background:#dbeafe!important}
 .pack[data-pack="1"]{background:#d1fae5!important}
 .pack[data-pack="2"]{background:#fef3c7!important}
+/* Buttons and key counter */
+button,select{border-radius:14px}
+button{box-shadow:0 3px 0 #4338ca1f,0 4px 10px #4338ca14;transition:transform .1s,box-shadow .1s,border-color .2s}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #4338ca26}
+button:disabled{box-shadow:none}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;background:#ffffffb8;border:1px solid #c7c4ee;color:#312e63;backdrop-filter:blur(8px)}
+#tabs .ico{color:#4f46e5}
+#tabs button[aria-pressed=true]{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4338ca;color:#fff;box-shadow:0 6px 16px #6d3aed4d}
+#tabs button[aria-pressed=true] .ico{color:#fff}
+.langwrap{position:relative;display:inline-flex}
+.langwrap::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border:solid #4f46e5;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.langwrap select{appearance:none;-webkit-appearance:none;padding-inline:14px 36px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #4338ca1f}
+#buy{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff4cc,#ffe08a);border:1px solid #c98a0c;color:#5c3a00;font-weight:800;box-shadow:0 3px 0 #c98a0c59,0 6px 14px #c98a0c33}
+.keypill{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 6px;padding-inline-start:14px;border-radius:99px;background:#fff;border:1px solid #c7c4ee;box-shadow:0 4px 12px #6d5bd024;font-weight:600}
+.keypill .ico{color:#b7791f}
+.keypill b{min-width:2.4em;text-align:center;padding:2px 10px;border-radius:99px;background:#312e81;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.actions .act,#check,#nameForm button{border-radius:14px}
+.act:not(:disabled){box-shadow:0 3px 0 #4338ca1f,0 4px 10px #4338ca14}
+.act:active:not(:disabled){box-shadow:0 1px 0 #4338ca26}
+.act.go{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:#4338ca}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -108,19 +121,19 @@ input{background:#fff;border-color:#bfc3e6}
 <main>
   <header>
     <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
-    <select id="lang" aria-label="Language"></select>
+    <span class="langwrap"><select id="lang" aria-label="Language"></select></span>
   </header>
   <div class="row">
-    <strong>🔑 <span data-t="keys"></span>: <span id="keys">3</span></strong>
-    <button id="buy" data-t="buy"></button>
+    <div class="keypill"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="keys"></span><b id="keys">3</b></div>
+    <button type="button" id="buy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="buy"></span></button>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-f="all" data-t="all"></button>
-    <button data-f="arabic" data-t="arabic"></button>
-    <button data-f="foreign" data-t="foreign"></button>
-    <button data-f="series" data-t="series"></button>
-    <button data-f="football" data-t="football"></button>
-    <button data-f="cars" data-t="cars"></button>
+    <button type="button" data-f="all"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span data-t="all"></span></button>
+    <button type="button" data-f="arabic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM4 9l-1-4 15-2 1 4M8 4.500l3 4M13 3.800l3 4"/></svg><span data-t="arabic"></span></button>
+    <button type="button" data-f="foreign"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span data-t="foreign"></span></button>
+    <button type="button" data-f="series"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 3l4 4 4-4"/></svg><span data-t="series"></span></button>
+    <button type="button" data-f="football"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-2M14.500 15.500l3 3.500M9.500 15.500L6.500 19M8 11L3.500 9"/></svg><span data-t="football"></span></button>
+    <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden></div>
