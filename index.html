@@ -1110,9 +1110,29 @@ const namesOf=it=>[it.title_en,it.title_ar,it.said_ar,...(it.aliases||[])].filte
 const exactName=(it,g)=>namesOf(it).some(a=>norm(a)===g);
 // A whole word, or the leading words, of any name. Never part of a word.
 const partName=(it,g)=>namesOf(it).some(a=>{const w=String(a).trim().split(/\s+/);return w.some((x,i)=>norm(x)===g||norm(w.slice(0,i+1).join(" "))===g)});
-// A partial answer counts only if no other item in the same category shares it.
+// ---- One-letter typos (edit distance 1), only against names of 5+ characters after norm().
+// The full name, each whole word and the leading words: the same forms partName accepts.
+const formsOf=it=>namesOf(it).flatMap(a=>{const w=String(a).trim().split(/\s+/);
+  return [norm(a),...w.map(norm),...w.map((x,i)=>norm(w.slice(0,i+1).join(" ")))]}).filter(Boolean);
+// True when a and b differ by at most one inserted, deleted or replaced character.
+function within1(a,b){
+  const x=Array.from(a),y=Array.from(b);
+  if(Math.abs(x.length-y.length)>1) return false;
+  let i=0;while(i<x.length&&i<y.length&&x[i]===y[i]) i++;
+  const rest=(p,q)=>p.slice(i+(x.length>=y.length)).join("")===q.slice(i+(y.length>=x.length)).join("");
+  return rest(x,y);
+}
+// Numbers must match exactly: a different digit is a different film or model, not a typo.
+const digits=s=>s.replace(/[^\p{N}]/gu,"");
+const typoOf=(form,g)=>Array.from(form).length>=5&&digits(form)===digits(g)&&within1(g,form);
+// A partial or misspelled answer counts only if nothing else in the same category could be meant.
 const matches=(it,guess)=>{const g=norm(guess);if(!g) return false;
-  return exactName(it,g)||(g.length>=4&&partName(it,g)&&!items.some(o=>o.id!==it.id&&o.cat===it.cat&&partName(o,g)))};
+  if(exactName(it,g)) return true;
+  const others=items.filter(o=>o.id!==it.id&&o.cat===it.cat);
+  if(g.length>=4&&partName(it,g)&&!others.some(o=>partName(o,g))) return true;
+  return g.length>=4&&formsOf(it).some(f=>typoOf(f,g))
+    &&!others.some(o=>formsOf(o).some(f=>f===g||within1(g,f)));
+};
 
 // One new clue per press: genre, year, director or creator, then the title's
 // first and last letters, then one more letter per press (second, third, ...).
