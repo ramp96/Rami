@@ -1241,7 +1241,9 @@ $("next").onclick=()=>{
   const shielded=skipping&&me.score>0&&useShield();
   if(skipping&&me.score>0&&!shielded){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
-    if(me.id&&me.name.length>=1) sync(true); // true: send even when the new score is 0
+    if(me.score!==before&&me.id&&me.name.length>=1){
+      clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},4000); // true: send even a 0 score
+    }
   }
   if(shielded) showShield();
   else if(skipping) showSkip(before-me.score);
@@ -1348,7 +1350,17 @@ async function buyPack(pack){
 
 $("buy").onclick=()=>{payNote=null;paintStore();$("store").showModal();checkOrders()};
 document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>buyPack(PACKS[b.dataset.pack]));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkOrders()});
+// Returning to the tab refreshes at most once a minute (pending orders: checked every 10s at most).
+let lastResume=Date.now(), lastOrders=Date.now(), skipSend=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ // don't lose a delayed skip penalty
+    if(skipSend){clearTimeout(skipSend);skipSend=0;sync(true)}
+    return;
+  }
+  const now=Date.now();
+  if(now-lastResume>=60000){lastResume=lastOrders=now;checkOrders();loadVip();loadVipPublic()}
+  else if(now-lastOrders>=10000&&read("rami_orders",[]).length){lastOrders=now;checkOrders()}
+});
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;if(FILTERS.includes(filter)){lastFilter=filter;try{localStorage.setItem("rami_filter",filter)}catch(e){}}queue=[];next()}};
 for(const code of "ar en es fr de pt it tr ru ja".split(" ")) $("lang").add(new Option(code.toUpperCase()+" - "+L[code][0],code));
 $("lang").value=lang;
@@ -1370,8 +1382,18 @@ $("tthandle").value=me.tt;
 $("tthandle").oninput=e=>e.target.setCustomValidity("");
 $("tthandle").onchange=e=>{const h=cleanTT(e.target.value);if(h) e.target.value=h};
 
+// After 429/5xx an endpoint rests (30s, doubling, max 5 min); callers fall back to cached data.
+// Account recovery is a direct user action and is never held back.
 async function api(path,body){
+  const key=path.split("?")[0], rest=read("rami_backoff",{}), held=!/recover/.test(key);
+  if(held&&rest[key]&&Date.now()<rest[key].until) throw new Error("backoff "+key);
   const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{cache:"no-store",method:body?"POST":"GET",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+  const now=read("rami_backoff",{});
+  if(r.status===429||r.status>=500){
+    const step=Math.min((now[key]?.step||0)+1,5);
+    const ms=Math.max(Math.min(30000*2**(step-1),300000),(Number(r.headers.get("retry-after"))||0)*1000);
+    now[key]={step,until:Date.now()+ms*(1+Math.random()*.2)};write("rami_backoff",now);
+  }else if(now[key]){delete now[key];write("rami_backoff",now)}
   if(!r.ok) throw new Error(r.status+" "+await r.text());
   const text=await r.text();
   return text?JSON.parse(text):null;
@@ -1541,9 +1563,16 @@ $("nameForm").onsubmit=async e=>{
 // Optional extra titles from Supabase. Any error (401, network, missing table) is ignored.
 async function loadRemote(){
   try{
-    const r=await fetch(SUPABASE_URL+"/rest/v1/movies?select=*",{headers:{apikey:SUPABASE_ANON_KEY}});
-    if(!r.ok) return;
-    for(const m of await r.json()){
+    const DAY=864e5, cached=read("rami_movies",null);
+    let rows=cached?.rows||[];
+    if(!cached||Date.now()-cached.at>DAY){
+      const retrySoon=()=>write("rami_movies",{at:Date.now()-DAY+6e5,rows}); // try again in 10 min
+      try{
+        const r=await fetch(SUPABASE_URL+"/rest/v1/movies?select=*",{headers:{apikey:SUPABASE_ANON_KEY},signal:AbortSignal.timeout(8000)});
+        if(r.ok){rows=await r.json();write("rami_movies",{at:Date.now(),rows})}else retrySoon();
+      }catch(e){retrySoon()}
+    }
+    for(const m of rows){
       const aliases=Array.isArray(m.aliases)?m.aliases:[];
       const isAr=x=>/[\u0621-\u064a]/.test(x||"");
       const title_en=[m.title_en,m.title,...aliases].find(x=>x&&!isAr(x));
@@ -1563,7 +1592,7 @@ const VIP_LIMITS={assist:3,shield:10}; // assist: per question, of each kind. sh
 // Shown until the server list arrives. The amount charged is always set by the server.
 let vipPlans={vip_week:{sar:39,hours:6},vip_month:{sar:69,hours:24}};
 const VIP_PAY_ENABLED=false; // اجعلها true بعد اعتماد Paylink
-let vipNames=new Set();
+let vipNames=new Set(read("rami_vipnames",[]));
 const vipCache=read("rami_vip",{});
 let vipUntil=Number(vipCache.until)||0, clockSkew=Number(vipCache.skew)||0;
 const vipActive=()=>vipUntil>Date.now()+clockSkew;
@@ -1638,6 +1667,7 @@ async function loadVipPublic(){
   try{
     const rows=await api("rpc/vip_names",{});
     vipNames=new Set(rows.map(r=>nameKey(r.name)));
+    write("rami_vipnames",[...vipNames]);
     paintTop(read("rami_top",[]));
   }catch(e){}
   try{
@@ -1664,7 +1694,6 @@ async function buyVip(product){
 }
 document.querySelectorAll(".vipbtn").forEach(b=>b.onclick=()=>buyVip(b.dataset.vip));
 function showShield(){clearTimeout(skipTimer);skipLost="shield";paintSkip();skipTimer=setTimeout(()=>showSkip(null),2500)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadVip();loadVipPublic()}});
 setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}},30000);
 
 // ---- Account recovery (see recovery.sql)
