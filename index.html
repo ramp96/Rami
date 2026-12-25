@@ -201,8 +201,6 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #top li.vip a.tw{box-shadow:0 0 0 2px var(--gold)}
 .vipbtn{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-color:var(--gold)}
 #store h3{font-size:.88rem;color:var(--acc)}
-#archList{display:grid;gap:6px}
-#archList button{display:flex;justify-content:space-between;gap:10px}
 </style>
 </head>
 <body>
@@ -224,7 +222,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <button type="button" data-f="football"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-2M14.500 15.500l3 3.500M9.500 15.500L6.500 19M8 11L3.500 9"/></svg><span data-t="football"></span></button>
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
-  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span><button type="button" id="archBtn"></button></div>
+  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
@@ -257,7 +255,6 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
   </section>
 </main>
 <dialog id="shot"></dialog>
-<dialog id="archive" aria-labelledby="archTitle"><div class="box"><h2 id="archTitle"></h2><div id="archList"></div><button type="button" id="archClose"></button></div></dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
@@ -886,7 +883,7 @@ function render(){
   const dayText=ar?"تحدي اليوم":"Daily challenge";
   document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
   $("badge").hidden=!isDailyView()||!cur;
-  $("badge").textContent=(filter==="archive"?archDay:dayText)+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
+  $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
   $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 10، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 10. Press Save to update them.";
   saveDaily();
   paintVip();
@@ -935,10 +932,10 @@ const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;ret
 function chip(id,used,off){
   const c=$(id);
   c.hidden=off;
-  const bonus=used?vipLeft("assist"):0; // VIP daily allowance replaces the key cost
-  c.textContent=!used?t("free"):bonus?"VIP "+bonus:"−1 🔑";
-  c.classList.toggle("is-free",!used||!!bonus);
-  c.parentElement.title=!used||bonus?t("free"):t("cost");
+  const free=used<freeLimit(), vip=vipActive();
+  c.textContent=!free?"−1 🔑":vip?"VIP "+(freeLimit()-used):t("free");
+  c.classList.toggle("is-free",free);
+  c.parentElement.title=free?t("free"):t("cost");
 }
 function setKeys(n){keys=n; try{localStorage.setItem("cb_keys",n)}catch(e){}}
 function spend(n){
@@ -1020,11 +1017,11 @@ function refill(pool){
 // Daily challenge: one question per Riyadh day (UTC+3), picked from the built-in list only.
 const BASE=items.slice().sort((a,b)=>a.id<b.id?-1:1);
 const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
-let daily=null, archDay=null;
-const isDailyView=()=>filter==="daily"||filter==="archive";
+let daily=null;
+const isDailyView=()=>filter==="daily";
 async function loadDaily(my){
-  const past=filter==="archive", day=past?archDay:today();
-  const saved=past?readArchive()[day]:read("rami_daily",null);
+  const day=today();
+  const saved=read("rami_daily",null);
   daily=saved&&saved.day===day?saved:null;
   let h=2166136261;for(const c of day) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
   const list=(daily?[BASE.find(i=>i.id===daily.id)]:[0,1,2,3,4].map(n=>BASE[(h+n)%BASE.length])).filter(i=>i&&!i.broken);
@@ -1033,7 +1030,6 @@ async function loadDaily(my){
     if(my!==token) return;
     if(!src) continue;
     if(!daily) daily={day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0};
-    if(past&&daily.status==="open") daily.start=Date.now(); // an unfinished past day gets a fresh timer
     cur=it;hints=daily.hints;clears=daily.clears;blur=Math.max(0,7-2.5*clears);
     if(daily.status!=="open"){done=true;solved=true;blur=0;status=daily.status;earned=daily.points}
     $("pic").src=src;render();$("pic").hidden=false;$("frame").classList.remove("loading");
@@ -1047,19 +1043,18 @@ async function loadDaily(my){
 }
 function saveDaily(){
   if(!isDailyView()||!cur||!daily||daily.id!==cur.id) return;
-  if(daily.status!=="open"){if(!readArchive()[daily.day]) keepArchive(daily);return}
+  if(daily.status!=="open") return;
   daily.hints=hints;daily.clears=clears;
   if(done){daily.status=status;daily.points=earned||0;daily.secs=Math.min(LIMIT,Math.round((Date.now()-daily.start)/1000))}
-  if(filter==="daily"){write("rami_daily",daily);if(daily.status==="ok") bumpStreak(daily.day)}
-  keepArchive(daily);
-  pushProgress(daily);
+  write("rami_daily",daily);
+  if(daily.status==="ok") bumpStreak(daily.day);
 }
 const GAME_URL="https://ramp96.github.io/Rami/";
 const answerName=()=>(lang==="ar"&&cur.title_ar)||cur.title_en;
 async function share(btn){
   const ar=lang==="ar";
   // The daily answer is left out so it isn't spoiled for others.
-  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:filter==="archive"?(ar?"أرشيف التحدي ":"Challenge archive ")+daily.day:answerName();
+  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:answerName();
   const text=(ar?"حليتها في رمي صور: ":"Solved on Rami: ")+what+"\n⭐ +"+(earned||0)+" ("+me.score+") | 🔑 "+keys;
   try{
     if(navigator.share){await navigator.share({text,url:GAME_URL});return}
@@ -1181,20 +1176,19 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
-  if(isDailyView()&&daily) daily.attempts=(daily.attempts||0)+1;
   if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";render()}
 };
-$("clarify").onclick=()=>{if(left&&(!clears||vipUse("assist")||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
-$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(!hints||vipUse("assist")||spend(1)){hints++;status="";render()}};
+$("clarify").onclick=()=>{if(left&&(clears<freeLimit()||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
+$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(hints<freeLimit()||spend(1)){hints++;status="";render()}};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 // skipLost: null = quiet text, 0 = score was already 0, above 0 = points just deducted.
 let skipLost=null, skipTimer=0;
 function paintSkip(){
   const note=$("skipNote");
-  const shields=vipLeft("shield"), ar=lang==="ar";
-  note.textContent=skipLost==="shield"?(ar?"🛡️ الدرع حماك، ما انخصم شي • المتبقي اليوم: ":"🛡️ Shield used, no points lost • Left today: ")+shields
-    :skipLost===null&&shields?(ar?"🛡️ التخطي محمي بدرع VIP • المتبقي اليوم: ":"🛡️ VIP shield covers skips • Left today: ")+shields
+  const shields=shieldsLeft();
+  note.textContent=skipLost==="shield"?vipText().shieldUsed+shields
+    :skipLost===null&&shields?vipText().shieldReady+shields
     :SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
   note.classList.toggle("hit",skipLost>0);
 }
@@ -1207,7 +1201,7 @@ function showSkip(lost){
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  const shielded=skipping&&me.score>0&&vipUse("shield");
+  const shielded=skipping&&me.score>0&&useShield();
   if(skipping&&me.score>0&&!shielded){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.id&&me.name.length>=2) sync(true); // true: send even when the new score is 0
@@ -1481,31 +1475,38 @@ async function loadRemote(){
 
 // ---- VIP
 // The subscription lives in Supabase (see vip.sql). This device only caches its end date.
-// Streak, archive, hints and shields are client features; the public crown comes from the server.
-const VIP_LIMITS={assist:5,shield:3,archiveDays:7}; // per Riyadh day
+// Streak, hints and shields are client features; the public crown comes from the server.
+const VIP_LIMITS={assist:3,shield:10}; // assist: per question, of each kind. shield: per subscription
 // Shown until the server list arrives. The amount charged is always set by the server.
-let vipPlans={vip_week:{sar:39,hours:6},vip_month:{sar:69,hours:48}};
+let vipPlans={vip_week:{sar:39,hours:6},vip_month:{sar:69,hours:24}};
 const VIP_PAY_ENABLED=false; // اجعلها true بعد اعتماد Paylink
 let vipNames=new Set();
 const vipCache=read("rami_vip",{});
 let vipUntil=Number(vipCache.until)||0, clockSkew=Number(vipCache.skew)||0;
 const vipActive=()=>vipUntil>Date.now()+clockSkew;
-const readUse=()=>{const u=read("rami_vip_use",null);return u&&u.day===today()?u:{day:today(),assist:0,shield:0}};
-const vipLeft=kind=>vipActive()?Math.max(0,VIP_LIMITS[kind]-readUse()[kind]):0;
-function vipUse(kind){
-  if(!vipLeft(kind)) return false;
-  const u=readUse();u[kind]++;write("rami_vip_use",u);status="";return true;
+// Shields belong to one subscription: a new end date (a new purchase) starts a new balance.
+const readUse=()=>{const u=read("rami_vip_use",null);return u&&u.until===vipUntil?u:{until:vipUntil,shield:0}};
+const shieldsLeft=()=>vipActive()?Math.max(0,VIP_LIMITS.shield-readUse().shield):0;
+function useShield(){
+  if(!shieldsLeft()) return false;
+  const u=readUse();u.shield++;write("rami_vip_use",u);return true;
 }
-const vipText=()=>lang==="ar"?{
-  title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة يومين",sar:"ريال",
-  perks:`تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • أرشيف آخر ${VIP_LIMITS.archiveDays} أيام • يومياً ${VIP_LIMITS.assist} تلميحات/توضيح مجانية و${VIP_LIMITS.shield} دروع تخطي. الاشتراك مربوط بهذا المتصفح ولا يتجدد تلقائياً.`,
-  on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP."
-}:{
-  title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 2 days",sar:"SAR",
-  perks:`Crown in the top 10 • Daily streak survives one missed day • Last ${VIP_LIMITS.archiveDays} days archive • Each day ${VIP_LIMITS.assist} free hints/clarifies and ${VIP_LIMITS.shield} skip shields. Tied to this browser, no auto-renewal.`,
-  on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP."
+// Free uses of hint and of clarify on each question: one for everyone, three for VIP.
+const freeLimit=()=>vipActive()?VIP_LIMITS.assist:1;
+const VIP_T={
+ ar:{title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة 24 ساعة",sar:"ريال",perks:"تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بهذا المتصفح ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
+ en:{title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 24 hours",sar:"SAR",perks:"Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to this browser, no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
+ es:{title:"👑 VIP",week:"VIP por 6 horas",month:"VIP por 24 horas",sar:"SAR",perks:"Corona en el top 10 • La racha diaria aguanta un día perdido • 10 escudos para saltar • En cada pregunta: 3 aclaraciones y 3 pistas gratis. Vinculado a este navegador, sin renovación automática.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP.",shieldUsed:"🛡️ Escudo usado, no perdiste puntos • Quedan: ",shieldReady:"🛡️ El escudo VIP protege los saltos • Quedan: "},
+ fr:{title:"👑 VIP",week:"VIP pendant 6 heures",month:"VIP pendant 24 heures",sar:"SAR",perks:"Couronne dans le top 10 • La série quotidienne survit à un jour manqué • 10 boucliers pour passer • À chaque question : 3 éclaircissements et 3 indices gratuits. Lié à ce navigateur, sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP.",shieldUsed:"🛡️ Bouclier utilisé, aucun point perdu • Restants : ",shieldReady:"🛡️ Le bouclier VIP protège les passes • Restants : "},
+ de:{title:"👑 VIP",week:"VIP für 6 Stunden",month:"VIP für 24 Stunden",sar:"SAR",perks:"Krone in den Top 10 • Die Tagesserie übersteht einen verpassten Tag • 10 Schutzschilde zum Überspringen • Pro Frage: 3× gratis klären und 3 Gratis-Tipps. An diesen Browser gebunden, keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP.",shieldUsed:"🛡️ Schild genutzt, keine Punkte verloren • Übrig: ",shieldReady:"🛡️ VIP-Schild schützt beim Überspringen • Übrig: "},
+ pt:{title:"👑 VIP",week:"VIP por 6 horas",month:"VIP por 24 horas",sar:"SAR",perks:"Coroa no top 10 • A sequência diária resiste a um dia perdido • 10 escudos para pular • Em cada pergunta: 3 esclarecimentos e 3 dicas grátis. Vinculado a este navegador, sem renovação automática.",on:"VIP ativo até",soon:"O pagamento VIP ainda não está disponível. Nada foi cobrado.",test:"O modo de teste não ativa o VIP.",shieldUsed:"🛡️ Escudo usado, sem perda de pontos • Restam: ",shieldReady:"🛡️ O escudo VIP protege os pulos • Restam: "},
+ it:{title:"👑 VIP",week:"VIP per 6 ore",month:"VIP per 24 ore",sar:"SAR",perks:"Corona nella top 10 • La serie giornaliera resiste a un giorno saltato • 10 scudi per saltare • In ogni domanda: 3 chiarimenti e 3 indizi gratis. Legato a questo browser, senza rinnovo automatico.",on:"VIP attivo fino al",soon:"Il pagamento VIP non è ancora disponibile. Nessun addebito.",test:"La modalità di prova non attiva il VIP.",shieldUsed:"🛡️ Scudo usato, nessun punto perso • Rimasti: ",shieldReady:"🛡️ Lo scudo VIP protegge i salti • Rimasti: "},
+ tr:{title:"👑 VIP",week:"6 saatlik VIP",month:"24 saatlik VIP",sar:"SAR",perks:"İlk 10’da taç • Günlük seri bir kaçırılan günü tolere eder • 10 geçme kalkanı • Her soruda: 3 ücretsiz netleştirme ve 3 ücretsiz ipucu. Bu tarayıcıya bağlıdır, otomatik yenilenmez.",on:"VIP bitiş zamanı:",soon:"VIP ödemesi henüz kullanılamıyor. Ücret alınmadı.",test:"Test modu VIP’i etkinleştirmez.",shieldUsed:"🛡️ Kalkan kullanıldı, puan kaybı yok • Kalan: ",shieldReady:"🛡️ VIP kalkanı geçişleri korur • Kalan: "},
+ ru:{title:"👑 VIP",week:"VIP на 6 часов",month:"VIP на 24 часа",sar:"SAR",perks:"Корона в топ-10 • Ежедневная серия переживает один пропущенный день • 10 щитов для пропуска • В каждом вопросе: 3 бесплатных прояснения и 3 бесплатные подсказки. Привязано к этому браузеру, без автопродления.",on:"VIP активен до",soon:"Оплата VIP пока недоступна. Деньги не списаны.",test:"Тестовый режим не активирует VIP.",shieldUsed:"🛡️ Щит использован, очки не потеряны • Осталось: ",shieldReady:"🛡️ VIP-щит защищает пропуски • Осталось: "},
+ ja:{title:"👑 VIP",week:"VIP 6時間",month:"VIP 24時間",sar:"SAR",perks:"トップ10で王冠 • 1日抜けても連続記録を維持 • スキップ用シールド10個 • 各問題で画像の鮮明化3回とヒント3回が無料。このブラウザ専用で、自動更新はありません。",on:"VIP有効期限：",soon:"VIP決済はまだ利用できません。請求はありません。",test:"テストモードではVIPは有効になりません。",shieldUsed:"🛡️ シールド使用、減点なし • 残り：",shieldReady:"🛡️ VIPシールドでスキップを保護 • 残り："}
 };
-const vipUntilText=()=>new Date(vipUntil).toLocaleString(lang==="ar"?"ar-SA-u-ca-gregory":"en-GB",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
+const vipText=()=>VIP_T[lang]||VIP_T.en;
+const vipUntilText=()=>new Date(vipUntil).toLocaleString(lang==="ar"?"ar-SA-u-ca-gregory":lang==="en"?"en-GB":lang,{day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
 
 // Streak: consecutive Riyadh days with a solved daily challenge. VIP survives one missed day.
 const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -1522,65 +1523,6 @@ function currentStreak(){
   return keepsStreak(gap)?{n:s.n,saved:gap===2}:{n:0};
 }
 
-// Archive: finished and started days are remembered so nothing can be replayed for points.
-const pastDays=()=>Array.from({length:VIP_LIMITS.archiveDays},(_,i)=>new Date(Date.parse(today())-(i+1)*864e5).toISOString().slice(0,10));
-const readArchive=()=>read("rami_archive",{});
-function keepArchive(d){
-  const all=readArchive();all[d.day]=d;
-  const oldest=pastDays().pop();
-  for(const day in all) if(day<oldest) delete all[day];
-  write("rami_archive",all);
-}
-// ---- Server archive (Cloudflare Worker: /archive and /archive/progress)
-const ARCHIVE_URL=new URL("/archive",PAYMENT_CHECKOUT_URL).href;
-let lastPushed="";
-async function pushProgress(d){
-  const body={player_id:me.id,puzzle_date:d.day,solved:d.status==="ok",attempts:d.attempts||0};
-  if(d.status==="open"&&!body.attempts) return;
-  const sig=body.puzzle_date+"|"+body.solved+"|"+body.attempts;
-  if(sig===lastPushed) return;
-  lastPushed=sig;
-  try{await gateway(ARCHIVE_URL+"/progress",body)}catch(e){lastPushed=""} // the local copy is still kept
-}
-async function fetchArchive(){
-  try{return await gateway(ARCHIVE_URL+"?player_id="+encodeURIComponent(me.id))}catch(e){return null}
-}
-function paintArchive(remote,locked){
-  const ar=lang==="ar", all=readArchive();
-  const server=new Map((remote?.plays||[]).map(p=>[p.puzzle_date,p]));
-  $("archTitle").textContent=ar?"أرشيف تحدي اليوم":"Daily challenge archive";
-  $("archClose").textContent=t("close");
-  const days=locked?[...server.keys()]:pastDays();
-  const rows=days.map(day=>{
-    const b=el("button",""),p=server.get(day),st=p?.solved?"ok":all[day]?.status;b.type="button";
-    b.append(el("span",day),el("span",locked?(p.solved?"🔒 ✓":"🔒"):st==="ok"?(ar?"✓ محلول":"✓ Solved"):st==="answer"?(ar?"انكشفت":"Revealed"):(ar?"العب":"Play")));
-    // Locked samples are read only. A day solved on the server with no local copy can't be replayed for points.
-    b.disabled=locked||Boolean(p?.solved&&!all[day]);
-    b.onclick=()=>{$("archive").close();if(!vipActive()) return;archDay=day;filter="archive";queue=[];next()};
-    return b;
-  });
-  if(locked){
-    const more=el("button",ar?"👑 افتح الأرشيف مع VIP":"👑 Unlock the archive with VIP");more.type="button";
-    more.onclick=()=>{$("archive").close();$("buy").click()};
-    rows.push(more);
-  }
-  $("archList").replaceChildren(...rows);
-}
-async function openArchive(){
-  if(vipActive()){
-    paintArchive(null,false);$("archive").showModal();
-    const remote=await fetchArchive();
-    if(remote&&!remote.locked&&$("archive").open) paintArchive(remote,false);
-    return;
-  }
-  const remote=await fetchArchive();
-  if(!remote?.plays?.length){$("buy").click();return}
-  if($("archive").open) return;
-  paintArchive(remote,true);$("archive").showModal();
-}
-$("archBtn").onclick=openArchive;
-$("archClose").onclick=()=>$("archive").close();
-
 function paintPlans(){
   const x=vipText();
   $("vipTitle").textContent=x.title;
@@ -1596,7 +1538,6 @@ function paintVip(){
   if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText();
   $("streak").hidden=!s.n;
   $("streak").textContent="🔥 "+(ar?"السلسلة: ":"Streak: ")+s.n+(s.saved?(ar?" 🛡️ محمية، حل تحدي اليوم":" 🛡️ protected, solve today"):"");
-  $("archBtn").textContent=(on?"🗂️ ":"🔒 ")+(ar?"أرشيف التحدي":"Challenge archive");
 }
 
 // Returns false when the server can't be asked; the cached end date is then kept.
