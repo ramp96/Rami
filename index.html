@@ -51,9 +51,6 @@ html[dir=rtl] .act.go svg{transform:scaleX(-1)}
 .word{display:flex;gap:3px;max-width:100%;min-width:0}
 .cell{width:1.5em;min-width:0;flex:0 1 auto;height:2em;display:grid;place-items:center;border-bottom:2px solid currentColor;font-weight:800;font-size:1.05rem;line-height:1}
 .punct{align-self:center;font-weight:800}
-.win{background:#dcfce7;border:2px solid #16a34a;color:#052e16;border-radius:16px;padding:14px;text-align:center;display:grid;gap:4px}
-.win strong{font-size:1.25rem;font-weight:800;line-height:1.4}
-.win .reward{justify-self:center;background:#166534;color:#fff;border-radius:99px;padding:2px 14px;font-weight:600;font-size:.9rem}
 #msg:empty{display:none}
 #msg.answer{display:grid;gap:4px;padding:14px;border-radius:16px;border:1px solid var(--acc);background:var(--bg)}
 #msg.answer span{color:var(--mute);font-size:.85rem}
@@ -143,7 +140,7 @@ input{font-size:16px;height:40px}
 #timer{position:absolute;z-index:1;top:8px;inset-inline-start:8px;padding:1px 10px;border-radius:99px;background:#2b1f23cc;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 #timer.low{background:#b3261e}
 h2{font-size:.95rem}
-#top{max-height:none}
+#top{max-height:60vh;overflow-y:auto;overscroll-behavior:auto}
 #top li{padding:3px 4px;font-size:.8rem;line-height:1.35}
 #nameMsg{color:#b3261e;font-weight:800}
 /* Fonts: Inter has no Arabic glyphs, so Arabic falls back to Cairo */
@@ -154,10 +151,13 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 .frame img{object-fit:contain;object-position:center}
 .frame img.sharp{filter:none;transform:none;transition:none;will-change:auto}
 .frame.crest img{padding:12px}
-/* Compact correct-answer box */
-.win{padding:6px 10px;gap:0;border-width:1px;border-radius:12px;font-size:.8rem;line-height:1.35}
-.win strong{font-size:.98rem;line-height:1.35}
-.win .reward{margin-top:3px;padding:0 10px;font-size:.75rem}
+/* Correct-answer box: maroon and ivory */
+.win{display:grid;justify-items:center;gap:2px;padding:0 14px 10px;text-align:center;overflow:hidden;color:#2b1f23;background:linear-gradient(180deg,#fffdf9,#f5ece6);border:1px solid #dcc6a8;border-radius:16px;box-shadow:0 6px 18px #611e381a}
+.win>span:first-child{justify-self:stretch;margin:0 -14px 6px;padding:5px 12px;background:linear-gradient(135deg,#7a2848,#611e38);color:#fff8ee;font-size:.8rem;font-weight:800;border-bottom:2px solid #a87a35}
+.win strong{font-size:1.05rem;font-weight:800;line-height:1.45;color:#611e38;overflow-wrap:anywhere}
+.win strong+strong{font-size:.88rem;font-weight:600;color:#75666a}
+.win strong+strong::before{content:"";display:block;width:36px;height:1px;margin:2px auto 3px;background:#a87a35}
+.win .reward{margin-top:6px;padding:2px 16px;border:1px solid #a87a35;border-radius:99px;background:#fffdf9;color:#611e38;font-size:.8rem;font-weight:800}
 /* X (Twitter) handles */
 #top .tw{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0 8px;vertical-align:middle;background:#f2f3f4;border:1px solid #d5d9dd;border-radius:99px;direction:ltr;font-family:Inter,Cairo,sans-serif}
 .tw i{font-style:normal;font-weight:800;color:#0f1419;flex:none}
@@ -186,14 +186,17 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #top li:nth-child(2){background:#e6e8ec;color:#2b1f23}
 #top li:nth-child(3){background:#f3dac6;color:#2b1f23}
 .pub{margin:4px 0;font-size:.72rem;color:var(--mute);text-align:center}
-.winbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:5px}
-.winbtns button{min-height:36px;padding:4px 12px;font-size:.8rem}
-#shot{box-sizing:border-box;width:min(92vw,380px);aspect-ratio:9/16;max-height:94dvh;padding:20px;border:0;border-radius:24px;background:#611e38;color:#fff;text-align:center;overflow:auto}
-#shot[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
-#shot::backdrop{background:#000e}
-#shot svg{width:64px;height:64px;flex:none}
-#shot strong{font-size:1.6rem;line-height:1.5;overflow-wrap:anywhere}
-/* VIP (the story card #shot is deliberately untouched) */
+/* Top-3 ticker: two identical copies scroll by exactly one copy, so the loop has no gap */
+.ticker{container-type:inline-size;overflow:hidden;min-width:0;margin-bottom:-6px;border:1px solid #a87a35;border-radius:99px;background:linear-gradient(135deg,#7a2848,#611e38);color:#fff8ee;font-size:.8rem;line-height:1.5}
+.tickTrack{display:flex;width:max-content;animation:tick 16s linear infinite}
+html[dir=rtl] .tickTrack{animation-direction:reverse}
+.tickCopy{display:flex;flex:none;min-width:100cqw;justify-content:space-around}
+.tickItem{display:flex;align-items:center;gap:6px;padding:5px 14px;white-space:nowrap}
+.tickItem b{color:#f8e7b0;font-variant-numeric:tabular-nums}
+.ticker .vipTag{background:#f8e7b0;color:#2b1f23}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tickTrack{width:auto}.tickCopy{flex:1;flex-wrap:wrap;min-width:0}.tickCopy+.tickCopy{display:none}}
+/* VIP */
 .vipbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:.76rem;color:var(--mute)}
 .vipbar button{min-height:34px;padding:3px 12px;font-size:.76rem}
 .vipbar .on{color:#6b4a12;background:#f8e7b0;border:1px solid var(--gold);border-radius:99px;padding:2px 10px;font-weight:800}
@@ -224,6 +227,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
   </nav>
   <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
+    <div class="ticker" id="ticker" dir="ltr" role="group"></div>
     <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
@@ -243,7 +247,7 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
   <section class="card" aria-labelledby="boardTitle">
     <div class="row"><h2 id="boardTitle" data-t="board"></h2><strong><span data-t="score"></span>: <span id="score">0</span></strong></div>
     <form class="row" id="nameForm">
-      <input id="name" dir="auto" pattern="@[A-Za-z0-9_]{1,15}|[^@]{2,20}" minlength="2" maxlength="20" required autocomplete="nickname">
+      <input id="name" dir="auto" pattern="@[A-Za-z0-9_]{1,15}|[^@]{1,20}" minlength="1" maxlength="20" required autocomplete="nickname">
       <button data-t="save"></button>
       <input id="xhandle" autocomplete="off" autocapitalize="none" spellcheck="false">
       <input id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -254,7 +258,6 @@ body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
     <ol id="top"></ol>
   </section>
 </main>
-<dialog id="shot"></dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
@@ -876,24 +879,23 @@ function render(){
     const reward=el("span","+1 🔑"+(earned?"  |  +"+earned+" ⭐":""));
     reward.className="reward";reward.dir="auto";
     kids[0].dir="auto";
-    const btns=el("div",""),sh=el("button",ar?"شارك نتيجتك":"Share result"),pic=el("button",ar?"بطاقة للتصوير":"Story card");
-    btns.className="winbtns";sh.type=pic.type="button";sh.onclick=()=>share(sh);pic.onclick=openShot;btns.append(sh,pic);
-    $("win").replaceChildren(...kids,reward,btns);
+    $("win").replaceChildren(...kids,reward);
   }
   const dayText=ar?"تحدي اليوم":"Daily challenge";
   document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
   $("badge").hidden=!isDailyView()||!cur;
   $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
-  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 10، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 10. Press Save to update them.";
+  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 50، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 50. Press Save to update them.";
   saveDaily();
   paintVip();
+  paintTicker();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
-  $("boardTitle").textContent=t("board").replace("100","10");
+  $("boardTitle").textContent=t("board").replace("100","50");
   $("nameMsg").textContent=ar?"ماخوذ الاسم شوف غيره":"Name taken, try another";
   $("score").textContent=me.score;
   paintSkip();
-  $("name").placeholder=t("name")+" / @username";
+  $("name").placeholder=t("name");
   $("name").setAttribute("aria-label",t("name"));
   $("xhandle").placeholder=XPH[lang];
   $("xhandle").setAttribute("aria-label",XPH[lang]);
@@ -1049,34 +1051,10 @@ function saveDaily(){
   write("rami_daily",daily);
   if(daily.status==="ok") bumpStreak(daily.day);
 }
-const GAME_URL="https://ramp96.github.io/Rami/";
-const answerName=()=>(lang==="ar"&&cur.title_ar)||cur.title_en;
-async function share(btn){
-  const ar=lang==="ar";
-  // The daily answer is left out so it isn't spoiled for others.
-  const what=filter==="daily"?(ar?"تحدي اليوم ":"Daily challenge ")+daily.day:answerName();
-  const text=(ar?"حليتها في رمي صور: ":"Solved on Rami: ")+what+"\n⭐ +"+(earned||0)+" ("+me.score+") | 🔑 "+keys;
-  try{
-    if(navigator.share){await navigator.share({text,url:GAME_URL});return}
-  }catch(e){if(e.name==="AbortError") return}
-  try{await navigator.clipboard.writeText(text+"\n"+GAME_URL);btn.textContent=ar?"تم النسخ ✓":"Copied ✓"}
-  catch(e){btn.textContent=ar?"تعذّر النسخ":"Copy failed"}
-}
-function openShot(){
-  const ar=lang==="ar", close=el("button",ar?"إغلاق":"Close");
-  close.type="button";close.onclick=()=>$("shot").close();
-  $("shot").replaceChildren(document.querySelector("h1 .logo").cloneNode(true),el("b","رمي صور"),
-    ...(filter==="daily"?[el("span",(ar?"تحدي اليوم ":"Daily ")+daily.day)]:[]),
-    el("strong",answerName()),el("span","⭐ +"+(earned||0)+" ("+me.score+")  |  🔑 "+keys),
-    el("b","#رمي_صور"),el("small","ramp96.github.io/Rami"),close);
-  $("shot").showModal();
-}
-
 async function next(){
   const my=++token;
   solved=false;
   stopTimer();left=LIMIT;$("timer").hidden=true;
-  if($("shot").open) $("shot").close();
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
@@ -1204,7 +1182,7 @@ $("next").onclick=()=>{
   const shielded=skipping&&me.score>0&&useShield();
   if(skipping&&me.score>0&&!shielded){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
-    if(me.id&&me.name.length>=2) sync(true); // true: send even when the new score is 0
+    if(me.id&&me.name.length>=1) sync(true); // true: send even when the new score is 0
   }
   if(shielded) showShield();
   else if(skipping) showSkip(before-me.score);
@@ -1345,8 +1323,36 @@ function xLink(handle){
   return a;
 }
 const TT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.200a6.3 6.3 0 1 0 5.3 6.200V8.700a7.800 7.800 0 0 0 4.500 1.400V6.800a4.500 4.500 0 0 1-4.500-4.800z"/></svg>';
+// Built from the last server list only, so an offline fallback row never shows up as first place.
+let tickerKey="";
+function paintTicker(){
+  const ar=lang==="ar";
+  const top=read("rami_top",[]).slice(0,3).map(row=>{
+    const name=String(row.name||row.handle||"").trim()||"—";
+    return {name,score:row.score,vip:vipNames.has(nameKey(name))};
+  });
+  const key=JSON.stringify([lang,top]);
+  if(key===tickerKey) return; // unchanged: don't restart the animation
+  tickerKey=key;
+  const copy=()=>{
+    const box=el("div","");box.className="tickCopy";
+    box.append(...(top.length?top.map((p,i)=>{
+      const item=el("span",""),name=el("bdi",p.name);item.className="tickItem";item.dir=ar?"rtl":"ltr";
+      if(p.name.startsWith("@")) name.dir="ltr";
+      item.append(el("span",["🥇","🥈","🥉"][i]),name,el("b",p.score));
+      if(p.vip){const tag=el("span","👑 VIP");tag.className="vipTag";item.append(tag)}
+      return item;
+    }):[Object.assign(el("span",ar?"🏆 المراكز الأولى بانتظارك":"🏆 The top spots are waiting for you"),{className:"tickItem",dir:"auto"})]));
+    return box;
+  };
+  const track=el("div",""),second=copy();track.className="tickTrack";second.setAttribute("aria-hidden","true");
+  track.append(copy(),second);
+  $("ticker").setAttribute("aria-label",ar?"أفضل 3 لاعبين":"Top 3 players");
+  $("ticker").replaceChildren(track);
+}
 function paintTop(rows){
-  $("top").replaceChildren(...rows.slice(0,10).map((row,i)=>{
+  paintTicker();
+  $("top").replaceChildren(...rows.slice(0,50).map((row,i)=>{
     const name=String(row.name||row.handle||"").trim()||"—";
     const li=el("li",""),who=el("span",""),rank=el("span",["🥇","🥈","🥉"][i]||(i+1)+"."),pts=el("b",row.score);
     who.className="who";rank.className="rank";
@@ -1370,7 +1376,7 @@ function paintTop(rows){
       link.className="tw tt";link.title="@"+tt;link.setAttribute("aria-label","TikTok: @"+tt);link.innerHTML=TT_ICON;
       who.append(link);
     }
-    if(vipNames.has(nameKey(name))){
+    if(i<10&&vipNames.has(nameKey(name))){ // the VIP crown stays a top-10 perk
       li.className="vip";
       const tag=el("span","👑 VIP");tag.className="vipTag";
       nm.after(tag);
@@ -1387,14 +1393,14 @@ let syncSeq=0;
 async function sync(sendZero){
   const seq=++syncSeq;
   try{
-    if(me.name.length>=2&&(me.score>0||sendZero)){
+    if(me.name.length>=1&&(me.score>0||sendZero)){
       try{await submit(me.name)}
       catch(e){
         if(!isTaken(e)) throw e;
         me.name="";write("rami_v1",me);$("nameMsg").hidden=false;
       }
     }
-    const order="&order=score.desc,updated_at.asc&limit=10";
+    const order="&order=score.desc,updated_at.asc&limit=50";
     // Until the x_handle column exists, fall back to names and scores only.
     const rows=await api("scores?select=name,score,x_handle,tiktok_handle"+order).catch(e=>{
       if(/tiktok_handle/.test(e.message)) return api("scores?select=name,score,x_handle"+order);
@@ -1433,7 +1439,7 @@ const submit=name=>{
 $("nameForm").onsubmit=async e=>{
   e.preventDefault();
   const name=$("name").value.trim();
-  if(!/^(@[A-Za-z0-9_]{1,15}|[^@]{2,20})$/.test(name)||nameKey(name).length<1) return;
+  if(!/^(@[A-Za-z0-9_]{1,15}|[^@]{1,20})$/.test(name)||nameKey(name).length<1) return;
   $("nameMsg").hidden=true;
   const oldX=me.x, newX=cleanX($("xhandle").value);
   $("xhandle").value=newX;
