@@ -901,7 +901,7 @@ function render(){
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
   $("boardTitle").textContent=t("board").replace("100","50");
-  $("nameMsg").textContent=ar?"ماخوذ الاسم شوف غيره":"Name taken, try another";
+  paintNameMsg();
   $("score").textContent=me.score;
   paintSkip();
   $("name").placeholder=t("name");
@@ -1410,10 +1410,13 @@ async function sync(sendZero){
   const seq=++syncSeq;
   try{
     if(me.name.length>=1&&(me.score>0||sendZero)){
-      try{await submit(me.name)}
+      try{await submit(me.name);$("nameMsg").hidden=true}
       catch(e){
-        if(!isTaken(e)) throw e;
-        me.name="";write("rami_v1",me);$("nameMsg").hidden=false;
+        if(isOffline(e)) throw e;
+        if(isTaken(e)||isBadName(e)){
+          showNameMsg(isTaken(e)?"taken":badKind(me.name));
+          me.name="";write("rami_v1",me);
+        }else showNameMsg("failed");
       }
     }
     const order="&order=score.desc,updated_at.asc&limit=50";
@@ -1439,6 +1442,18 @@ function award(){
 // UNIQUE index on the normalized name plus submit_score. See supabase_names.sql.
 const nameKey=n=>String(n).normalize("NFKC").trim().replace(/^@+/,"").toLowerCase().replace(/\s+/g," ");
 const isTaken=e=>/name_taken|23505/.test(e.message);
+// The server refused the name itself: check (23514), too long (22001), or a raise in submit_score.
+const isBadName=e=>/"code":"(23514|22001|22023|P0001)"/.test(e.message)&&/name|length|short|long/i.test(e.message);
+// fetch failures, timeouts and 5xx count as connection problems; a 4xx means the server answered.
+const isOffline=e=>!/^[1-4]\d\d /.test(e.message);
+const NAME_MSG={
+  ar:{taken:"ماخوذ الاسم شوف غيره",short:"الاسم لازم يكون حرفين على الأقل",bad:"الاسم غير مدعوم حالياً، جرّب غيره",failed:"تعذّر حفظ النتيجة حالياً، حاول لاحقاً"},
+  en:{taken:"Name taken, try another",short:"Use at least 2 characters",bad:"This name isn’t supported, try another",failed:"Couldn’t save your score right now, try again later"}
+};
+let nameErr="taken";
+function paintNameMsg(){$("nameMsg").textContent=(lang==="ar"?NAME_MSG.ar:NAME_MSG.en)[nameErr]}
+function showNameMsg(kind){nameErr=kind;paintNameMsg();$("nameMsg").hidden=false}
+const badKind=name=>Array.from(nameKey(name)).length<2?"short":"bad";
 // Sent one at a time, so a slow older request can't overwrite a newer score.
 let submitting=Promise.resolve();
 const submit=name=>{
@@ -1466,13 +1481,15 @@ $("nameForm").onsubmit=async e=>{
   try{
     if(nameKey(name)!==nameKey(me.name)){
       const rows=await api("scores?select=name");
-      if(rows.some(r=>nameKey(r.name)===nameKey(name))){$("nameMsg").hidden=false;return}
+      if(rows.some(r=>nameKey(r.name)===nameKey(name))){showNameMsg("taken");return}
     }
     me.x=newX;me.tt=newTT;
     // A saved player with 0 points still needs to send a changed handle.
     if(me.score>0||(me.name&&(newX!==oldX||newTT!==oldTT))) await submit(name);
   }catch(err){
-    if(isTaken(err)){me.x=oldX;me.tt=oldTT;$("nameMsg").hidden=false;return}
+    if(isTaken(err)||isBadName(err)){ // keep the previous name and handles
+      me.x=oldX;me.tt=oldTT;showNameMsg(isTaken(err)?"taken":badKind(name));return;
+    }
   }
   me.x=newX;me.tt=newTT;
   me.name=name;write("rami_v1",me);await sync();
