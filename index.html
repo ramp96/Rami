@@ -194,6 +194,12 @@ header{gap:6px}
 .tt svg{width:14px;height:14px;fill:currentColor}
 #top a.tw{flex:none;max-width:100%;color:inherit;text-decoration:none}
 #top .who>a.tw:only-of-type{flex:0 1 auto}
+/* Image protection: #pic is only the source; players see the canvas */
+.frame{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pic{display:none!important}
+#view{display:block;width:100%;height:100%;object-fit:contain;filter:blur(7px);transform:scale(1.04);transition:filter .5s,transform .5s;pointer-events:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+#view.sharp{filter:none;transform:none;transition:none}
+.frame.crest #view{padding:12px;box-sizing:border-box}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #tabs button[data-f="daily"]{grid-column:1/-1;flex:1 0 100%;border-color:#a87a35;font-weight:800}
@@ -245,7 +251,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
   <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
     <div class="ticker" id="ticker" dir="ltr" role="group"></div>
-    <div class="frame loading" id="frame"><img class="scene-img" id="pic" alt="" hidden><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
+    <div class="frame loading" id="frame"><img id="pic" alt="" draggable="false" hidden><canvas class="scene-img" id="view" aria-hidden="true"></canvas><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
     <form class="row" id="form">
@@ -936,9 +942,10 @@ function render(){
   $("check").disabled=$("reveal").disabled=off;
   $("clarify").disabled=off||!left||blur<=0;
   $("hint").disabled=off||!left||noMore;
-  $("pic").classList.toggle("sharp",blur<=0);
-  $("pic").style.filter=blur>0?`blur(${blur}px)`:"none";
-  $("pic").style.transform=blur>0?"scale(1.04)":"none";
+  $("view").classList.toggle("sharp",blur<=0);
+  $("view").style.filter=blur>0?`blur(${blur}px)`:"none";
+  $("view").style.transform=blur>0?"scale(1.04)":"none";
+  paintPic();
 }
 
 // ---- 40s question timer: at 00:00 only Hint and Clarify lock.
@@ -982,6 +989,20 @@ function spend(n){
   if(keys<n){status="need";render();return false}
   setKeys(keys-n);status="";return true;
 }
+
+// Draw the picture on a canvas: nothing to long-press, save or open in a new tab.
+// While unsolved and blurred, only a small copy is drawn.
+function paintPic(){
+  const img=$("pic"),c=$("view");
+  if(!cur||!img.getAttribute("src")||!img.complete||!img.naturalWidth){c.width=c.height=0;return}
+  const max=done?900:blur>0?Math.round(240-blur*16):600;
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext("2d");x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+}
+$("pic").onload=paintPic;
+for(const type of ["contextmenu","dragstart","selectstart"]) $("frame").addEventListener(type,e=>e.preventDefault());
 
 function load(src){
   return new Promise(res=>{
