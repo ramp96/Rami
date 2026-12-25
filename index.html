@@ -147,8 +147,12 @@ h2{font-size:.95rem}
 body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #keys,#score,#timer,#top b,.chip,.reward,.pack{font-variant-numeric:tabular-nums}
 /* Account recovery */
-#recRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#recRow button{min-height:36px;font-size:.78rem;font-weight:700;color:var(--acc);background:var(--soft)}
+header{gap:6px}
+.hdrTools{display:flex;align-items:center;gap:5px;margin-inline-start:auto;min-width:0}
+.hdrTools .langwrap{flex:none;width:30px;height:30px}
+#recRow{display:flex;gap:4px}
+#recRow button{height:29px;min-height:0;padding:0 8px;border-radius:99px;font-size:.66rem;font-weight:700;line-height:1;white-space:nowrap;color:var(--acc);background:var(--soft)}
+@media(max-width:359px){header h1{font-size:.95rem}header .logo{width:22px;height:22px}#recRow button{padding:0 6px;font-size:.6rem}}
 #recovery input{width:100%;box-sizing:border-box;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 #recMsg{color:var(--mute)}
 #recMsg.err{color:#b3261e;font-weight:800}
@@ -223,7 +227,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 <main>
   <header>
     <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5456a"/><stop offset="1" stop-color="#611e38"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
-    <span class="langwrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></span>
+    <div class="hdrTools"><span class="langwrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></span><div id="recRow"><button type="button" id="recShow"></button><button type="button" id="recOpen"></button></div></div>
   </header>
   <div class="row">
     <div class="keypill"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="keys"></span><b id="keys">3</b></div>
@@ -266,7 +270,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
       <input id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
     </form>
     <p class="pub" id="pub"></p>
-    <div id="recRow"><button type="button" id="recShow"></button><button type="button" id="recOpen"></button></div>
+    
     <p class="note" id="nameMsg" role="alert" hidden></p>
     <p class="note" id="net" role="status" data-t="offline" hidden></p>
     <ol id="top"></ol>
@@ -1644,15 +1648,15 @@ setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});rend
 
 // ---- Account recovery (see recovery.sql)
 const REC_T={
-  ar:{show:"🔑 كود الاسترداد",open:"↩️ استعادة حساب",keep:"احفظ هذا الكود لاستعادة حسابك من أي متصفح. لا تشاركه مع أحد.",noName:"احفظ اسمك أولاً حتى تُستعاد نقاطك أيضاً.",enter:"أدخل كودك. سيحل الحساب المسترد محل الحساب الحالي في هذا المتصفح، فانسخ كوده أولاً إن أردت الرجوع إليه.",copy:"نسخ",copied:"تم النسخ ✓",manual:"حدّد الكود وانسخه يدوياً",go:"استعادة",close:"إغلاق",wait:"لحظة…",done:"تمت استعادة حسابك ✓",wrong:"الكود غير صحيح",fail:"تعذّر تنفيذ الطلب، حاول لاحقاً"},
-  en:{show:"🔑 Recovery code",open:"↩️ Restore account",keep:"Save this code to restore your account in any browser. Don’t share it.",noName:"Save your name first so your score is restored too.",enter:"Enter your code. The restored account replaces the current one in this browser, so copy the current code first if you want it back.",copy:"Copy",copied:"Copied ✓",manual:"Select the code and copy it",go:"Restore",close:"Close",wait:"One moment…",done:"Account restored ✓",wrong:"Wrong code",fail:"Request failed, try again later"}
+  ar:{show:"احفظ كودك لاستعادة حسابك",open:"استعادة",openTitle:"استعادة حساب",keep:"احفظ هذا الكود لاستعادة حسابك من أي متصفح. لا تشاركه مع أحد.",noName:"احفظ اسمك أولاً حتى تُستعاد نقاطك أيضاً.",enter:"أدخل كودك. سيحل الحساب المسترد محل الحساب الحالي في هذا المتصفح، فانسخ كوده أولاً إن أردت الرجوع إليه.",copy:"نسخ",copied:"تم النسخ ✓",manual:"حدّد الكود وانسخه يدوياً",go:"استعادة",close:"إغلاق",wait:"لحظة…",done:"تمت استعادة حسابك ✓",wrong:"الكود غير صحيح",fail:"تعذّر تنفيذ الطلب، حاول لاحقاً"},
+  en:{show:"Save code to recover",open:"Restore",openTitle:"Restore account",keep:"Save this code to restore your account in any browser. Don’t share it.",noName:"Save your name first so your score is restored too.",enter:"Enter your code. The restored account replaces the current one in this browser, so copy the current code first if you want it back.",copy:"Copy",copied:"Copied ✓",manual:"Select the code and copy it",go:"Restore",close:"Close",wait:"One moment…",done:"Account restored ✓",wrong:"Wrong code",fail:"Request failed, try again later"}
 };
 let recMode="show", recNote="", recBusy=false;
 const recText=()=>lang==="ar"?REC_T.ar:REC_T.en;
 function paintRecovery(){
   const x=recText(), showing=recMode==="show";
-  $("recShow").textContent=x.show;$("recOpen").textContent=x.open;
-  $("recTitle").textContent=showing?x.show:x.open;
+  $("recShow").textContent=x.show;$("recOpen").textContent=x.open;$("recOpen").title=x.openTitle;$("recOpen").setAttribute("aria-label",x.openTitle);
+  $("recTitle").textContent=showing?x.show:x.openTitle;
   $("recInfo").textContent=showing?x.keep:x.enter;
   $("recCode").readOnly=showing;
   $("recCode").placeholder="RM-XXXX-XXXX";
