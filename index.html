@@ -146,6 +146,12 @@ h2{font-size:.95rem}
 /* Fonts: Inter has no Arabic glyphs, so Arabic falls back to Cairo */
 body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
 #keys,#score,#timer,#top b,.chip,.reward,.pack{font-variant-numeric:tabular-nums}
+/* Account recovery */
+#recRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#recRow button{min-height:36px;font-size:.78rem;font-weight:700;color:var(--acc);background:var(--soft)}
+#recovery input{width:100%;box-sizing:border-box;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#recMsg{color:var(--mute)}
+#recMsg.err{color:#b3261e;font-weight:800}
 /* Shorter question image */
 .frame{aspect-ratio:auto;height:185px;max-height:185px;border-radius:14px}
 .frame img{object-fit:contain;object-position:center}
@@ -260,11 +266,22 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
       <input id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
     </form>
     <p class="pub" id="pub"></p>
+    <div id="recRow"><button type="button" id="recShow"></button><button type="button" id="recOpen"></button></div>
     <p class="note" id="nameMsg" role="alert" hidden></p>
     <p class="note" id="net" role="status" data-t="offline" hidden></p>
     <ol id="top"></ol>
   </section>
 </main>
+<dialog id="recovery" aria-labelledby="recTitle">
+  <div class="box">
+    <h2 id="recTitle"></h2>
+    <p class="note" id="recInfo"></p>
+    <input id="recCode" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="note" id="recMsg" role="status" hidden></p>
+    <button type="button" class="primary" id="recAct"></button>
+    <button type="button" id="recClose"></button>
+  </div>
+</dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
     <h2 id="storeTitle" data-t="buy"></h2>
@@ -902,6 +919,7 @@ function render(){
   chip("hintCost",hints,!cur||done||!left||noMore);
   $("boardTitle").textContent=t("board").replace("100","50");
   paintNameMsg();
+  paintRecovery();
   $("score").textContent=me.score;
   paintSkip();
   $("name").placeholder=t("name");
@@ -1534,8 +1552,8 @@ function useShield(){
 // Free uses of hint and of clarify on each question: one for everyone, three for VIP.
 const freeLimit=()=>vipActive()?VIP_LIMITS.assist:1;
 const VIP_T={
- ar:{title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة 24 ساعة",sar:"ريال",perks:"تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بهذا المتصفح ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
- en:{title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 24 hours",sar:"SAR",perks:"Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to this browser, no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
+ ar:{title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة 24 ساعة",sar:"ريال",perks:"تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بحسابك (انقله بكود الاسترداد) ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
+ en:{title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 24 hours",sar:"SAR",perks:"Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to your account (move it with your recovery code), no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
  es:{title:"👑 VIP",week:"VIP por 6 horas",month:"VIP por 24 horas",sar:"SAR",perks:"Corona en el top 10 • La racha diaria aguanta un día perdido • 10 escudos para saltar • En cada pregunta: 3 aclaraciones y 3 pistas gratis. Vinculado a este navegador, sin renovación automática.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP.",shieldUsed:"🛡️ Escudo usado, no perdiste puntos • Quedan: ",shieldReady:"🛡️ El escudo VIP protege los saltos • Quedan: "},
  fr:{title:"👑 VIP",week:"VIP pendant 6 heures",month:"VIP pendant 24 heures",sar:"SAR",perks:"Couronne dans le top 10 • La série quotidienne survit à un jour manqué • 10 boucliers pour passer • À chaque question : 3 éclaircissements et 3 indices gratuits. Lié à ce navigateur, sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP.",shieldUsed:"🛡️ Bouclier utilisé, aucun point perdu • Restants : ",shieldReady:"🛡️ Le bouclier VIP protège les passes • Restants : "},
  de:{title:"👑 VIP",week:"VIP für 6 Stunden",month:"VIP für 24 Stunden",sar:"SAR",perks:"Krone in den Top 10 • Die Tagesserie übersteht einen verpassten Tag • 10 Schutzschilde zum Überspringen • Pro Frage: 3× gratis klären und 3 Gratis-Tipps. An diesen Browser gebunden, keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP.",shieldUsed:"🛡️ Schild genutzt, keine Punkte verloren • Übrig: ",shieldReady:"🛡️ VIP-Schild schützt beim Überspringen • Übrig: "},
@@ -1623,6 +1641,71 @@ document.querySelectorAll(".vipbtn").forEach(b=>b.onclick=()=>buyVip(b.dataset.v
 function showShield(){clearTimeout(skipTimer);skipLost="shield";paintSkip();skipTimer=setTimeout(()=>showSkip(null),2500)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadVip();loadVipPublic()}});
 setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}},30000);
+
+// ---- Account recovery (see recovery.sql)
+const REC_T={
+  ar:{show:"🔑 كود الاسترداد",open:"↩️ استعادة حساب",keep:"احفظ هذا الكود لاستعادة حسابك من أي متصفح. لا تشاركه مع أحد.",noName:"احفظ اسمك أولاً حتى تُستعاد نقاطك أيضاً.",enter:"أدخل كودك. سيحل الحساب المسترد محل الحساب الحالي في هذا المتصفح، فانسخ كوده أولاً إن أردت الرجوع إليه.",copy:"نسخ",copied:"تم النسخ ✓",manual:"حدّد الكود وانسخه يدوياً",go:"استعادة",close:"إغلاق",wait:"لحظة…",done:"تمت استعادة حسابك ✓",wrong:"الكود غير صحيح",fail:"تعذّر تنفيذ الطلب، حاول لاحقاً"},
+  en:{show:"🔑 Recovery code",open:"↩️ Restore account",keep:"Save this code to restore your account in any browser. Don’t share it.",noName:"Save your name first so your score is restored too.",enter:"Enter your code. The restored account replaces the current one in this browser, so copy the current code first if you want it back.",copy:"Copy",copied:"Copied ✓",manual:"Select the code and copy it",go:"Restore",close:"Close",wait:"One moment…",done:"Account restored ✓",wrong:"Wrong code",fail:"Request failed, try again later"}
+};
+let recMode="show", recNote="", recBusy=false;
+const recText=()=>lang==="ar"?REC_T.ar:REC_T.en;
+function paintRecovery(){
+  const x=recText(), showing=recMode==="show";
+  $("recShow").textContent=x.show;$("recOpen").textContent=x.open;
+  $("recTitle").textContent=showing?x.show:x.open;
+  $("recInfo").textContent=showing?x.keep:x.enter;
+  $("recCode").readOnly=showing;
+  $("recCode").placeholder="RM-XXXX-XXXX";
+  $("recCode").setAttribute("aria-label",x.show);
+  $("recAct").textContent=showing?x.copy:x.go;
+  $("recAct").disabled=recBusy||(showing&&!$("recCode").value);
+  $("recClose").textContent=x.close;
+  $("recMsg").hidden=!recNote;
+  $("recMsg").textContent=recNote?x[recNote]:"";
+  $("recMsg").classList.toggle("err",recNote==="wrong"||recNote==="fail");
+}
+const recSay=key=>{recNote=key;paintRecovery()};
+function openRecovery(mode){
+  recMode=mode;recNote="";$("recCode").value="";paintRecovery();$("recovery").showModal();
+}
+$("recShow").onclick=async()=>{
+  openRecovery("show");
+  if(recBusy) return;
+  recBusy=true;recSay("wait");
+  try{
+    await sync(); // the server should hold the latest score before the code is used
+    const code=await api("rpc/get_or_create_recovery_code",{p_player:me.id});
+    recBusy=false;
+    if(recMode==="show"){$("recCode").value=code;recSay(me.name?"":"noName")}else paintRecovery();
+  }catch(e){recBusy=false;recSay("fail")}
+};
+$("recOpen").onclick=()=>openRecovery("restore");
+$("recClose").onclick=()=>$("recovery").close();
+async function restore(){
+  const code=$("recCode").value.trim();
+  if(recBusy||!code) return;
+  recBusy=true;recSay("wait");
+  try{
+    await submitting; // finish sending the current account's score first
+    const [row]=await api("rpc/recover_account",{p_code:code});
+    if(!row){recBusy=false;recSay("wrong");return}
+    await submitting;
+    syncSeq++; // drop any leaderboard reply started for the old account
+    Object.assign(me,{id:row.player_id,name:row.name||"",score:Number(row.score)||0,x:cleanX(row.x_handle||""),tt:cleanTT(row.tiktok_handle||"")});
+    write("rami_v1",me); // me.done stays, so solved questions can't score twice here
+    $("name").value=me.name;$("xhandle").value=me.x;$("tthandle").value=me.tt;
+    $("nameMsg").hidden=true;
+    vipUntil=0;clockSkew=0;write("rami_vip",{});
+    recBusy=false;recNote="done";render();
+    await Promise.all([sync(),loadVip(),loadVipPublic()]);
+  }catch(e){recBusy=false;recSay("fail")}
+}
+$("recAct").onclick=async()=>{
+  if(recMode==="restore") return restore();
+  try{await navigator.clipboard.writeText($("recCode").value);recSay("copied")}
+  catch(e){$("recCode").select();recSay("manual")}
+};
+$("recCode").onkeydown=e=>{if(e.key==="Enter"&&recMode==="restore"){e.preventDefault();restore()}};
 
 next();
 sync();
