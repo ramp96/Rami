@@ -279,6 +279,33 @@ html[dir=rtl] #tthandle:placeholder-shown{direction:rtl}
 #top li.vip:nth-child(n+4){box-shadow:inset 0 0 0 2px var(--gold)}
 #top li.me:nth-child(n+4){border:2px solid transparent;background:linear-gradient(#fff5e1,#fbeaf0) padding-box,linear-gradient(135deg,#7a2848,#d9a93a) border-box;box-shadow:0 3px 10px #7a284840;color:#2b1f23}
 #top li.me:nth-child(-n+3){outline:3px solid #7a2848;outline-offset:-1px}
+/* Leaderboard palette and spacing */
+#top{gap:7px}
+#top li:nth-child(n+4){background:#faf5ee;border:1px solid #e6d8c8;color:#2b1f23;padding:7px 9px}
+#top li>b{background:#7a2848;color:#fff}
+#top li:nth-child(1){background:linear-gradient(160deg,#fff3c4,#e9bd4a);border:2px solid #c8961e}
+#top li:nth-child(2){background:linear-gradient(160deg,#f6f3f0,#cdc6c1);border:2px solid #9d948e}
+#top li:nth-child(3){background:linear-gradient(160deg,#f3c29a,#c7773f);border:2px solid #97501f}
+#top li:nth-child(-n+3){gap:7px;padding:9px 4px}
+#top li:nth-child(-n+3) .who{gap:5px}
+#top li:nth-child(-n+3) .who>*{flex:none;max-width:100%}
+#top li:nth-child(-n+3) .rank{order:-1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:28px}
+#top li:nth-child(-n+3) .vipTag{order:1}
+#top li:nth-child(-n+3) .youTag{order:2;background:#fff;color:#7a2848;border:1px solid #7a2848;line-height:1.5}
+#top li:nth-child(-n+3) .who>a[aria-label]{order:3}
+#top li:nth-child(-n+3) :is(.vipTag,.youTag){white-space:nowrap;overflow-wrap:normal}
+#top .move{flex:none;width:12px;font-size:10px;line-height:1}
+#top .move.up{color:#15803d;opacity:1}
+#top .move.down{color:#b91c1c;opacity:1}
+#top .move.same{color:#6b5d55;opacity:.55}
+#top li:nth-child(3) .move:is(.up,.down){background:#fff;border-radius:50%;width:15px;height:15px;line-height:15px}
+#top li.me:nth-child(n+4){border:2px solid transparent;background:linear-gradient(#fdf2f4,#fdf2f4) padding-box,linear-gradient(135deg,#7a2848,#d4a72c) border-box;box-shadow:0 2px 8px #7a284826}
+#top li.me:nth-child(-n+3){outline:2px solid #7a2848;outline-offset:1px}
+/* first place stays tallest even when another card holds every badge */
+#top li:nth-child(1){min-height:192px}
+#top li:nth-child(2){min-height:156px}
+#top li:nth-child(3){min-height:140px}
+#top li:nth-child(-n+3),#top li:nth-child(-n+3) .who{gap:4px}
 </style>
 </head>
 <body>
