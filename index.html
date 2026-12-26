@@ -63,9 +63,6 @@ dialog .box{display:grid;gap:12px}
 .pack{display:flex;justify-content:space-between;gap:12px;padding:16px}
 .note{color:var(--mute);font-size:.85rem}
 .testBadge{background:#f59e0b;color:#1c1003;border-radius:12px;padding:8px 12px;text-align:center;font-weight:800;font-size:.9rem}
-#top{list-style:none;padding:0;max-height:340px;overflow:auto}
-#top li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
-#top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Ivory & wine theme */
 :root{--bg:#f8f4ed;--card:#fffdf9;--line:#e9dfd2;--text:#2b1f23;--mute:#75666a;--acc:#7a2848;--acc-d:#611e38;--soft:#f5ece6;--gold:#a87a35;--shadow:0 1px 2px #4a28200a,0 8px 24px #4a28200d}
 html,body{background:var(--bg)}
@@ -140,8 +137,6 @@ input{font-size:16px;height:40px}
 #timer{position:absolute;z-index:1;top:8px;left:8px;padding:1px 10px;border-radius:99px;background:#2b1f23cc;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 #timer.low{background:#b3261e}
 h2{font-size:.95rem}
-#top{max-height:60vh;overflow-y:auto;overscroll-behavior:auto}
-#top li{padding:3px 4px;font-size:.8rem;line-height:1.35}
 #nameMsg{color:#b3261e;font-weight:800}
 /* Fonts: Inter has no Arabic glyphs, so Arabic falls back to Cairo */
 body,html[dir=rtl] body{font-family:Inter,Cairo,system-ui,sans-serif}
@@ -176,24 +171,15 @@ header{gap:6px}
 /* Wrong answer: red */
 #msg.wrong{padding:9px 14px;border:1px solid #e59a9a;border-radius:14px;background:#fdecec;color:#9f1c1c;font-weight:800}
 /* X (Twitter) handles */
-#top .tw{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0 8px;vertical-align:middle;background:#f2f3f4;border:1px solid #d5d9dd;border-radius:99px;direction:ltr;font-family:Inter,Cairo,sans-serif}
 .tw i{font-style:normal;font-weight:800;color:#0f1419;flex:none}
 .tw bdi{overflow:hidden;text-overflow:ellipsis}
 /* Leaderboard rows: never replace a name with an ellipsis */
-#top li{align-items:center;gap:8px;overflow:visible}
-#top li>b{flex:none}
-#top .who{display:flex;flex:1;align-items:center;gap:5px;min-width:0}
-#top span,#top bdi{min-width:0;overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere}
-#top .rank{flex:none;white-space:nowrap}
 /* Skip penalty note under the Next button */
 .actions .skipNote{grid-column:1/-1;margin-top:-3px;text-align:center;font-size:.72rem;line-height:1.5;color:var(--mute);transition:color .3s}
 .actions .skipNote.hit{color:#b4434b}
 /* Optional X account */
 #xhandle,#tthandle{flex-basis:100%}
-#top a.tt{justify-content:center;min-width:28px;min-height:24px;color:#0f1419}
 .tt svg{width:14px;height:14px;fill:currentColor}
-#top a.tw{flex:none;max-width:100%;color:inherit;text-decoration:none}
-#top .who>a.tw:only-of-type{flex:0 1 auto}
 /* Image protection: #pic is only the source; players see the canvas */
 .frame{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #pic{display:none!important}
@@ -204,10 +190,6 @@ header{gap:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #tabs button[data-f="daily"]{grid-column:1/-1;flex:1 0 100%;border-color:#a87a35;font-weight:800}
 #badge{position:absolute;z-index:1;top:8px;right:8px;padding:1px 10px;border-radius:99px;background:#a87a35;color:#fff;font-weight:800;font-size:.75rem}
-#top li:nth-child(-n+3){border-radius:10px;padding-inline:6px}
-#top li:nth-child(1){background:#f8e7b0;color:#2b1f23}
-#top li:nth-child(2){background:#e6e8ec;color:#2b1f23}
-#top li:nth-child(3){background:#f3dac6;color:#2b1f23}
 .pub{margin:4px 0;font-size:.72rem;color:var(--mute);text-align:center}
 /* Top-3 ticker: two identical copies scroll by exactly one copy, so the loop has no gap */
 .ticker{container-type:inline-size;overflow:hidden;min-width:0;margin-bottom:-6px;border:1px solid #a87a35;border-radius:99px;background:linear-gradient(135deg,#7a2848,#611e38);color:#fff8ee;font-size:.8rem;line-height:1.5}
@@ -224,7 +206,6 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 .vipbar button{min-height:34px;padding:3px 12px;font-size:.76rem}
 .vipbar .on{color:#6b4a12;background:#f8e7b0;border:1px solid var(--gold);border-radius:99px;padding:2px 10px;font-weight:800}
 .vipTag{flex:none;white-space:nowrap;padding:0 6px;border-radius:99px;background:#2b1f23;color:#f8e7b0;font-size:.64rem;font-weight:800;line-height:1.7;direction:ltr}
-#top li.vip a.tw{box-shadow:0 0 0 2px var(--gold)}
 .vipbtn{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-color:var(--gold)}
 #store h3{font-size:.88rem;color:var(--acc)}
 /* Support footer and terms */
@@ -237,8 +218,6 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #terms a{color:var(--acc);overflow-wrap:anywhere}
 #roundNote{text-align:center;font-size:.82rem;color:var(--mute);font-weight:800}
 #buy[hidden]{display:none}
-#top li.vip{box-shadow:inset 0 0 0 2px var(--gold);border-radius:12px}
-#top li.vip .who{color:#a16207;font-weight:800}
 #gate{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:var(--soft,var(--bg))}
 #gate[hidden]{display:none}
 #start{min-width:160px;min-height:56px;font-size:1.25rem;font-weight:800}
@@ -249,63 +228,43 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #qBody{white-space:pre-line}
 #quickBox button:disabled{opacity:.45;cursor:not-allowed}
 #quickBox button{min-height:44px;margin:4px}
-#top li.me{background:#7a28481a;box-shadow:inset 0 0 0 2px var(--acc);border-radius:12px}
 .youTag{background:var(--acc);color:#fff;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:800}
 @media(max-width:600px){#tabs{gap:8px}#tabs button{height:46px;min-height:46px;font-size:.8rem;touch-action:manipulation}}
-.move{font-style:normal;font-size:.6rem;margin-inline-start:3px}
-.move.up{color:#15803d}
-.move.down{color:#dc2626}
-.move.same{opacity:.35}
-/* ---- Leaderboard: podium for the top 3, compact cards from 4. Styling only. */
 #nameForm{gap:6px;flex-wrap:wrap}
+/* ---- Leaderboard */
+#nameForm{display:flex;flex-wrap:wrap;gap:6px}
 #nameForm #name{flex:1 1 70%;min-width:0}
-#nameForm #xhandle,#nameForm #tthandle{flex:1 1 calc(50% - 6px);min-width:0}
-#nameForm input::placeholder{font-size:.76rem}
+#nameForm #xhandle,#nameForm #tthandle{flex:1 1 calc(50% - 6px);min-width:0;height:36px}
+#nameForm input::placeholder{font-size:.74rem}
 html[dir=rtl] #tthandle:placeholder-shown{direction:rtl}
-#top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:end;gap:6px;padding:8px 3px 3px}
-#top li{grid-column:1/-1;border:1px solid var(--line);border-radius:12px}
-#top li:nth-child(n+4){background:var(--card);padding:5px 8px;gap:8px}
-#top li:nth-child(n+4) .rank{display:inline-flex;align-items:center;justify-content:space-between;flex:0 0 3.1em;font-weight:800;font-variant-numeric:tabular-nums}
-#top .move{display:inline-block;width:1.2em;margin:0;text-align:center;font-size:.66rem}
-#top .move.same{opacity:.45}
-#top li>b{min-width:44px;padding:1px 10px;border-radius:99px;background:#7a2848;color:#fff;text-align:center;font-variant-numeric:tabular-nums}
-#top li:nth-child(-n+3){grid-row:1;flex-direction:column;justify-content:flex-end;gap:5px;min-width:0;padding:8px 4px;text-align:center;border-radius:14px 14px 8px 8px}
-#top li:nth-child(1){grid-column:2;min-height:150px;background:linear-gradient(#fff4c2,#eecb62);border:2px solid #d4a72c;box-shadow:0 0 14px #e6b93388}
-#top li:nth-child(2){grid-column:1;min-height:128px;background:linear-gradient(#f7f9fb,#cfd5de);border:2px solid #a9b2bf}
-#top li:nth-child(3){grid-column:3;min-height:116px;background:linear-gradient(#fbe6d6,#dfaa83);border:2px solid #b87745}
-#top li:nth-child(1)::before{content:"👑";font-size:1.4rem;line-height:1}
-#top li:nth-child(-n+3) .who{flex:none;flex-direction:column;justify-content:center;gap:3px;width:100%;color:#2b1f23;font-weight:800}
-#top li:nth-child(-n+3) .rank{font-size:1.25rem;line-height:1.2}
-#top li.vip:nth-child(n+4){box-shadow:inset 0 0 0 2px var(--gold)}
-#top li.me:nth-child(n+4){border:2px solid transparent;background:linear-gradient(#fff5e1,#fbeaf0) padding-box,linear-gradient(135deg,#7a2848,#d9a93a) border-box;box-shadow:0 3px 10px #7a284840;color:#2b1f23}
-#top li.me:nth-child(-n+3){outline:3px solid #7a2848;outline-offset:-1px}
-/* Leaderboard palette and spacing */
-#top{gap:7px}
-#top li:nth-child(n+4){background:#faf5ee;border:1px solid #e6d8c8;color:#2b1f23;padding:7px 9px}
-#top li>b{background:#7a2848;color:#fff}
-#top li:nth-child(1){background:linear-gradient(160deg,#fff3c4,#e9bd4a);border:2px solid #c8961e}
-#top li:nth-child(2){background:linear-gradient(160deg,#f6f3f0,#cdc6c1);border:2px solid #9d948e}
-#top li:nth-child(3){background:linear-gradient(160deg,#f3c29a,#c7773f);border:2px solid #97501f}
-#top li:nth-child(-n+3){gap:7px;padding:9px 4px}
-#top li:nth-child(-n+3) .who{gap:5px}
-#top li:nth-child(-n+3) .who>*{flex:none;max-width:100%}
-#top li:nth-child(-n+3) .rank{order:-1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:28px}
-#top li:nth-child(-n+3) .vipTag{order:1}
-#top li:nth-child(-n+3) .youTag{order:2;background:#fff;color:#7a2848;border:1px solid #7a2848;line-height:1.5}
-#top li:nth-child(-n+3) .who>a[aria-label]{order:3}
-#top li:nth-child(-n+3) :is(.vipTag,.youTag){white-space:nowrap;overflow-wrap:normal}
-#top .move{flex:none;width:12px;font-size:10px;line-height:1}
-#top .move.up{color:#15803d;opacity:1}
-#top .move.down{color:#b91c1c;opacity:1}
-#top .move.same{color:#6b5d55;opacity:.55}
-#top li:nth-child(3) .move:is(.up,.down){background:#fff;border-radius:50%;width:15px;height:15px;line-height:15px}
-#top li.me:nth-child(n+4){border:2px solid transparent;background:linear-gradient(#fdf2f4,#fdf2f4) padding-box,linear-gradient(135deg,#7a2848,#d4a72c) border-box;box-shadow:0 2px 8px #7a284826}
+#pub{margin:4px 0;font-size:.66rem;line-height:1.5;opacity:.85}
+#top{list-style:none;margin:6px 0 0;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:end;gap:5px;max-height:60vh;overflow-y:auto;background:#f8f2ea;border:1px solid #e6d8c8;border-radius:16px;box-shadow:0 6px 18px #7a284814;color:#2b1f23}
+#top li{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;padding:4px 7px;background:#fffdf9;border:1px solid #eaded0;border-radius:10px;font-size:.8rem;line-height:1.35}
+#top .who{display:flex;flex:1;align-items:center;gap:4px;min-width:0}
+#top .who>*{flex:none}
+#top .rank{display:inline-flex;align-items:center;justify-content:space-between;width:3em;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+#top .rank+*{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+#top bdi{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#top .tw{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:20px;height:19px;padding:0 5px;background:#fff;border:1px solid #d9cfc6;border-radius:99px;color:#0f1419;text-decoration:none;direction:ltr;font-size:.68rem}
+#top .tw i{font-style:normal;font-weight:800}
+#top .tw svg{width:11px;height:11px}
+#top .vipTag,#top .youTag{padding:0 5px;font-size:.56rem;line-height:1.8;white-space:nowrap}
+#top li>b{flex:none;min-width:46px;padding:0 9px;border-radius:99px;background:#7a2848;color:#fff;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+#top .move{flex:none;width:12px;font-style:normal;font-size:10px;line-height:1;text-align:center}
+#top .move.up{color:#15803d}
+#top .move.down{color:#b91c1c}
+#top .move.same{color:#6b5d55;opacity:.5}
+#top li.me{background:#fdf2f4;border:1.5px solid #7a2848}
+/* podium */
+#top li:nth-child(-n+3){grid-row:1;flex-direction:column;justify-content:space-between;gap:4px;min-height:120px;padding:6px 3px;text-align:center;border-width:1.5px;border-radius:13px}
+#top li:nth-child(1){grid-column:2;min-height:136px;background:linear-gradient(170deg,#fff8dc,#efd27a);border-color:#c49a2c;box-shadow:0 0 10px #d9ad3b66}
+#top li:nth-child(2){grid-column:1;background:linear-gradient(170deg,#fbfbfc,#dadde3);border-color:#a8aeb8}
+#top li:nth-child(3){grid-column:3;background:linear-gradient(170deg,#fbe8da,#dfa57a);border-color:#ac6a3a}
+#top li:nth-child(-n+3) .who{flex:1;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;width:100%}
+#top li:nth-child(-n+3) .rank{flex:0 0 100%;width:auto;justify-content:center;gap:3px;font-size:1.15rem;line-height:1.25}
+#top li:nth-child(-n+3) .rank+*{flex:0 0 100%;justify-content:center;font-size:.76rem}
+#top li:nth-child(3) .move:is(.up,.down){width:15px;height:15px;line-height:15px;background:#fff;border-radius:50%}
 #top li.me:nth-child(-n+3){outline:2px solid #7a2848;outline-offset:1px}
-/* first place stays tallest even when another card holds every badge */
-#top li:nth-child(1){min-height:192px}
-#top li:nth-child(2){min-height:156px}
-#top li:nth-child(3){min-height:140px}
-#top li:nth-child(-n+3),#top li:nth-child(-n+3) .who{gap:4px}
 </style>
 </head>
 <body>
@@ -1012,7 +971,7 @@ function render(){
   document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
   $("badge").hidden=!isDailyView()||!cur;
   $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
-  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 50. نقاطك تُحفظ تلقائياً بعد حفظ اسمك، أما الاسم والحسابات فتتحدث عند الضغط على «حفظ».":"Your name, X and TikTok are public in the top 50. Points save automatically once your name is saved; press Save to update your name and accounts.";
+  $("pub").textContent=ar?"اسمك وحساباتك علنية • النقاط تُحفظ تلقائياً":"Name and handles are public • points auto-save";
   saveDaily();
   $("supportTitle").textContent=ar?"الدعم":"Support";
   $("termsOpen").textContent=ar?"الشروط والأحكام":"Terms (Arabic)";
