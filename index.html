@@ -265,6 +265,31 @@ html[dir=rtl] #tthandle:placeholder-shown{direction:rtl}
 #top li:nth-child(-n+3) .rank+*{flex:0 0 100%;justify-content:center;font-size:.76rem}
 #top li:nth-child(3) .move:is(.up,.down){width:15px;height:15px;line-height:15px;background:#fff;border-radius:50%}
 #top li.me:nth-child(-n+3){outline:2px solid #7a2848;outline-offset:1px}
+/* ---- Social buttons and dark leaderboard */
+.social{display:flex;gap:6px;flex:1 0 100%;justify-content:center}
+#nameForm .social button{width:44px;height:36px;padding:0;display:grid;place-items:center;border-radius:11px;font-size:1.05rem;font-weight:800}
+.social svg{width:17px;height:17px}
+#nameForm .social button.saved{background:#121214;color:#fff;border-color:#d4a72c;box-shadow:0 0 0 2px #d4a72c55}
+#nameForm .social button[aria-expanded=true]{outline:2px solid var(--acc);outline-offset:1px}
+#nameForm #xhandle,#nameForm #tthandle{flex:1 1 60%}
+#nameForm [hidden]{display:none}
+#top{background:#121214;border-color:#272a30;color:#f3efe9;box-shadow:0 10px 24px #0005;scrollbar-color:#3a3f47 #121214}
+#top li{background:#1a1c21;border-color:#2c3038;color:#f3efe9}
+#top li:nth-child(1){background:linear-gradient(170deg,#4a3b12,#211b0b);border-color:#e3b744;box-shadow:0 0 12px #e3b74455}
+#top li:nth-child(2){background:linear-gradient(170deg,#3a404a,#1c1f25);border-color:#b9c2cf}
+#top li:nth-child(3){background:linear-gradient(170deg,#4a2b18,#22150d);border-color:#cf8750}
+#top li>b{background:linear-gradient(135deg,#8c2f55,#7a2848);border:1px solid #d4a72c99;color:#fff}
+#top .move.up{color:#22e06a}
+#top .move.down{color:#ff5c5c}
+#top .move.same{color:#aab0ba;opacity:.6}
+#top li:nth-child(3) .move:is(.up,.down){background:#0c0d10}
+#top .tw{background:#000;border-color:#4a505a;color:#fff}
+#top .tw i{color:#fff}
+#top li.vip .rank+*{color:#f5cf6a}
+#top .vipTag{background:#f5cf6a;color:#1b1405}
+#top .youTag{background:#7a2848;color:#fff;border:1px solid #e3b744}
+#top li.me{background:linear-gradient(90deg,#3a1526,#261019);border:2px solid #e3b744;box-shadow:0 0 0 1px #7a2848,0 0 10px #7a284899}
+#top li.me:nth-child(-n+3){outline:2px solid #a83a64;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -313,8 +338,13 @@ html[dir=rtl] #tthandle:placeholder-shown{direction:rtl}
     <form class="row" id="nameForm">
       <input id="name" dir="auto" pattern="@[A-Za-z0-9_]{1,15}|[^@]{1,20}" minlength="1" maxlength="20" required autocomplete="nickname">
       <button data-t="save"></button>
-      <input id="xhandle" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <input id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="social">
+        <button type="button" id="xBtn" aria-controls="xhandle" aria-expanded="false" aria-label="X">𝕏</button>
+        <button type="button" id="ttBtn" aria-controls="tthandle" aria-expanded="false" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.3 2.3 1.7 3.8 3.9 4v3a7 7 0 0 1-3.9-1.200v6.300a5.900 5.900 0 1 1-5.900-5.900h.8v3.100a2.900 2.900 0 1 0 2.100 2.800V3z"/></svg></button>
+      </div>
+      <input hidden id="xhandle" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input hidden id="tthandle" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button id="socialOk" hidden>✓</button>
     </form>
     <p class="pub" id="pub"></p>
     
@@ -987,6 +1017,7 @@ function render(){
   $("score").textContent=me.score;
   paintSkip();
   $("name").placeholder=t("name");
+  paintSocial();
   $("name").setAttribute("aria-label",t("name"));
   $("xhandle").placeholder=XPH[lang];
   $("xhandle").setAttribute("aria-label",XPH[lang]);
@@ -1959,6 +1990,29 @@ $("termsClose").onclick=()=>$("terms").close();
 
 next();
 {const a=readActive();sync(!!a&&!a.parked&&!me.done.includes(a.id)&&(chargeActive(a)||a.charged))}
+// ---- X / TikTok behind icon buttons. Saving still goes through the same form submit.
+let openSocial=""; // "xhandle", "tthandle" or ""
+function paintSocial(){
+  for(const [btn,id,saved] of [["xBtn","xhandle",me.x],["ttBtn","tthandle",me.tt]]){
+    $(id).hidden=openSocial!==id;
+    $(btn).setAttribute("aria-expanded",openSocial===id);
+    $(btn).classList.toggle("saved",!!saved);
+    $(btn).title=saved?"@"+saved:"";
+  }
+  $("socialOk").hidden=!openSocial;
+}
+for(const [btn,id] of [["xBtn","xhandle"],["ttBtn","tthandle"]]) $(btn).onclick=()=>{
+  openSocial=openSocial===id?"":id;paintSocial();if(openSocial) $(id).focus();
+};
+const saveForm=$("nameForm").onsubmit;
+$("nameForm").onsubmit=async e=>{
+  const x=cleanX($("xhandle").value), tk=cleanTT($("tthandle").value), bad=$("tthandle").value.trim()&&!tk;
+  if(bad){openSocial="tthandle";paintSocial()} // the field must be visible for its error message
+  await saveForm(e);
+  if(!bad&&me.x===x&&me.tt===tk&&me.name===$("name").value.trim()) openSocial="";
+  paintSocial();
+};
+paintSocial();
 poll();live();
 loadRemote();
 checkOrders();
