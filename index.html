@@ -247,10 +247,15 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #quickBtn[aria-pressed=true]{background:var(--acc);color:#fff}
 #quickBox{text-align:center;max-width:min(92vw,360px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text)}
 #qBody{white-space:pre-line}
+#quickBox button:disabled{opacity:.45;cursor:not-allowed}
 #quickBox button{min-height:44px;margin:4px}
 #top li.me{background:#7a28481a;box-shadow:inset 0 0 0 2px var(--acc);border-radius:12px}
 .youTag{background:var(--acc);color:#fff;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:800}
 @media(max-width:600px){#tabs{gap:8px}#tabs button{height:46px;min-height:46px;font-size:.8rem;touch-action:manipulation}}
+.move{font-style:normal;font-size:.6rem;margin-inline-start:3px}
+.move.up{color:#15803d}
+.move.down{color:#dc2626}
+.move.same{opacity:.35}
 </style>
 </head>
 <body>
@@ -272,7 +277,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
   <button type="button" id="quickBtn">⚡ سريع 5</button>
-  <dialog id="quickBox"><h2 id="qTitle"></h2><p id="qBody"></p><button type="button" class="primary" id="qGo"></button> <button type="button" id="qShare" hidden></button> <button type="button" id="qExit"></button></dialog>
+  <dialog id="quickBox"><h2 id="qTitle"></h2><p id="qBody"></p><button type="button" class="primary" id="qGo"></button> <button type="button" id="qExit"></button></dialog>
   <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
     <div class="ticker" id="ticker" dir="ltr" role="group"></div>
@@ -957,7 +962,7 @@ function render(){
   document.querySelector('#tabs [data-f="daily"]').textContent="📅 "+dayText;
   $("badge").hidden=!isDailyView()||!cur;
   $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
-  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 50، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 50. Press Save to update them.";
+  $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 50. نقاطك تُحفظ تلقائياً بعد حفظ اسمك، أما الاسم والحسابات فتتحدث عند الضغط على «حفظ».":"Your name, X and TikTok are public in the top 50. Points save automatically once your name is saved; press Save to update your name and accounts.";
   saveDaily();
   $("supportTitle").textContent=ar?"الدعم":"Support";
   $("termsOpen").textContent=ar?"الشروط والأحكام":"Terms (Arabic)";
@@ -1031,7 +1036,7 @@ function rewardItem(amount,icon,label){
 // Presses 1-2 are free, then 5, 10, 15... taken from this round's points (never below 0).
 const helpCost=used=>used<2?0:(used-1)*5;
 const spentOn=used=>{let s=0;for(let i=0;i<used;i++) s+=helpCost(i);return s};
-const roundBase=()=>isDailyView()?70:50;
+const roundBase=()=>quick&&quick.live?150:isDailyView()?70:50;
 const roundPoints=()=>roundBase()-spentOn(hints)-spentOn(clears);
 const BLUR=[7,5.5,4,3,2,1,0]; // blur level after each clarify press
 const ROUND={ar:["رصيد الجولة","لا يكفي للمساعدة التالية"],en:["Round points","Not enough for the next help"],es:["Puntos de la ronda","No alcanzan para otra ayuda"],fr:["Points de la manche","Insuffisants pour l’aide suivante"],de:["Rundenpunkte","Nicht genug für die nächste Hilfe"],pt:["Pontos da rodada","Insuficientes para a próxima ajuda"],it:["Punti del turno","Non bastano per il prossimo aiuto"],tr:["Tur puanı","Sonraki yardım için yetersiz"],ru:["Очки раунда","Не хватает на следующую подсказку"],ja:["ラウンドの持ち点","次のヒントには足りません"]};
@@ -1168,10 +1173,14 @@ function saveDaily(){
   if(daily.status==="ok") bumpStreak(daily.day);
 }
 let quick=null; // {live,n,ms,qStart,pts,marks} while a Quick 5 is set up or running
-const QT={ar:{name:"سريع 5",intro:"5 أسئلة متتالية. لكل سؤال 50 نقطة و40 ثانية.",go:"ابدأ (1/5)",sum:"ملخص الجولة",ok:"صحيحة",pts:"النقاط",time:"الوقت",sec:"ث",share:"مشاركة النتيجة",again:"جولة جديدة",exit:"إغلاق",copied:"تم النسخ ✓"},en:{name:"Quick 5",intro:"5 questions in a row. 50 points and 40 seconds each.",go:"Start (1/5)",sum:"Round summary",ok:"Correct",pts:"Points",time:"Time",sec:"s",share:"Share result",again:"New round",exit:"Close",copied:"Copied ✓"}};
+const QT={ar:{name:"سريع 5",intro:"5 أسئلة متتالية. لكل سؤال 150 نقطة و40 ثانية.",left:"محاولات اليوم",none:"انتهت محاولات اليوم. ارجع بكرة (بتوقيت الرياض).",go:"ابدأ (1/5)",sum:"ملخص الجولة",ok:"صحيحة",pts:"النقاط",time:"الوقت",sec:"ث",again:"جولة جديدة",exit:"إغلاق"},en:{name:"Quick 5",intro:"5 questions in a row. 150 points and 40 seconds each.",left:"Rounds left today",none:"No rounds left today. Come back tomorrow (Riyadh time).",go:"Start (1/5)",sum:"Round summary",ok:"Correct",pts:"Points",time:"Time",sec:"s",again:"New round",exit:"Close"}};
 const qt=()=>QT[lang]||QT.en;
+const QUICK_MAX=3;
+const riyadhDay=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10); // UTC+3, no daylight saving
+function quickUsed(){const q=read("rami_quick",{});return q&&q.day===riyadhDay()?Number(q.used)||0:0}
+const quickLeft=()=>Math.max(0,QUICK_MAX-quickUsed());
 function paintQuick(){
-  $("quickBtn").textContent="⚡ "+qt().name;
+  $("quickBtn").textContent="⚡ "+qt().name+" • "+quickLeft()+"/"+QUICK_MAX;
   $("quickBtn").setAttribute("aria-pressed",!!quick);
   if(quick&&quick.live&&cur){$("badge").hidden=false;$("badge").textContent="⚡ "+quick.n+"/5"}
 }
@@ -1184,18 +1193,18 @@ function quickCard(summary){
     quick.live=false;
     text="✅ "+x.ok+": "+quick.marks.filter(m=>m==="🟩").length+"/5\n⭐ "+x.pts+": "+quick.pts+"\n⏱️ "+x.time+": "+Math.round(quick.ms/1000)+" "+x.sec+"\n"+quick.marks.join("");
   }else quick={live:false,n:0,ms:0,qStart:0,pts:0,marks:[]};
+  const n=quickLeft();
+  text+="\n"+x.left+": "+n+"/"+QUICK_MAX+(n?"":"\n"+x.none);
   render();
   $("qTitle").textContent="⚡ "+(summary?x.sum:x.name);$("qBody").textContent=text;
-  $("qGo").textContent=summary?x.again:x.go;$("qExit").textContent=x.exit;
-  $("qShare").textContent=x.share;$("qShare").hidden=!summary;
+  $("qGo").textContent=summary?x.again:x.go;
+  $("qGo").disabled=!n;$("qExit").textContent=x.exit;
   $("qGo").onclick=()=>{
     if(summary) return quickCard(false);
+    if(!quickLeft()) return quickCard(false); // used up in another tab
+    write("rami_quick",{day:riyadhDay(),used:quickUsed()+1});
     if(isDailyView()) filter=lastFilter;
     quick.live=true;queue=[];started=true;$("gate").hidden=true;$("quickBox").close();showSkip(null);next();
-  };
-  $("qShare").onclick=async()=>{
-    const msg="⚡ شقلب الصور • "+x.name+"\n"+text+"\n"+location.origin+location.pathname;
-    try{if(navigator.share) await navigator.share({text:msg});else{await navigator.clipboard.writeText(msg);$("qShare").textContent=x.copied}}catch(e){}
   };
   if(!$("quickBox").open) $("quickBox").showModal();
 }
@@ -1345,13 +1354,14 @@ function showSkip(lost){
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  if(skipping&&me.score>0){me.score=Math.max(0,me.score-5);write("rami_v1",me);
+  const fine=quick&&quick.live?Math.min(5,quick.pts):5;
+  if(skipping&&fine>0&&me.score>0){me.score=Math.max(0,me.score-fine);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.score!==before&&me.id&&me.name.length>=1){
-      clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},4000); // true: send even a 0 score
+      clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},800); // true: send even a 0 score
     }
   }
-  if(skipping) showSkip(before-me.score);
+  if(skipping&&!(quick&&quick.live&&before===me.score)) showSkip(before-me.score);
   else if(cur) showSkip(null); // moving on from a solved question clears an old notice
   if(quick&&cur){
     quickStop();
@@ -1497,6 +1507,7 @@ function paintTicker(){
 }
 function paintTop(rows){
   paintTicker();
+  const moves=read("rami_ranks",{}).move||{};
   $("top").replaceChildren(...rows.slice(0,50).map((row,i)=>{
     const name=String(row.name||row.handle||"").trim()||"—";
     const li=el("li",""),who=el("span",""),rank=el("span",["🥇","🥈","🥉"][i]||(i+1)+"."),pts=el("b",row.score);
@@ -1510,6 +1521,11 @@ function paintTop(rows){
       const badge=same?xLink(handle):el("span",""),x=el("i","𝕏");badge.className="tw";badge.dir="ltr";x.setAttribute("aria-hidden","true");
       badge.append(x,nm);nm=badge;
     }
+    const step=moves[nameKey(row.name||row.handle||"")];
+    const arrow=el("i",step>0?"▲":step<0?"▼":"–");arrow.className="move "+(step>0?"up":step<0?"down":"same");
+    if(step) arrow.setAttribute("aria-label",step>0?(lang==="ar"?"صعد":"up"):(lang==="ar"?"نزل":"down"));
+    else arrow.setAttribute("aria-hidden","true");
+    rank.append(arrow);
     who.append(rank,nm);
     if(handle&&!same){
       const link=xLink(handle),x=el("i","𝕏");link.className="tw";link.setAttribute("aria-label","X: @"+handle);link.append(x);
@@ -1535,6 +1551,7 @@ function paintTop(rows){
   }));
 }
 function showSaved(){
+  paintedRows="";
   const saved=read("rami_top",[]);
   paintTop(saved.length?saved:me.name?[{name:me.name,score:me.score,x_handle:me.x,tiktok_handle:me.tt}]:[]);
   $("net").hidden=false;
@@ -1553,17 +1570,80 @@ async function sync(sendZero){
         }else showNameMsg("failed");
       }
     }
-    const order="&order=score.desc,updated_at.asc&limit=50";
-    // Until the x_handle column exists, fall back to names and scores only.
-    const rows=await api("scores?select=name,score,x_handle,tiktok_handle"+order).catch(e=>{
-      if(/tiktok_handle/.test(e.message)) return api("scores?select=name,score,x_handle"+order);
-      if(!/x_handle/.test(e.message)) throw e;
-      return api("scores?select=name,score"+order);
-    });
-    if(seq!==syncSeq) return;
-    write("rami_top",rows);paintTop(rows);$("net").hidden=true;
-  }catch(e){if(seq===syncSeq) showSaved()}
+    const rows=await fetchRows();
+    unsent=false;
+    if(seq===syncSeq) applyRows(rows);
+  }catch(e){unsent=true;if(seq===syncSeq) showSaved()}
 }
+async function fetchRows(){
+  const order="&order=score.desc,updated_at.asc&limit=50";
+  // Until the x_handle column exists, fall back to names and scores only.
+  return api("scores?select=name,score,x_handle,tiktok_handle"+order).catch(e=>{
+    if(/tiktok_handle/.test(e.message)) return api("scores?select=name,score,x_handle"+order);
+    if(!/x_handle/.test(e.message)) throw e;
+    return api("scores?select=name,score"+order);
+  });
+}
+// ---- Rank arrows: compared only when the order of the board changes.
+let paintedRows="";
+function trackRanks(rows){
+  const old=read("rami_ranks",{}), order=rows.map(r=>nameKey(r.name||r.handle||""));
+  const prev=Array.isArray(old.order)?old.order:[];
+  if(prev.join("\n")===order.join("\n")) return;
+  const move={};
+  if(prev.length) order.forEach((k,i)=>{const was=prev.indexOf(k);if(was>=0&&was!==i) move[k]=was>i?1:-1});
+  write("rami_ranks",{order,move});
+}
+function applyRows(rows){
+  $("net").hidden=true;
+  const sig=JSON.stringify(rows);
+  if(sig===paintedRows) return; // nothing new: keep the list and the ticker as they are
+  trackRanks(rows);write("rami_top",rows);paintTop(rows);paintedRows=sig;
+}
+// ---- Live board: polling (backs off on errors) plus Realtime as a "something changed" signal.
+const POLL=12000;
+let unsent=false, refreshing=false, pollTimer=0, fails=0;
+async function refresh(){
+  if(refreshing||document.hidden) return;
+  refreshing=true;
+  try{
+    if(unsent){await sync();fails=unsent?fails+1:0}
+    else{const seq=syncSeq, rows=await fetchRows();if(seq===syncSeq) applyRows(rows);fails=0}
+  }catch(e){fails++}
+  refreshing=false;
+}
+function poll(delay){
+  clearTimeout(pollTimer);
+  pollTimer=setTimeout(async()=>{await refresh();poll()},delay??Math.min(POLL*2**Math.min(fails,4),120000));
+}
+let ws=null, beat=0, wsFails=0, wsRetry=0, soon=0;
+function live(){
+  if(ws||document.hidden||!window.WebSocket) return;
+  clearTimeout(wsRetry);
+  const sock=ws=new WebSocket(SUPABASE_URL.replace(/^http/,"ws")+"/realtime/v1/websocket?vsn=1.0.0&apikey="+SUPABASE_ANON_KEY);
+  const send=(topic,event,payload)=>{if(sock.readyState===1) sock.send(JSON.stringify({topic,event,payload,ref:String(Date.now())}))};
+  sock.onopen=()=>{
+    send("realtime:scores","phx_join",{config:{postgres_changes:[{event:"*",schema:"public",table:"scores"}]}});
+    beat=setInterval(()=>send("phoenix","heartbeat",{}),25000);
+  };
+  sock.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.topic!=="realtime:scores") return;
+    if(m.event==="postgres_changes"){if(!soon) soon=setTimeout(()=>{soon=0;refresh()},2000)} // merge bursts
+    else if(m.event==="system"&&m.payload?.status==="ok") wsFails=0;
+    else if(m.event==="phx_error"||m.event==="phx_close"||m.payload?.status==="error") sock.close();
+  };
+  sock.onclose=()=>{
+    clearInterval(beat);
+    if(ws!==sock) return;
+    ws=null;
+    if(!document.hidden) wsRetry=setTimeout(live,Math.min(5000*2**wsFails++,300000));
+  };
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){clearTimeout(pollTimer);clearTimeout(wsRetry);const old=ws;ws=null;clearInterval(beat);old?.close()}
+  else{fails=0;poll(0);live()}
+});
 function award(){
   if(me.done.includes(cur.id)) return;
   me.done.push(cur.id);
@@ -1821,7 +1901,7 @@ $("termsOpen").onclick=()=>{$("terms").showModal();$("terms").scrollTop=0};
 $("termsClose").onclick=()=>$("terms").close();
 
 next();
-sync();
+sync();poll();live();
 loadRemote();
 checkOrders();
 loadVip();
