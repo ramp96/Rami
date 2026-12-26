@@ -239,6 +239,9 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #buy[hidden]{display:none}
 #top li.vip{box-shadow:inset 0 0 0 2px var(--gold);border-radius:12px}
 #top li.vip .who{color:#a16207;font-weight:800}
+#gate{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:var(--soft,var(--bg))}
+#gate[hidden]{display:none}
+#start{min-width:160px;min-height:56px;font-size:1.25rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -248,7 +251,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <div class="hdrTools"><span class="langwrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></span><div id="recRow"><button type="button" id="recShow"></button><button type="button" id="recOpen"></button></div></div>
   </header>
   <div class="row">
-    <button type="button" id="buy" hidden>👑 VIP</button>
+    <button type="button" id="buy" aria-haspopup="dialog">👑 VIP</button>
   </div>
   <nav class="tabs" id="tabs">
     <button type="button" data-f="daily"></button>
@@ -262,7 +265,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
   <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
     <div class="ticker" id="ticker" dir="ltr" role="group"></div>
-    <div class="frame loading" id="frame"><img id="pic" alt="" draggable="false" hidden><canvas class="scene-img" id="view" aria-hidden="true"></canvas><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
+    <div class="frame loading" id="frame"><img id="pic" alt="" draggable="false" hidden><canvas class="scene-img" id="view" aria-hidden="true"></canvas><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span><div id="gate"><button type="button" class="primary" id="start">ابدأ</button></div></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
     <p id="roundNote" role="status" hidden></p>
@@ -870,16 +873,16 @@ it:["Con","Regia","Ideatore"],tr:["Başrol","Yönetmen","Yaratıcı"],ru:["В г
 };
 // Skip penalty note: [before skipping, just deducted, score already 0]
 const SKIP={
-ar:["تخطي السؤال يخصم 10 نقاط (الحد الأدنى 0)","تم خصم {n} نقاط • النقاط الحالية: {x}","النقاط بالفعل 0 • لم يتم الخصم"],
-en:["Skipping costs 10 points (minimum 0)","{n} points deducted • Score: {x}","Score is already 0 • Nothing deducted"],
-es:["Saltar resta 10 puntos (mínimo 0)","{n} puntos descontados • Puntos: {x}","Ya tienes 0 puntos • No se descontó nada"],
-fr:["Passer coûte 10 points (minimum 0)","{n} points retirés • Score : {x}","Score déjà à 0 • Rien n’a été retiré"],
-de:["Überspringen kostet 10 Punkte (Minimum 0)","{n} Punkte abgezogen • Punkte: {x}","Punktestand ist schon 0 • Kein Abzug"],
-pt:["Pular custa 10 pontos (mínimo 0)","{n} pontos descontados • Pontos: {x}","Você já tem 0 pontos • Nada foi descontado"],
-it:["Saltare costa 10 punti (minimo 0)","{n} punti sottratti • Punti: {x}","Hai già 0 punti • Nessuna sottrazione"],
-tr:["Soruyu geçmek 10 puan götürür (en az 0)","{n} puan düşüldü • Puan: {x}","Puan zaten 0 • Düşülmedi"],
-ru:["Пропуск стоит 10 очков (минимум 0)","Списано очков: {n} • Счёт: {x}","Очков уже 0 • Ничего не списано"],
-ja:["スキップすると10点減点（最低0点）","{n}点減点 • 現在のスコア: {x}","スコアはすでに0点 • 減点なし"]
+ar:["تخطي السؤال يخصم 5 نقاط (الحد الأدنى 0)","تم خصم {n} نقاط • النقاط الحالية: {x}","النقاط بالفعل 0 • لم يتم الخصم"],
+en:["Skipping costs 5 points (minimum 0)","{n} points deducted • Score: {x}","Score is already 0 • Nothing deducted"],
+es:["Saltar resta 5 puntos (mínimo 0)","{n} puntos descontados • Puntos: {x}","Ya tienes 0 puntos • No se descontó nada"],
+fr:["Passer coûte 5 points (minimum 0)","{n} points retirés • Score : {x}","Score déjà à 0 • Rien n’a été retiré"],
+de:["Überspringen kostet 5 Punkte (Minimum 0)","{n} Punkte abgezogen • Punkte: {x}","Punktestand ist schon 0 • Kein Abzug"],
+pt:["Pular custa 5 pontos (mínimo 0)","{n} pontos descontados • Pontos: {x}","Você já tem 0 pontos • Nada foi descontado"],
+it:["Saltare costa 5 punti (minimo 0)","{n} punti sottratti • Punti: {x}","Hai già 0 punti • Nessuna sottrazione"],
+tr:["Soruyu geçmek 5 puan götürür (en az 0)","{n} puan düşüldü • Puan: {x}","Puan zaten 0 • Düşülmedi"],
+ru:["Пропуск стоит 5 очков (минимум 0)","Списано очков: {n} • Счёт: {x}","Очков уже 0 • Ничего не списано"],
+ja:["スキップすると5点減点（最低0点）","{n}点減点 • 現在のスコア: {x}","スコアはすでに0点 • 減点なし"]
 };
 const XPH={ar:"حساب X (اختياري)",en:"X account (optional)",es:"Cuenta de X (opcional)",fr:"Compte X (facultatif)",de:"X-Konto (optional)",pt:"Conta no X (opcional)",it:"Account X (facoltativo)",tr:"X hesabı (isteğe bağlı)",ru:"Аккаунт X (необязательно)",ja:"Xアカウント（任意）"};
 // Accepts "@name", "name" or a pasted profile link. Keeps only what an X handle may contain.
@@ -947,7 +950,8 @@ function render(){
   $("supportTitle").textContent=ar?"الدعم":"Support";
   $("termsOpen").textContent=ar?"الشروط والأحكام":"Terms (Arabic)";
   paintVip();
-  $("buy").hidden=!VIP_PAY_ENABLED;
+  $("start").textContent=START[lang]||START.en;
+  $("next").disabled=!started;
   paintTicker();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
@@ -1140,6 +1144,9 @@ function saveDaily(){
   write("rami_daily",daily);
   if(daily.status==="ok") bumpStreak(daily.day);
 }
+let started=false; // nothing loads and no timer runs until Start is pressed
+const START={ar:"ابدأ",en:"Start",es:"Empezar",fr:"Commencer",de:"Start",pt:"Começar",it:"Inizia",tr:"Başla",ru:"Начать",ja:"スタート"};
+$("start").onclick=()=>{if(started) return;started=true;$("gate").hidden=true;next()};
 async function next(){
   const my=++token;
   solved=false;
@@ -1147,6 +1154,7 @@ async function next(){
   cur=null;done=false;earned=false;hints=0;clears=0;blur=7;status="";
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
+  if(!started){$("frame").classList.remove("loading");return}
   if(isDailyView()) return loadDaily(my);
   const pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
   for(let tries=pool.length;tries>0;tries--){
@@ -1262,11 +1270,11 @@ function showSkip(lost){
   skipLost=lost;paintSkip();
   if(lost!==null) skipTimer=setTimeout(()=>showSkip(null),lost?2500:2000);
 }
-// Skipping an unsolved question costs 10 points (never below 0).
+// Skipping an unsolved question costs 5 points (never below 0).
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  if(skipping&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
+  if(skipping&&me.score>0){me.score=Math.max(0,me.score-5);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.score!==before&&me.id&&me.name.length>=1){
       clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},4000); // true: send even a 0 score
