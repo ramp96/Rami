@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>رمي صور</title>
+<title>شقلب الصور</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a5456a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23611e38%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22rotate%2812%2020%2015%29%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2217%22%20rx%3D%223%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2214%22%20y%3D%229%22%20width%3D%2211%22%20height%3D%2210%22%20rx%3D%221.5%22%20fill%3D%22%23312e81%22/%3E%3Cpath%20d%3D%22M17.5%2011.500v5l4.500-2.500z%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Cpath%20d%3D%22M4%2012h5M3%2017h6M5%2022h5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -235,17 +235,20 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #terms h3{font-size:.95rem;margin-bottom:2px}
 #terms p{font-size:.85rem;line-height:1.8}
 #terms a{color:var(--acc);overflow-wrap:anywhere}
+#roundNote{text-align:center;font-size:.82rem;color:var(--mute);font-weight:800}
+#buy[hidden]{display:none}
+#top li.vip{box-shadow:inset 0 0 0 2px var(--gold);border-radius:12px}
+#top li.vip .who{color:#a16207;font-weight:800}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>رمي صور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5456a"/><stop offset="1" stop-color="#611e38"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
+    <h1>شقلب الصور<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5456a"/><stop offset="1" stop-color="#611e38"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><g transform="rotate(12 20 15)"><rect x="12" y="7" width="15" height="17" rx="3" fill="#fff"/><rect x="14" y="9" width="11" height="10" rx="1.5" fill="#312e81"/><path d="M17.5 11.500v5l4.500-2.500z" fill="#fff"/></g><path d="M4 12h5M3 17h6M5 22h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></h1>
     <div class="hdrTools"><span class="langwrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></span><div id="recRow"><button type="button" id="recShow"></button><button type="button" id="recOpen"></button></div></div>
   </header>
   <div class="row">
-    <div class="keypill"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="keys"></span><b id="keys">3</b></div>
-    <button type="button" id="buy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M13 10l2 2"/></svg><span data-t="buy"></span></button>
+    <button type="button" id="buy" hidden>👑 VIP</button>
   </div>
   <nav class="tabs" id="tabs">
     <button type="button" data-f="daily"></button>
@@ -256,12 +259,13 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <button type="button" data-f="football"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-2M14.500 15.500l3 3.500M9.500 15.500L6.500 19M8 11L3.500 9"/></svg><span data-t="football"></span></button>
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
-  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span><button type="button" id="retry" hidden></button></div>
+  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
   <section class="card">
     <div class="ticker" id="ticker" dir="ltr" role="group"></div>
     <div class="frame loading" id="frame"><img id="pic" alt="" draggable="false" hidden><canvas class="scene-img" id="view" aria-hidden="true"></canvas><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
     <p class="actor" id="actor" hidden></p>
     <ul id="hintBox" hidden></ul>
+    <p id="roundNote" role="status" hidden></p>
     <form class="row" id="form">
       <input id="guess" autocomplete="off">
       <button class="primary" id="check" data-t="check"></button>
@@ -311,7 +315,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <h2 id="termsTitle">الشروط والأحكام</h2>
     <section><h3>الاستخدام المقبول</h3><p>اللعبة للترفيه. تُمنع محاولات الغش أو استغلال الثغرات أو إزعاج اللاعبين في لوحة الصدارة.</p></section>
     <section><h3>الحسابات والأسماء</h3><p>أسماء اللاعبين والنتائج تظهر للعامة في لوحة الصدارة، ويحق للإدارة إخفاء الأسماء المخالفة أو تعديلها.</p></section>
-    <section><h3>اشتراك VIP والمزايا</h3><p>يمنح VIP مزايا إضافية لفترة محددة (مثل 168 ساعة)، ويُدار حالياً يدوياً في قاعدة البيانات. لا يترتب على التفعيل اليدوي أو التجريبي أي التزام دائم. الدفع الإلكتروني لاشتراك VIP متوقف مؤقتاً لحين تفعيل بوابة الدفع رسمياً.</p></section>
+    <section><h3>اشتراك VIP والمزايا</h3><p>مزايا VIP شكلية فقط: تاج وشارة VIP وإطار ولون مميز للاسم في لوحة الصدارة. لا يمنح أي نقاط أو مساعدات مجانية أو خصومات أو أفضلية في اللعب. يُدار حالياً يدوياً، والدفع الإلكتروني متوقف لحين تفعيله رسمياً.</p></section>
     <section><h3>الاسترجاع والتعديل</h3><p>عند تفعيل الدفع لاحقاً، تخضع عمليات الشراء لسياسة البوابة المعتمدة. ويحق للمشرف تعديل المزايا أو إيقاف الخدمة مؤقتاً للصيانة أو لأسباب تقنية.</p></section>
     <section><h3>إخلاء المسؤولية والخصوصية</h3><p>الخدمة تُقدَّم «كما هي» دون ضمان عدم انقطاعها، ولا يُنصح بإدخال بيانات حساسة في الحقول الاختيارية.</p></section>
     <section><h3>التواصل والدعم</h3><p>للاستفسارات أو البلاغات: عبر X <a href="https://x.com/ramil7l" target="_blank" rel="noopener noreferrer" dir="ltr">@ramil7l</a> أو البريد الإلكتروني <a href="mailto:Rami-L002@hotmail.com" dir="ltr">Rami-L002@hotmail.com</a>.</p></section>
@@ -320,15 +324,10 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 </dialog>
 <dialog id="store" aria-labelledby="storeTitle">
   <div class="box">
-    <h2 id="storeTitle" data-t="buy"></h2>
-    <p class="testBadge" id="testBadge" hidden></p>
-    <button class="pack" data-pack="0"><span data-t="p1"></span><strong data-t="c1"></strong></button>
-    <button class="pack" data-pack="1"><span data-t="p2"></span><strong data-t="c2"></strong></button>
-    <button class="pack" data-pack="2"><span data-t="p3"></span><strong data-t="c3"></strong></button>
+    <h2 id="storeTitle">👑 VIP</h2>
     <h3 id="vipTitle"></h3>
     <p class="note" id="vipPerks"></p>
     <button type="button" class="vipbtn" data-vip="vip_week"><span></span><strong></strong></button>
-    <p class="note" id="gateNote" data-t="gate"></p>
     <p id="payMsg" role="status"></p>
     <button id="close" data-t="close"></button>
   </div>
@@ -345,18 +344,18 @@ const PAYMENT_CHECKOUT_URL = "https://throw-images-pay.ramp-2017.workers.dev/che
 const SUPABASE_URL = "https://pviqxxemvheyrduenbtp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_mTY_i0YTZ0LTLesN_vl-gQ_z-oQMohG";
 
-const K = "keys buy all foreign arabic series check next reveal clarify hint ph ok no need answer empty cost p1 p2 p3 c1 c2 c3 gate soon close free board score save name offline full football cars".split(" ");
+const K = "all foreign arabic series check next reveal clarify hint ph ok no answer empty soon close free board score save name offline full football cars".split(" ");
 const L = {
-en:["English","Keys","Buy keys","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct! +1 key","Not quite, try again","Not enough keys","Answer","No images available here","-1 key","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Real payment requires a payment gateway.","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed","Football","Cars"],
-ar:["العربية","المفاتيح","شراء مفاتيح","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة! +1 مفتاح","هجت معاك ياوحش حاول من جديد","المفاتيح لا تكفي","الإجابة","لا توجد صور متاحة هنا","-1 مفتاح","10 مفاتيح","30 مفتاح","100 مفتاح","10 ريال","20 ريال","65 ريال","تنبيه: الدفع الفعلي يتطلب بوابة دفع.","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف","كرة القدم","السيارات"],
-es:["Español","Llaves","Comprar llaves","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto! +1 llave","No es, inténtalo otra vez","No tienes llaves suficientes","Respuesta","No hay imágenes disponibles","-1 llave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","El pago real requiere una pasarela de pago.","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas","Fútbol","Coches"],
-fr:["Français","Clés","Acheter des clés","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Bravo ! +1 clé","Raté, réessayez","Pas assez de clés","Réponse","Aucune image disponible","-1 clé","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Le paiement réel nécessite une passerelle de paiement.","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées","Football","Voitures"],
-de:["Deutsch","Schlüssel","Schlüssel kaufen","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig! +1 Schlüssel","Leider falsch","Nicht genug Schlüssel","Antwort","Keine Bilder verfügbar","-1 Schlüssel","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Echte Zahlungen benötigen ein Zahlungsgateway.","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt","Fußball","Autos"],
-pt:["Português","Chaves","Comprar chaves","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Certo! +1 chave","Ainda não, tente de novo","Chaves insuficientes","Resposta","Nenhuma imagem disponível","-1 chave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","O pagamento real exige um gateway de pagamento.","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas","Futebol","Carros"],
-it:["Italiano","Chiavi","Compra chiavi","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Esatto! +1 chiave","Sbagliato, riprova","Chiavi insufficienti","Risposta","Nessuna immagine disponibile","-1 chiave","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Il pagamento reale richiede un gateway di pagamento.","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate","Calcio","Auto"],
-tr:["Türkçe","Anahtarlar","Anahtar al","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru! +1 anahtar","Olmadı, tekrar dene","Yeterli anahtar yok","Cevap","Görsel bulunamadı","-1 anahtar","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Gerçek ödeme için bir ödeme altyapısı gerekir.","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı","Futbol","Arabalar"],
-ru:["Русский","Ключи","Купить ключи","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно! +1 ключ","Неверно, попробуйте ещё","Не хватает ключей","Ответ","Нет доступных изображений","-1 ключ","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","Для реальной оплаты нужен платёжный шлюз.","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты","Футбол","Машины"],
-ja:["日本語","カギ","ショップ","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！カギ+1","残念、もう一度","カギが足りません","答え","表示できる画像がありません","カギ-1","🔑 × 10","🔑 × 30","🔑 × 100","10 SAR","20 SAR","65 SAR","実際の支払いには決済サービスが必要です。","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました","サッカー","車"]
+en:["English","All","Foreign Movies","Arabic Movies","Series","Check","Next","Reveal","Clarify","Hint","Type the title","Correct!","Not quite, try again","Answer","No images available here","Payment is not available yet.","Close","Free","Top 100 players","Score","Save","Your name","Can’t connect. Showing the saved list.","All letters revealed","Football","Cars"],
+ar:["العربية","الكل","أفلام أجنبية","أفلام عربية","مسلسلات","تحقق","التالي","كشف الإجابة","توضيح الصورة","تلميح","اكتب الاسم","إجابة صحيحة!","هجت معاك ياوحش حاول من جديد","الإجابة","لا توجد صور متاحة هنا","الدفع غير متاح حالياً.","إغلاق","مجاني","أفضل 100 لاعب","نقاطك","حفظ","اسمك","تعذّر الاتصال، تظهر القائمة المحفوظة.","تم كشف جميع الحروف","كرة القدم","السيارات"],
+es:["Español","Todo","Cine extranjero","Cine árabe","Series","Comprobar","Siguiente","Revelar","Aclarar","Pista","Escribe el título","¡Correcto!","No es, inténtalo otra vez","Respuesta","No hay imágenes disponibles","El pago aún no está disponible.","Cerrar","Gratis","Top 100 jugadores","Puntos","Guardar","Tu nombre","Sin conexión. Se muestra la lista guardada.","Todas las letras reveladas","Fútbol","Coches"],
+fr:["Français","Tout","Films étrangers","Films arabes","Séries","Vérifier","Suivant","Révéler","Éclaircir","Indice","Saisissez le titre","Correct !","Raté, réessayez","Réponse","Aucune image disponible","Le paiement n’est pas encore disponible.","Fermer","Gratuit","Top 100 des joueurs","Score","Enregistrer","Votre nom","Connexion impossible. Liste enregistrée affichée.","Toutes les lettres sont révélées","Football","Voitures"],
+de:["Deutsch","Alle","Ausländische Filme","Arabische Filme","Serien","Prüfen","Weiter","Auflösen","Schärfen","Tipp","Titel eingeben","Richtig!","Leider falsch","Antwort","Keine Bilder verfügbar","Bezahlen ist noch nicht möglich.","Schließen","Gratis","Top 100 Spieler","Punkte","Speichern","Dein Name","Keine Verbindung. Gespeicherte Liste wird angezeigt.","Alle Buchstaben aufgedeckt","Fußball","Autos"],
+pt:["Português","Tudo","Filmes estrangeiros","Filmes árabes","Séries","Verificar","Próximo","Revelar","Clarear","Dica","Digite o título","Correto!","Ainda não, tente de novo","Resposta","Nenhuma imagem disponível","O pagamento ainda não está disponível.","Fechar","Grátis","Top 100 jogadores","Pontos","Salvar","Seu nome","Sem conexão. Exibindo a lista salva.","Todas as letras reveladas","Futebol","Carros"],
+it:["Italiano","Tutti","Film stranieri","Film arabi","Serie","Controlla","Avanti","Rivela","Schiarisci","Indizio","Scrivi il titolo","Corretto!","Sbagliato, riprova","Risposta","Nessuna immagine disponibile","Il pagamento non è ancora disponibile.","Chiudi","Gratis","Top 100 giocatori","Punti","Salva","Il tuo nome","Connessione assente. Elenco salvato.","Tutte le lettere rivelate","Calcio","Auto"],
+tr:["Türkçe","Tümü","Yabancı Filmler","Arap Filmleri","Diziler","Kontrol et","Sonraki","Cevabı göster","Netleştir","İpucu","Adını yazın","Doğru!","Olmadı, tekrar dene","Cevap","Görsel bulunamadı","Ödeme henüz kullanılamıyor.","Kapat","Ücretsiz","İlk 100 oyuncu","Puan","Kaydet","Adın","Bağlantı yok. Kayıtlı liste gösteriliyor.","Tüm harfler açıldı","Futbol","Arabalar"],
+ru:["Русский","Все","Зарубежные фильмы","Арабские фильмы","Сериалы","Проверить","Дальше","Ответ","Прояснить","Подсказка","Введите название","Верно!","Неверно, попробуйте ещё","Ответ","Нет доступных изображений","Оплата пока недоступна.","Закрыть","Бесплатно","Топ-100 игроков","Очки","Сохранить","Ваше имя","Нет связи. Показан сохранённый список.","Все буквы открыты","Футбол","Машины"],
+ja:["日本語","すべて","洋画","アラブ映画","ドラマ","判定","次へ","答えを見る","鮮明に","ヒント","タイトルを入力","正解！","残念、もう一度","答え","表示できる画像がありません","支払いはまだ利用できません。","閉じる","無料","トップ100プレイヤー","スコア","保存","名前","接続できません。保存済みの一覧です。","すべての文字を表示しました","サッカー","車"]
 };
 const G = {
 en:"Sci-fi|Drama|Crime|Comedy|Thriller|Mystery|History|War|Horror",ar:"خيال علمي|دراما|جريمة|كوميديا|إثارة|غموض|تاريخي|حرب|رعب",
@@ -892,8 +891,6 @@ const FILTERS=["all","arabic","foreign","series","football","cars"];
 let lastFilter="all";
 try{const v=localStorage.getItem("rami_filter");if(FILTERS.includes(v)) lastFilter=v}catch(e){}
 let lang="ar", filter=lastFilter, cur=null, earned=false, blur=7, hints=0, clears=0, done=false, token=0, queue=[], status="";
-let keys=3;
-try{const v=localStorage.getItem("cb_keys"); if(v!==null) keys=Math.max(0,parseInt(v,10)||0)}catch(e){}
 
 try{const v=localStorage.getItem("cb_lang"); if(v&&L[v]) lang=v}catch(e){}
 
@@ -913,7 +910,6 @@ function render(){
   $("guess").placeholder=t("ph");
   $("guess").setAttribute("aria-label",t("ph"));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
-  $("keys").textContent=keys;
   const shown=status==="answer"&&cur;
   $("msg").classList.toggle("answer",!!shown);
   $("msg").classList.toggle("wrong",status==="no");
@@ -928,8 +924,8 @@ function render(){
     $("actor").replaceChildren(label,(ar&&cur.leadActorAr)||cur.leadActor);
   }
   const hs=cur?hintState():null;
-  const clueItems=hs?hs.clues.slice(0,hints).map(x=>el("li",x)):[];
-  if(hs&&hints>hs.clues.length) clueItems.push(letterHint(hs,hints-hs.clues.length));
+  const clueItems=hs&&hints?hs.clues.map(x=>el("li",x)):[];
+  if(hs&&hints>1) clueItems.push(letterHint(hs,hints-1));
   const noMore=!hs||hints>=hs.total;
   $("hintBox").hidden=!hints||!cur;
   $("hintBox").replaceChildren(...clueItems);
@@ -938,7 +934,7 @@ function render(){
     const kids=[el("span",ar?"كفو يا وحش! جبتها وهي طايرة 🔥":"✓ "+t("ok").split(/[!！]/)[0]),...titleLines()];
     const reward=el("span","");
     reward.className="reward";reward.dir="ltr";
-    reward.append(rewardItem("+1",KEY_ICON,ar?"مفتاح":"key"),...(earned?[rewardItem("+"+earned,STAR_ICON,ar?"نقطة":"points")]:[]));
+    reward.append(...(earned?[rewardItem("+"+earned,STAR_ICON,ar?"نقطة":"points")]:[]));
     kids[0].dir="auto";
     $("win").replaceChildren(...kids,reward);
   }
@@ -951,6 +947,7 @@ function render(){
   $("supportTitle").textContent=ar?"الدعم":"Support";
   $("termsOpen").textContent=ar?"الشروط والأحكام":"Terms (Arabic)";
   paintVip();
+  $("buy").hidden=!VIP_PAY_ENABLED;
   paintTicker();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
   chip("hintCost",hints,!cur||done||!left||noMore);
@@ -968,7 +965,9 @@ function render(){
   const off=!cur||done;
   $("check").disabled=$("reveal").disabled=off;
   $("clarify").disabled=off||!left||blur<=0;
-  $("hint").disabled=off||!left||noMore;
+  $("hint").disabled=off||!left||noMore||helpCost(hints)>roundPoints();
+  if(helpCost(clears)>roundPoints()) $("clarify").disabled=true;
+  paintRound(off||!left,noMore);
   $("view").classList.toggle("sharp",blur<=0);
   $("view").style.filter=blur>0?`blur(${blur}px)`:"none";
   $("view").style.transform=blur>0?"scale(1.04)":"none";
@@ -996,28 +995,32 @@ function startTimer(secs=LIMIT){
   },250);
 }
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
-const KEY_ICON='<svg class="keyIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="16" r="4.5"/><path d="M11.200 12.800L20 4M16.500 7.500l3 3M13.800 10.200l2.200 2.200"/></svg>';
 const STAR_ICON='<svg class="starIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800l2.800 5.800 6.300.9-4.600 4.400 1.100 6.300L12 17.200l-5.600 3 1.100-6.300-4.600-4.400 6.300-.9z"/></svg>';
 function rewardItem(amount,icon,label){
   const item=el("span","");item.innerHTML=icon;item.prepend(el("b",amount));
   item.setAttribute("role","img");item.setAttribute("aria-label",amount+" "+label);
   return item;
 }
+// Presses 1-2 are free, then 5, 10, 15... taken from this round's points (never below 0).
+const helpCost=used=>used<2?0:(used-1)*5;
+const spentOn=used=>{let s=0;for(let i=0;i<used;i++) s+=helpCost(i);return s};
+const roundBase=()=>isDailyView()?70:50;
+const roundPoints=()=>roundBase()-spentOn(hints)-spentOn(clears);
+const BLUR=[7,5.5,4,3,2,1,0]; // blur level after each clarify press
+const ROUND={ar:["رصيد الجولة","لا يكفي للمساعدة التالية"],en:["Round points","Not enough for the next help"],es:["Puntos de la ronda","No alcanzan para otra ayuda"],fr:["Points de la manche","Insuffisants pour l’aide suivante"],de:["Rundenpunkte","Nicht genug für die nächste Hilfe"],pt:["Pontos da rodada","Insuficientes para a próxima ajuda"],it:["Punti del turno","Non bastano per il prossimo aiuto"],tr:["Tur puanı","Sonraki yardım için yetersiz"],ru:["Очки раунда","Не хватает на следующую подсказку"],ja:["ラウンドの持ち点","次のヒントには足りません"]};
+function paintRound(off,noMore){
+  $("roundNote").hidden=off;
+  const p=roundPoints(), x=ROUND[lang]||ROUND.en;
+  const short=(!noMore&&helpCost(hints)>p)||(blur>0&&helpCost(clears)>p);
+  $("roundNote").textContent=x[0]+": "+p+(short?" • ⚠️ "+x[1]:"");
+}
 function chip(id,used,off){
-  const c=$(id);
+  const c=$(id), cost=helpCost(used);
   c.hidden=off;
-  const free=used<freeLimit(), vip=vipActive();
-  c.textContent=!free?"−1 🔑":vip?"VIP "+(freeLimit()-used):t("free");
-  c.classList.toggle("is-free",free);
-  c.parentElement.title=free?t("free"):t("cost");
+  c.textContent=cost?"−"+cost:t("free");
+  c.classList.toggle("is-free",!cost);
+  c.parentElement.title=c.textContent;
 }
-function setKeys(n){keys=n; try{localStorage.setItem("cb_keys",n)}catch(e){}}
-function spend(n){
-  if(keys<n){status="need";render();return false}
-  setKeys(keys-n);status="";return true;
-}
-
-// Draw the picture on a canvas: nothing to long-press, save or open in a new tab.
 // While unsolved and blurred, only a small copy is drawn.
 function paintPic(){
   const img=$("pic"),c=$("view");
@@ -1118,7 +1121,7 @@ async function loadDaily(my){
     if(my!==token) return;
     if(!src) continue;
     if(!daily) daily={day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0};
-    cur=it;hints=daily.hints;clears=daily.clears;blur=Math.max(0,7-2.5*clears);
+    cur=it;hints=daily.hints;clears=daily.clears;blur=BLUR[Math.min(clears,6)];
     if(daily.status!=="open"){done=true;solved=true;blur=0;status=daily.status;earned=daily.points}
     $("pic").src=src;render();$("pic").hidden=false;$("frame").classList.remove("loading");
     if(!done){
@@ -1208,7 +1211,8 @@ function hintState(){
   ].filter(Boolean);
   const words=title().trim().split(/\s+/).map(chars);
   const count=words.flat().filter(isLetter).length;
-  const total=clues.length+1+Math.max(0,count-2);
+  if(!clues.length) clues.push("🔤 "+count);
+  const total=2+Math.max(0,count-2);
   return {clues,words,count,total};
 }
 // step 1 shows the first and last letters; each later step adds the next one.
@@ -1240,20 +1244,17 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
-  if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
+  if(matches(cur,g)){solved=true;const before=me.score;award();earned=me.score-before;finish("ok")}
   else{status="no";if(isDailyView()&&daily){daily.wrong=true;write("rami_daily",daily)}render()}
 };
-$("clarify").onclick=()=>{if(left&&(clears<freeLimit()||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
-$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(hints<freeLimit()||spend(1)){hints++;status="";render()}};
+$("clarify").onclick=()=>{if(!cur||done||!left||blur<=0||helpCost(clears)>roundPoints()) return;clears++;status="";blur=BLUR[Math.min(clears,6)];render()};
+$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total||helpCost(hints)>roundPoints()) return;hints++;status="";render()};
 $("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}finish("answer")};
 // skipLost: null = quiet text, 0 = score was already 0, above 0 = points just deducted.
 let skipLost=null, skipTimer=0;
 function paintSkip(){
   const note=$("skipNote");
-  const shields=shieldsLeft();
-  note.textContent=skipLost==="shield"?vipText().shieldUsed+shields
-    :skipLost===null&&shields?vipText().shieldReady+shields
-    :SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
+  note.textContent=SKIP[lang][skipLost===null?0:skipLost?1:2].replace("{n}",skipLost).replace("{x}",me.score);
   note.classList.toggle("hit",skipLost>0);
 }
 function showSkip(lost){
@@ -1265,15 +1266,13 @@ function showSkip(lost){
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  const shielded=skipping&&me.score>0&&useShield();
-  if(skipping&&me.score>0&&!shielded){me.score=Math.max(0,me.score-10);write("rami_v1",me);
+  if(skipping&&me.score>0){me.score=Math.max(0,me.score-10);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.score!==before&&me.id&&me.name.length>=1){
       clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},4000); // true: send even a 0 score
     }
   }
-  if(shielded) showShield();
-  else if(skipping) showSkip(before-me.score);
+  if(skipping) showSkip(before-me.score);
   else if(cur) showSkip(null); // moving on from a solved question clears an old notice
   if(isDailyView()){filter=lastFilter;queue=[]}
   next();
@@ -1282,46 +1281,21 @@ $("close").onclick=()=>$("store").close();
 
 // ---- Store
 // [test badge, keys added, awaiting confirmation, payment failed]
-const PAY = {
-en:["Test mode: you will not be charged","Keys added","Waiting for payment confirmation","The payment was not completed"],
-ar:["وضع تجريبي - لا يوجد خصم مالي","تمت إضافة المفاتيح","بانتظار تأكيد الدفع","لم تكتمل عملية الدفع"],
-es:["Modo de prueba: no se cobra nada","Llaves añadidas","Esperando la confirmación del pago","El pago no se completó"],
-fr:["Mode test : aucun débit","Clés ajoutées","En attente de confirmation du paiement","Le paiement n’a pas abouti"],
-de:["Testmodus: Es wird nichts abgebucht","Schlüssel hinzugefügt","Warten auf die Zahlungsbestätigung","Die Zahlung wurde nicht abgeschlossen"],
-pt:["Modo de teste: nada será cobrado","Chaves adicionadas","Aguardando a confirmação do pagamento","O pagamento não foi concluído"],
-it:["Modalità di prova: nessun addebito","Chiavi aggiunte","In attesa di conferma del pagamento","Il pagamento non è andato a buon fine"],
-tr:["Test modu: ücret alınmaz","Anahtarlar eklendi","Ödeme onayı bekleniyor","Ödeme tamamlanmadı"],
-ru:["Тестовый режим: деньги не списываются","Ключи добавлены","Ожидаем подтверждение оплаты","Оплата не прошла"],
-ja:["テストモード：料金はかかりません","カギを追加しました","支払いの確認を待っています","支払いは完了しませんでした"]
-};
-const PACKS=[{keys:10,sar:10},{keys:30,sar:20},{keys:100,sar:65}];
+const PAY={ar:["بانتظار تأكيد الدفع","لم تكتمل عملية الدفع"],en:["Waiting for payment confirmation","The payment was not completed"]};
 const isTest=PAYMENT_MODE==="test"; // any other value is treated as "gateway"
 let payNote=null, paying=false, checking=false;
 
 function paintStore(){
-  $("testBadge").hidden=!isTest;
-  $("testBadge").textContent=PAY[lang][0];
-  $("gateNote").hidden=isTest;
+  const p=PAY[lang]||PAY.en;
   $("payMsg").textContent=!payNote?(VIP_PAY_ENABLED?"":vipText().soon):
-    payNote==="soon"?t("soon"):
-    payNote==="added"?"✓ "+PAY[lang][1]+" · 🔑 "+keys:
     payNote==="vipOn"?"✓ "+vipText().on+" "+vipUntilText():
     payNote==="vipSoon"?vipText().soon:
     payNote==="vipTest"?vipText().test:
-    PAY[lang][payNote==="pending"?2:3];
-  document.querySelectorAll(".pack").forEach(x=>x.disabled=paying);
-  document.querySelectorAll(".vipbtn").forEach(x=>x.disabled=paying||!VIP_PAY_ENABLED);
+    p[payNote==="pending"?0:1];
+  document.querySelectorAll(".vipbtn").forEach(x=>{x.disabled=paying||!VIP_PAY_ENABLED;x.hidden=!VIP_PAY_ENABLED});
   paintPlans();
 }
 function note(n){payNote=n;paintStore()}
-
-function addKeys(n){
-  let stored=keys;
-  try{stored=parseInt(localStorage.getItem("cb_keys")??keys,10)||0}catch(e){}
-  setKeys(Math.max(0,stored)+n);
-  if(status==="need") status="";
-  render();
-}
 
 const gatewayReady=()=>PAYMENT_CHECKOUT_URL.startsWith("https://");
 async function gateway(url,body){
@@ -1349,34 +1323,13 @@ async function checkOrders(){
         note(active?"vipOn":failed?"failed":"pending");
         continue;
       }
-      const paid=res.status==="paid"&&PACKS.some(p=>p.keys===res.keys);
-      if(paid||res.status==="failed"||res.status==="cancelled"){
-        write("rami_orders",orders.filter(x=>x!==id));
-        if(paid) addKeys(res.keys);
-        note(paid?"added":"failed");
-      }else note("pending");
+      write("rami_orders",orders.filter(x=>x!==id)); // old non-VIP order: drop it
     }catch(e){note("pending")}
   }
   checking=false;
 }
 
-async function buyPack(pack){
-  if(paying) return;
-  if(isTest){addKeys(pack.keys);note("added");return}
-  if(!gatewayReady()){note("soon");return}
-  paying=true;note(null);
-  try{
-    const res=await gateway(PAYMENT_CHECKOUT_URL,{player_id:me.id,keys:pack.keys,amount_sar:pack.sar,return_url:location.origin+location.pathname});
-    const target=new URL(res.checkout_url);
-    if(target.protocol!=="https:"||!res.order_id) throw new Error("bad response");
-    write("rami_orders",[...read("rami_orders",[]),String(res.order_id)]);
-    location.assign(target.href);
-  }catch(e){note("soon")}
-  paying=false;paintStore();
-}
-
 $("buy").onclick=()=>{payNote=null;paintStore();$("store").showModal();checkOrders()};
-document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>buyPack(PACKS[b.dataset.pack]));
 // Returning to the tab refreshes at most once a minute (pending orders: checked every 10s at most).
 let lastResume=Date.now(), lastOrders=Date.now(), skipSend=0;
 document.addEventListener("visibilitychange",()=>{
@@ -1484,7 +1437,8 @@ function paintTop(rows){
       link.className="tw tt";link.title="@"+tt;link.setAttribute("aria-label","TikTok: @"+tt);link.innerHTML=TT_ICON;
       who.append(link);
     }
-    if(i<10&&vipNames.has(nameKey(name))){ // the VIP crown stays a top-10 perk
+    if(vipNames.has(nameKey(name))){ // cosmetic: crown, frame and colour
+      who.classList.add("who");
       li.className="vip";
       const tag=el("span","👑 VIP");tag.className="vipTag";
       nm.after(tag);
@@ -1525,8 +1479,7 @@ async function sync(sendZero){
 function award(){
   if(me.done.includes(cur.id)) return;
   me.done.push(cur.id);
-  const base=isDailyView()?70:50; // daily challenge is worth more; same deductions and 10-point floor
-  me.score+=Math.max(10,base-hints*10-clears*5);
+  me.score+=Math.max(0,roundPoints());
   write("rami_v1",me);sync();
 }
 // IMPORTANT: this browser check is only for quick feedback and can be bypassed.
@@ -1614,42 +1567,31 @@ async function loadRemote(){
 
 // ---- VIP
 // The subscription lives in Supabase (see vip.sql). This device only caches its end date.
-// Streak, hints and shields are client features; the public crown comes from the server.
-const VIP_LIMITS={assist:3,shield:10}; // assist: per question, of each kind. shield: per subscription
-// Shown until the server list arrives. The amount charged is always set by the server.
+// The streak and hints are client features; the public crown comes from the server.
 let vipPlans={vip_week:{sar:39,hours:168}};
 const VIP_PAY_ENABLED=false; // اجعلها true بعد اعتماد Paylink
 let vipNames=new Set(read("rami_vipnames",[]));
 const vipCache=read("rami_vip",{});
 let vipUntil=Number(vipCache.until)||0, clockSkew=Number(vipCache.skew)||0;
 const vipActive=()=>vipUntil>Date.now()+clockSkew;
-// Shields belong to one subscription: a new end date (a new purchase) starts a new balance.
-const readUse=()=>{const u=read("rami_vip_use",null);return u&&u.until===vipUntil?u:{until:vipUntil,shield:0}};
-const shieldsLeft=()=>vipActive()?Math.max(0,VIP_LIMITS.shield-readUse().shield):0;
-function useShield(){
-  if(!shieldsLeft()) return false;
-  const u=readUse();u.shield++;write("rami_vip_use",u);return true;
-}
-// Free uses of hint and of clarify on each question: one for everyone, three for VIP.
-const freeLimit=()=>vipActive()?VIP_LIMITS.assist:1;
 const VIP_T={
- ar:{title:"👑 اشتراك VIP",week:"VIP لمدة أسبوع",retry:"🔁 أعد تحدي اليوم",sar:"ريال",perks:"إعادة تحدي اليوم مرة يومياً عند الخطأ • 50 مفتاحاً يومياً • تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بحسابك (انقله بكود الاسترداد) ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
- en:{title:"👑 VIP",week:"VIP for one week",retry:"🔁 Retry daily challenge",sar:"SAR",perks:"One daily challenge retry a day after a mistake • 50 keys a day • Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to your account (move it with your recovery code), no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
- es:{title:"👑 VIP",week:"VIP por una semana",retry:"🔁 Reintentar el reto",sar:"SAR",perks:"Un reintento diario del reto si fallas • 50 llaves al día • Corona en el top 10 • La racha diaria aguanta un día perdido • 10 escudos para saltar • En cada pregunta: 3 aclaraciones y 3 pistas gratis. Vinculado a este navegador, sin renovación automática.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP.",shieldUsed:"🛡️ Escudo usado, no perdiste puntos • Quedan: ",shieldReady:"🛡️ El escudo VIP protege los saltos • Quedan: "},
- fr:{title:"👑 VIP",week:"VIP pendant une semaine",retry:"🔁 Réessayer le défi",sar:"SAR",perks:"Un nouvel essai du défi par jour après une erreur • 50 clés par jour • Couronne dans le top 10 • La série quotidienne survit à un jour manqué • 10 boucliers pour passer • À chaque question : 3 éclaircissements et 3 indices gratuits. Lié à ce navigateur, sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP.",shieldUsed:"🛡️ Bouclier utilisé, aucun point perdu • Restants : ",shieldReady:"🛡️ Le bouclier VIP protège les passes • Restants : "},
- de:{title:"👑 VIP",week:"VIP für eine Woche",retry:"🔁 Tagesaufgabe wiederholen",sar:"SAR",perks:"Täglich ein neuer Versuch nach einem Fehler • 50 Schlüssel pro Tag • Krone in den Top 10 • Die Tagesserie übersteht einen verpassten Tag • 10 Schutzschilde zum Überspringen • Pro Frage: 3× gratis klären und 3 Gratis-Tipps. An diesen Browser gebunden, keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP.",shieldUsed:"🛡️ Schild genutzt, keine Punkte verloren • Übrig: ",shieldReady:"🛡️ VIP-Schild schützt beim Überspringen • Übrig: "},
- pt:{title:"👑 VIP",week:"VIP por uma semana",retry:"🔁 Tentar o desafio de novo",sar:"SAR",perks:"Uma nova tentativa diária do desafio após um erro • 50 chaves por dia • Coroa no top 10 • A sequência diária resiste a um dia perdido • 10 escudos para pular • Em cada pergunta: 3 esclarecimentos e 3 dicas grátis. Vinculado a este navegador, sem renovação automática.",on:"VIP ativo até",soon:"O pagamento VIP ainda não está disponível. Nada foi cobrado.",test:"O modo de teste não ativa o VIP.",shieldUsed:"🛡️ Escudo usado, sem perda de pontos • Restam: ",shieldReady:"🛡️ O escudo VIP protege os pulos • Restam: "},
- it:{title:"👑 VIP",week:"VIP per una settimana",retry:"🔁 Riprova la sfida",sar:"SAR",perks:"Un nuovo tentativo della sfida al giorno dopo un errore • 50 chiavi al giorno • Corona nella top 10 • La serie giornaliera resiste a un giorno saltato • 10 scudi per saltare • In ogni domanda: 3 chiarimenti e 3 indizi gratis. Legato a questo browser, senza rinnovo automatico.",on:"VIP attivo fino al",soon:"Il pagamento VIP non è ancora disponibile. Nessun addebito.",test:"La modalità di prova non attiva il VIP.",shieldUsed:"🛡️ Scudo usato, nessun punto perso • Rimasti: ",shieldReady:"🛡️ Lo scudo VIP protegge i salti • Rimasti: "},
- tr:{title:"👑 VIP",week:"1 haftalık VIP",retry:"🔁 Günün görevini tekrar dene",sar:"SAR",perks:"Hata yaparsan günde bir kez yeniden deneme • Günde 50 anahtar • İlk 10’da taç • Günlük seri bir kaçırılan günü tolere eder • 10 geçme kalkanı • Her soruda: 3 ücretsiz netleştirme ve 3 ücretsiz ipucu. Bu tarayıcıya bağlıdır, otomatik yenilenmez.",on:"VIP bitiş zamanı:",soon:"VIP ödemesi henüz kullanılamıyor. Ücret alınmadı.",test:"Test modu VIP’i etkinleştirmez.",shieldUsed:"🛡️ Kalkan kullanıldı, puan kaybı yok • Kalan: ",shieldReady:"🛡️ VIP kalkanı geçişleri korur • Kalan: "},
- ru:{title:"👑 VIP",week:"VIP на неделю",retry:"🔁 Повторить задание дня",sar:"SAR",perks:"Одна повторная попытка в день после ошибки • 50 ключей в день • Корона в топ-10 • Ежедневная серия переживает один пропущенный день • 10 щитов для пропуска • В каждом вопросе: 3 бесплатных прояснения и 3 бесплатные подсказки. Привязано к этому браузеру, без автопродления.",on:"VIP активен до",soon:"Оплата VIP пока недоступна. Деньги не списаны.",test:"Тестовый режим не активирует VIP.",shieldUsed:"🛡️ Щит использован, очки не потеряны • Осталось: ",shieldReady:"🛡️ VIP-щит защищает пропуски • Осталось: "},
- ja:{title:"👑 VIP",week:"VIP 1週間",retry:"🔁 今日の挑戦をやり直す",sar:"SAR",perks:"ミスした日のチャレンジを1日1回やり直し • 毎日鍵50個 • トップ10で王冠 • 1日抜けても連続記録を維持 • スキップ用シールド10個 • 各問題で画像の鮮明化3回とヒント3回が無料。このブラウザ専用で、自動更新はありません。",on:"VIP有効期限：",soon:"VIP決済はまだ利用できません。請求はありません。",test:"テストモードではVIPは有効になりません。",shieldUsed:"🛡️ シールド使用、減点なし • 残り：",shieldReady:"🛡️ VIPシールドでスキップを保護 • 残り："}
+ ar:{title:"👑 اشتراك VIP",week:"VIP لمدة أسبوع",sar:"ريال",perks:"مزايا شكلية فقط: 👑 تاج وشارة VIP بجانب اسمك، وإطار ولون مميز في لوحة الصدارة. بدون أي أفضلية في اللعب. لا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP."},
+ en:{title:"👑 VIP",week:"VIP for one week",sar:"SAR",perks:"Cosmetic only: 👑 VIP badge, plus a distinct frame and name colour on the leaderboard. No gameplay advantage. No auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP."},
+ es:{title:"👑 VIP",week:"VIP por una semana",sar:"SAR",perks:"Solo estética: insignia 👑 VIP, marco y color en la clasificación. Sin ventajas de juego. No se renueva solo.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP."},
+ fr:{title:"👑 VIP",week:"VIP pendant une semaine",sar:"SAR",perks:"Purement esthétique : badge 👑 VIP, cadre et couleur au classement. Aucun avantage en jeu. Sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP."},
+ de:{title:"👑 VIP",week:"VIP für eine Woche",sar:"SAR",perks:"Nur optisch: 👑 VIP-Abzeichen, Rahmen und Farbe in der Bestenliste. Kein Spielvorteil. Keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP."},
+ pt:{title:"👑 VIP",week:"VIP por uma semana",sar:"SAR",perks:"Apenas visual: selo 👑 VIP, moldura e cor no ranking. Sem vantagem no jogo. Sem renovação automática.",on:"VIP ativo até",soon:"O pagamento VIP ainda não está disponível. Nada foi cobrado.",test:"O modo de teste não ativa o VIP."},
+ it:{title:"👑 VIP",week:"VIP per una settimana",sar:"SAR",perks:"Solo estetica: badge 👑 VIP, cornice e colore in classifica. Nessun vantaggio di gioco. Senza rinnovo automatico.",on:"VIP attivo fino al",soon:"Il pagamento VIP non è ancora disponibile. Nessun addebito.",test:"La modalità di prova non attiva il VIP."},
+ tr:{title:"👑 VIP",week:"1 haftalık VIP",sar:"SAR",perks:"Yalnızca görsel: 👑 VIP rozeti, sıralamada çerçeve ve renk. Oyun avantajı yok. Otomatik yenilenmez.",on:"VIP bitiş zamanı:",soon:"VIP ödemesi henüz kullanılamıyor. Ücret alınmadı.",test:"Test modu VIP’i etkinleştirmez."},
+ ru:{title:"👑 VIP",week:"VIP на неделю",sar:"SAR",perks:"Только оформление: значок 👑 VIP, рамка и цвет в таблице лидеров. Без игровых преимуществ. Без автопродления.",on:"VIP активен до",soon:"Оплата VIP пока недоступна. Деньги не списаны.",test:"Тестовый режим не активирует VIP."},
+ ja:{title:"👑 VIP",week:"VIP 1週間",sar:"SAR",perks:"見た目のみ：👑 VIPバッジと、ランキングの枠と名前の色。ゲーム上の有利はありません。自動更新なし。",on:"VIP有効期限：",soon:"VIP決済はまだ利用できません。請求はありません。",test:"テストモードではVIPは有効になりません。"}
 };
 const vipText=()=>VIP_T[lang]||VIP_T.en;
 const vipUntilText=()=>new Date(vipUntil).toLocaleString(lang==="ar"?"ar-SA-u-ca-gregory":lang==="en"?"en-GB":lang,{day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
 
 // Streak: consecutive Riyadh days with a solved daily challenge. VIP survives one missed day.
 const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-const keepsStreak=gap=>gap<=1||(gap===2&&vipActive());
+const keepsStreak=gap=>gap<=1;
 function bumpStreak(day){
   const s=read("rami_streak",null);
   if(s&&dayGap(s.last,day)<=0) return;
@@ -1659,7 +1601,7 @@ function currentStreak(){
   const s=read("rami_streak",null);
   if(!s) return {n:0};
   const gap=dayGap(s.last,today());
-  return keepsStreak(gap)?{n:s.n,saved:gap===2}:{n:0};
+  return keepsStreak(gap)?{n:s.n}:{n:0};
 }
 
 function paintPlans(){
@@ -1674,12 +1616,9 @@ function paintPlans(){
 function paintVip(){
   const ar=lang==="ar", on=vipActive(), s=currentStreak();
   $("vipState").hidden=!on;
-  if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText()+(keysGift===me.id?" • +50 🔑":"");
-  // Retry: VIP only, after a wrong guess or a revealed answer, once per Riyadh day.
-  $("retry").hidden=!(on&&isDailyView()&&cur&&daily&&daily.day===today()&&!daily.retry&&daily.status!=="ok"&&(daily.wrong||daily.status==="answer"));
-  $("retry").textContent=vipText().retry;
+  if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText();
   $("streak").hidden=!s.n;
-  $("streak").textContent="🔥 "+(ar?"السلسلة: ":"Streak: ")+s.n+(s.saved?(ar?" 🛡️ محمية، حل تحدي اليوم":" 🛡️ protected, solve today"):"");
+  $("streak").textContent="🔥 "+(ar?"السلسلة: ":"Streak: ")+s.n;
 }
 
 // Returns false when the server can't be asked; the cached end date is then kept.
@@ -1689,43 +1628,9 @@ async function loadVip(){
     vipUntil=r.expires_at?Date.parse(r.expires_at):0;
     clockSkew=Date.parse(r.server_now)-Date.now();
     write("rami_vip",{until:vipUntil,skew:clockSkew});
-    render();claimDailyKeys();return true;
+    render();return true;
   }catch(e){return false}
 }
-// Daily keys and the retry are granted by the server (vip_claim), once per Riyadh day.
-let keysGift=null, claiming=false, retrying=false;
-async function claimDailyKeys(){
-  const id=me.id, mark=id+"|"+today();
-  if(claiming||!vipActive()||read("rami_keys_day",null)===mark) return;
-  claiming=true;
-  try{
-    const r=await api("rpc/vip_claim",{p_player:id,p_kind:"keys"});
-    write("rami_keys_day",id+"|"+r.day);
-    if(r.granted){keysGift=id;addKeys(50)}
-  }catch(e){} // tried again on the next check
-  claiming=false;
-}
-// A retry is a different picture: the first answer may already have been revealed.
-async function retryDaily(){
-  if(retrying||!vipActive()||!daily||daily.retry) return;
-  retrying=true;
-  try{
-    const day=today(), old=daily.id;
-    let h=2166136261;for(const c of day) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
-    const picks=Array.from({length:20},(_,n)=>BASE[(h+n)%BASE.length]).filter(i=>i.id!==old&&!i.broken)
-      .sort((a,b)=>me.done.includes(a.id)-me.done.includes(b.id)); // unsolved first, so it can score
-    let it=null;
-    for(const p of picks) if(await findImage(p)){it=p;break}
-    if(!it) return;
-    const r=await api("rpc/vip_claim",{p_player:me.id,p_kind:"retry"});
-    if(r.day!==day) return;
-    if(r.granted) write("rami_daily",{day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0,retry:true});
-    else write("rami_daily",{...read("rami_daily",{}),retry:true}); // already used today
-    if(isDailyView()) next();
-  }catch(e){}
-  finally{retrying=false}
-}
-$("retry").onclick=retryDaily;
 // Crowns and prices. Any error (for example vip.sql not installed yet) leaves the game as before.
 async function loadVipPublic(){
   try{
@@ -1757,8 +1662,7 @@ async function buyVip(product){
   paying=false;paintStore();
 }
 document.querySelectorAll(".vipbtn").forEach(b=>b.onclick=()=>buyVip(b.dataset.vip));
-function showShield(){clearTimeout(skipTimer);skipLost="shield";paintSkip();skipTimer=setTimeout(()=>showSkip(null),2500)}
-setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}claimDailyKeys()},30000);
+setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}},30000);
 
 // ---- Account recovery (see recovery.sql)
 const REC_T={
