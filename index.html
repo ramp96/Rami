@@ -227,6 +227,14 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
 #top li.vip a.tw{box-shadow:0 0 0 2px var(--gold)}
 .vipbtn{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-color:var(--gold)}
 #store h3{font-size:.88rem;color:var(--acc)}
+/* Support footer and terms */
+.support{display:grid;gap:4px;justify-items:center;text-align:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
+.support h2{font-size:.95rem;color:var(--text)}
+.support a,.support button{display:inline-flex;align-items:center;min-height:36px;padding:2px 8px;background:none;border:0;box-shadow:none;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer}
+#terms{width:min(92vw,460px);max-height:85vh;overflow-y:auto}
+#terms h3{font-size:.95rem;margin-bottom:2px}
+#terms p{font-size:.85rem;line-height:1.8}
+#terms a{color:var(--acc);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -281,6 +289,12 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <p class="note" id="net" role="status" data-t="offline" hidden></p>
     <ol id="top"></ol>
   </section>
+  <footer class="support" aria-labelledby="supportTitle">
+    <h2 id="supportTitle">الدعم</h2>
+    <a href="https://x.com/ramil7l" target="_blank" rel="noopener noreferrer" dir="ltr">@ramil7l</a>
+    <a href="mailto:Rami-L002@hotmail.com" dir="ltr">Rami-L002@hotmail.com</a>
+    <button type="button" id="termsOpen" aria-haspopup="dialog">الشروط والأحكام</button>
+  </footer>
 </main>
 <dialog id="recovery" aria-labelledby="recTitle">
   <div class="box">
@@ -290,6 +304,18 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <p class="note" id="recMsg" role="status" hidden></p>
     <button type="button" class="primary" id="recAct"></button>
     <button type="button" id="recClose"></button>
+  </div>
+</dialog>
+<dialog id="terms" dir="rtl" lang="ar" aria-labelledby="termsTitle">
+  <div class="box">
+    <h2 id="termsTitle">الشروط والأحكام</h2>
+    <section><h3>الاستخدام المقبول</h3><p>اللعبة للترفيه. تُمنع محاولات الغش أو استغلال الثغرات أو إزعاج اللاعبين في لوحة الصدارة.</p></section>
+    <section><h3>الحسابات والأسماء</h3><p>أسماء اللاعبين والنتائج تظهر للعامة في لوحة الصدارة، ويحق للإدارة إخفاء الأسماء المخالفة أو تعديلها.</p></section>
+    <section><h3>اشتراك VIP والمزايا</h3><p>يمنح VIP مزايا إضافية لفترة محددة (مثل 168 ساعة)، ويُدار حالياً يدوياً في قاعدة البيانات. لا يترتب على التفعيل اليدوي أو التجريبي أي التزام دائم. الدفع الإلكتروني لاشتراك VIP متوقف مؤقتاً لحين تفعيل بوابة الدفع رسمياً.</p></section>
+    <section><h3>الاسترجاع والتعديل</h3><p>عند تفعيل الدفع لاحقاً، تخضع عمليات الشراء لسياسة البوابة المعتمدة. ويحق للمشرف تعديل المزايا أو إيقاف الخدمة مؤقتاً للصيانة أو لأسباب تقنية.</p></section>
+    <section><h3>إخلاء المسؤولية والخصوصية</h3><p>الخدمة تُقدَّم «كما هي» دون ضمان عدم انقطاعها، ولا يُنصح بإدخال بيانات حساسة في الحقول الاختيارية.</p></section>
+    <section><h3>التواصل والدعم</h3><p>للاستفسارات أو البلاغات: عبر X <a href="https://x.com/ramil7l" target="_blank" rel="noopener noreferrer" dir="ltr">@ramil7l</a> أو البريد الإلكتروني <a href="mailto:Rami-L002@hotmail.com" dir="ltr">Rami-L002@hotmail.com</a>.</p></section>
+    <button type="button" class="primary" id="termsClose">إغلاق</button>
   </div>
 </dialog>
 <dialog id="store" aria-labelledby="storeTitle">
@@ -922,6 +948,8 @@ function render(){
   $("badge").textContent=dayText+(daily&&done?(status==="ok"?" ✓ "+daily.secs+(ar?" ث":"s"):""):"");
   $("pub").textContent=ar?"اسمك وحسابا X وTikTok تظهر للعامة في أفضل 50، وتتحدث بعد الضغط على «حفظ».":"Your name, X and TikTok are public in the top 50. Press Save to update them.";
   saveDaily();
+  $("supportTitle").textContent=ar?"الدعم":"Support";
+  $("termsOpen").textContent=ar?"الشروط والأحكام":"Terms (Arabic)";
   paintVip();
   paintTicker();
   chip("clarifyCost",clears,!cur||done||!left||blur<=0);
@@ -1796,6 +1824,9 @@ $("recAct").onclick=async()=>{
   catch(e){$("recCode").select();recSay("manual")}
 };
 $("recCode").onkeydown=e=>{if(e.key==="Enter"&&recMode==="restore"){e.preventDefault();restore()}};
+
+$("termsOpen").onclick=()=>{$("terms").showModal();$("terms").scrollTop=0};
+$("termsClose").onclick=()=>$("terms").close();
 
 next();
 sync();
