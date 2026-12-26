@@ -248,7 +248,7 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <button type="button" data-f="football"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-2M14.500 15.500l3 3.500M9.500 15.500L6.500 19M8 11L3.500 9"/></svg><span data-t="football"></span></button>
     <button type="button" data-f="cars"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3M7 14h1M16 14h1"/></svg><span data-t="cars"></span></button>
   </nav>
-  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span></div>
+  <div class="vipbar"><span id="vipState" class="on" hidden></span><span id="streak" hidden></span><button type="button" id="retry" hidden></button></div>
   <section class="card">
     <div class="ticker" id="ticker" dir="ltr" role="group"></div>
     <div class="frame loading" id="frame"><img id="pic" alt="" draggable="false" hidden><canvas class="scene-img" id="view" aria-hidden="true"></canvas><span id="timer" dir="ltr" role="timer" hidden></span><span id="badge" hidden></span></div>
@@ -302,7 +302,6 @@ html[dir=rtl] .tickTrack{animation-direction:reverse}
     <h3 id="vipTitle"></h3>
     <p class="note" id="vipPerks"></p>
     <button type="button" class="vipbtn" data-vip="vip_week"><span></span><strong></strong></button>
-    <button type="button" class="vipbtn" data-vip="vip_month"><span></span><strong></strong></button>
     <p class="note" id="gateNote" data-t="gate"></p>
     <p id="payMsg" role="status"></p>
     <button id="close" data-t="close"></button>
@@ -1077,7 +1076,7 @@ function refill(pool){
 
 // Daily challenge: one question per Riyadh day (UTC+3), picked from the built-in list only.
 const BASE=items.slice().sort((a,b)=>a.id<b.id?-1:1);
-const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+const today=()=>new Date(Date.now()+clockSkew+3*36e5).toISOString().slice(0,10);
 let daily=null;
 const isDailyView=()=>filter==="daily";
 async function loadDaily(my){
@@ -1214,7 +1213,7 @@ $("form").onsubmit=e=>{
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
   if(matches(cur,g)){solved=true;setKeys(keys+1);const before=me.score;award();earned=me.score-before;finish("ok")}
-  else{status="no";render()}
+  else{status="no";if(isDailyView()&&daily){daily.wrong=true;write("rami_daily",daily)}render()}
 };
 $("clarify").onclick=()=>{if(left&&(clears<freeLimit()||spend(1))){clears++;status="";blur=Math.max(0,blur-2.5);render()}};
 $("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total) return;if(hints<freeLimit()||spend(1)){hints++;status="";render()}};
@@ -1590,7 +1589,7 @@ async function loadRemote(){
 // Streak, hints and shields are client features; the public crown comes from the server.
 const VIP_LIMITS={assist:3,shield:10}; // assist: per question, of each kind. shield: per subscription
 // Shown until the server list arrives. The amount charged is always set by the server.
-let vipPlans={vip_week:{sar:39,hours:6},vip_month:{sar:69,hours:24}};
+let vipPlans={vip_week:{sar:39,hours:168}};
 const VIP_PAY_ENABLED=false; // اجعلها true بعد اعتماد Paylink
 let vipNames=new Set(read("rami_vipnames",[]));
 const vipCache=read("rami_vip",{});
@@ -1606,16 +1605,16 @@ function useShield(){
 // Free uses of hint and of clarify on each question: one for everyone, three for VIP.
 const freeLimit=()=>vipActive()?VIP_LIMITS.assist:1;
 const VIP_T={
- ar:{title:"👑 اشتراك VIP",week:"VIP لمدة 6 ساعات",month:"VIP لمدة 24 ساعة",sar:"ريال",perks:"تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بحسابك (انقله بكود الاسترداد) ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
- en:{title:"👑 VIP",week:"VIP for 6 hours",month:"VIP for 24 hours",sar:"SAR",perks:"Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to your account (move it with your recovery code), no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
- es:{title:"👑 VIP",week:"VIP por 6 horas",month:"VIP por 24 horas",sar:"SAR",perks:"Corona en el top 10 • La racha diaria aguanta un día perdido • 10 escudos para saltar • En cada pregunta: 3 aclaraciones y 3 pistas gratis. Vinculado a este navegador, sin renovación automática.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP.",shieldUsed:"🛡️ Escudo usado, no perdiste puntos • Quedan: ",shieldReady:"🛡️ El escudo VIP protege los saltos • Quedan: "},
- fr:{title:"👑 VIP",week:"VIP pendant 6 heures",month:"VIP pendant 24 heures",sar:"SAR",perks:"Couronne dans le top 10 • La série quotidienne survit à un jour manqué • 10 boucliers pour passer • À chaque question : 3 éclaircissements et 3 indices gratuits. Lié à ce navigateur, sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP.",shieldUsed:"🛡️ Bouclier utilisé, aucun point perdu • Restants : ",shieldReady:"🛡️ Le bouclier VIP protège les passes • Restants : "},
- de:{title:"👑 VIP",week:"VIP für 6 Stunden",month:"VIP für 24 Stunden",sar:"SAR",perks:"Krone in den Top 10 • Die Tagesserie übersteht einen verpassten Tag • 10 Schutzschilde zum Überspringen • Pro Frage: 3× gratis klären und 3 Gratis-Tipps. An diesen Browser gebunden, keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP.",shieldUsed:"🛡️ Schild genutzt, keine Punkte verloren • Übrig: ",shieldReady:"🛡️ VIP-Schild schützt beim Überspringen • Übrig: "},
- pt:{title:"👑 VIP",week:"VIP por 6 horas",month:"VIP por 24 horas",sar:"SAR",perks:"Coroa no top 10 • A sequência diária resiste a um dia perdido • 10 escudos para pular • Em cada pergunta: 3 esclarecimentos e 3 dicas grátis. Vinculado a este navegador, sem renovação automática.",on:"VIP ativo até",soon:"O pagamento VIP ainda não está disponível. Nada foi cobrado.",test:"O modo de teste não ativa o VIP.",shieldUsed:"🛡️ Escudo usado, sem perda de pontos • Restam: ",shieldReady:"🛡️ O escudo VIP protege os pulos • Restam: "},
- it:{title:"👑 VIP",week:"VIP per 6 ore",month:"VIP per 24 ore",sar:"SAR",perks:"Corona nella top 10 • La serie giornaliera resiste a un giorno saltato • 10 scudi per saltare • In ogni domanda: 3 chiarimenti e 3 indizi gratis. Legato a questo browser, senza rinnovo automatico.",on:"VIP attivo fino al",soon:"Il pagamento VIP non è ancora disponibile. Nessun addebito.",test:"La modalità di prova non attiva il VIP.",shieldUsed:"🛡️ Scudo usato, nessun punto perso • Rimasti: ",shieldReady:"🛡️ Lo scudo VIP protegge i salti • Rimasti: "},
- tr:{title:"👑 VIP",week:"6 saatlik VIP",month:"24 saatlik VIP",sar:"SAR",perks:"İlk 10’da taç • Günlük seri bir kaçırılan günü tolere eder • 10 geçme kalkanı • Her soruda: 3 ücretsiz netleştirme ve 3 ücretsiz ipucu. Bu tarayıcıya bağlıdır, otomatik yenilenmez.",on:"VIP bitiş zamanı:",soon:"VIP ödemesi henüz kullanılamıyor. Ücret alınmadı.",test:"Test modu VIP’i etkinleştirmez.",shieldUsed:"🛡️ Kalkan kullanıldı, puan kaybı yok • Kalan: ",shieldReady:"🛡️ VIP kalkanı geçişleri korur • Kalan: "},
- ru:{title:"👑 VIP",week:"VIP на 6 часов",month:"VIP на 24 часа",sar:"SAR",perks:"Корона в топ-10 • Ежедневная серия переживает один пропущенный день • 10 щитов для пропуска • В каждом вопросе: 3 бесплатных прояснения и 3 бесплатные подсказки. Привязано к этому браузеру, без автопродления.",on:"VIP активен до",soon:"Оплата VIP пока недоступна. Деньги не списаны.",test:"Тестовый режим не активирует VIP.",shieldUsed:"🛡️ Щит использован, очки не потеряны • Осталось: ",shieldReady:"🛡️ VIP-щит защищает пропуски • Осталось: "},
- ja:{title:"👑 VIP",week:"VIP 6時間",month:"VIP 24時間",sar:"SAR",perks:"トップ10で王冠 • 1日抜けても連続記録を維持 • スキップ用シールド10個 • 各問題で画像の鮮明化3回とヒント3回が無料。このブラウザ専用で、自動更新はありません。",on:"VIP有効期限：",soon:"VIP決済はまだ利用できません。請求はありません。",test:"テストモードではVIPは有効になりません。",shieldUsed:"🛡️ シールド使用、減点なし • 残り：",shieldReady:"🛡️ VIPシールドでスキップを保護 • 残り："}
+ ar:{title:"👑 اشتراك VIP",week:"VIP لمدة أسبوع",retry:"🔁 أعد تحدي اليوم",sar:"ريال",perks:"إعادة تحدي اليوم مرة يومياً عند الخطأ • 50 مفتاحاً يومياً • تاج في أفضل 10 • حماية سلسلة التحدي عند غياب يوم • 10 دروع تخطي • على كل سؤال: 3 توضيح صورة مجانية و3 تلميحات مجانية. الاشتراك مربوط بحسابك (انقله بكود الاسترداد) ولا يتجدد تلقائياً.",on:"VIP مفعّل حتى",soon:"دفع VIP غير متاح حالياً. لم يتم خصم أي مبلغ.",test:"الوضع التجريبي لا يفعّل VIP.",shieldUsed:"🛡️ الدرع حماك، ما انخصم شي • المتبقي: ",shieldReady:"🛡️ التخطي محمي بدرع VIP • المتبقي: "},
+ en:{title:"👑 VIP",week:"VIP for one week",retry:"🔁 Retry daily challenge",sar:"SAR",perks:"One daily challenge retry a day after a mistake • 50 keys a day • Crown in the top 10 • Daily streak survives one missed day • 10 skip shields • On every question: 3 free clarifies and 3 free hints. Tied to your account (move it with your recovery code), no auto-renewal.",on:"VIP active until",soon:"VIP payment isn’t available yet. You were not charged.",test:"Test mode does not activate VIP.",shieldUsed:"🛡️ Shield used, no points lost • Left: ",shieldReady:"🛡️ VIP shield covers skips • Left: "},
+ es:{title:"👑 VIP",week:"VIP por una semana",retry:"🔁 Reintentar el reto",sar:"SAR",perks:"Un reintento diario del reto si fallas • 50 llaves al día • Corona en el top 10 • La racha diaria aguanta un día perdido • 10 escudos para saltar • En cada pregunta: 3 aclaraciones y 3 pistas gratis. Vinculado a este navegador, sin renovación automática.",on:"VIP activo hasta",soon:"El pago VIP aún no está disponible. No se te ha cobrado.",test:"El modo de prueba no activa VIP.",shieldUsed:"🛡️ Escudo usado, no perdiste puntos • Quedan: ",shieldReady:"🛡️ El escudo VIP protege los saltos • Quedan: "},
+ fr:{title:"👑 VIP",week:"VIP pendant une semaine",retry:"🔁 Réessayer le défi",sar:"SAR",perks:"Un nouvel essai du défi par jour après une erreur • 50 clés par jour • Couronne dans le top 10 • La série quotidienne survit à un jour manqué • 10 boucliers pour passer • À chaque question : 3 éclaircissements et 3 indices gratuits. Lié à ce navigateur, sans renouvellement automatique.",on:"VIP actif jusqu’au",soon:"Le paiement VIP n’est pas encore disponible. Aucun montant débité.",test:"Le mode test n’active pas le VIP.",shieldUsed:"🛡️ Bouclier utilisé, aucun point perdu • Restants : ",shieldReady:"🛡️ Le bouclier VIP protège les passes • Restants : "},
+ de:{title:"👑 VIP",week:"VIP für eine Woche",retry:"🔁 Tagesaufgabe wiederholen",sar:"SAR",perks:"Täglich ein neuer Versuch nach einem Fehler • 50 Schlüssel pro Tag • Krone in den Top 10 • Die Tagesserie übersteht einen verpassten Tag • 10 Schutzschilde zum Überspringen • Pro Frage: 3× gratis klären und 3 Gratis-Tipps. An diesen Browser gebunden, keine automatische Verlängerung.",on:"VIP aktiv bis",soon:"VIP-Zahlung ist noch nicht verfügbar. Es wurde nichts abgebucht.",test:"Der Testmodus aktiviert kein VIP.",shieldUsed:"🛡️ Schild genutzt, keine Punkte verloren • Übrig: ",shieldReady:"🛡️ VIP-Schild schützt beim Überspringen • Übrig: "},
+ pt:{title:"👑 VIP",week:"VIP por uma semana",retry:"🔁 Tentar o desafio de novo",sar:"SAR",perks:"Uma nova tentativa diária do desafio após um erro • 50 chaves por dia • Coroa no top 10 • A sequência diária resiste a um dia perdido • 10 escudos para pular • Em cada pergunta: 3 esclarecimentos e 3 dicas grátis. Vinculado a este navegador, sem renovação automática.",on:"VIP ativo até",soon:"O pagamento VIP ainda não está disponível. Nada foi cobrado.",test:"O modo de teste não ativa o VIP.",shieldUsed:"🛡️ Escudo usado, sem perda de pontos • Restam: ",shieldReady:"🛡️ O escudo VIP protege os pulos • Restam: "},
+ it:{title:"👑 VIP",week:"VIP per una settimana",retry:"🔁 Riprova la sfida",sar:"SAR",perks:"Un nuovo tentativo della sfida al giorno dopo un errore • 50 chiavi al giorno • Corona nella top 10 • La serie giornaliera resiste a un giorno saltato • 10 scudi per saltare • In ogni domanda: 3 chiarimenti e 3 indizi gratis. Legato a questo browser, senza rinnovo automatico.",on:"VIP attivo fino al",soon:"Il pagamento VIP non è ancora disponibile. Nessun addebito.",test:"La modalità di prova non attiva il VIP.",shieldUsed:"🛡️ Scudo usato, nessun punto perso • Rimasti: ",shieldReady:"🛡️ Lo scudo VIP protegge i salti • Rimasti: "},
+ tr:{title:"👑 VIP",week:"1 haftalık VIP",retry:"🔁 Günün görevini tekrar dene",sar:"SAR",perks:"Hata yaparsan günde bir kez yeniden deneme • Günde 50 anahtar • İlk 10’da taç • Günlük seri bir kaçırılan günü tolere eder • 10 geçme kalkanı • Her soruda: 3 ücretsiz netleştirme ve 3 ücretsiz ipucu. Bu tarayıcıya bağlıdır, otomatik yenilenmez.",on:"VIP bitiş zamanı:",soon:"VIP ödemesi henüz kullanılamıyor. Ücret alınmadı.",test:"Test modu VIP’i etkinleştirmez.",shieldUsed:"🛡️ Kalkan kullanıldı, puan kaybı yok • Kalan: ",shieldReady:"🛡️ VIP kalkanı geçişleri korur • Kalan: "},
+ ru:{title:"👑 VIP",week:"VIP на неделю",retry:"🔁 Повторить задание дня",sar:"SAR",perks:"Одна повторная попытка в день после ошибки • 50 ключей в день • Корона в топ-10 • Ежедневная серия переживает один пропущенный день • 10 щитов для пропуска • В каждом вопросе: 3 бесплатных прояснения и 3 бесплатные подсказки. Привязано к этому браузеру, без автопродления.",on:"VIP активен до",soon:"Оплата VIP пока недоступна. Деньги не списаны.",test:"Тестовый режим не активирует VIP.",shieldUsed:"🛡️ Щит использован, очки не потеряны • Осталось: ",shieldReady:"🛡️ VIP-щит защищает пропуски • Осталось: "},
+ ja:{title:"👑 VIP",week:"VIP 1週間",retry:"🔁 今日の挑戦をやり直す",sar:"SAR",perks:"ミスした日のチャレンジを1日1回やり直し • 毎日鍵50個 • トップ10で王冠 • 1日抜けても連続記録を維持 • スキップ用シールド10個 • 各問題で画像の鮮明化3回とヒント3回が無料。このブラウザ専用で、自動更新はありません。",on:"VIP有効期限：",soon:"VIP決済はまだ利用できません。請求はありません。",test:"テストモードではVIPは有効になりません。",shieldUsed:"🛡️ シールド使用、減点なし • 残り：",shieldReady:"🛡️ VIPシールドでスキップを保護 • 残り："}
 };
 const vipText=()=>VIP_T[lang]||VIP_T.en;
 const vipUntilText=()=>new Date(vipUntil).toLocaleString(lang==="ar"?"ar-SA-u-ca-gregory":lang==="en"?"en-GB":lang,{day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
@@ -1647,7 +1646,10 @@ function paintPlans(){
 function paintVip(){
   const ar=lang==="ar", on=vipActive(), s=currentStreak();
   $("vipState").hidden=!on;
-  if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText();
+  if(on) $("vipState").textContent="👑 "+vipText().on+" "+vipUntilText()+(keysGift===me.id?" • +50 🔑":"");
+  // Retry: VIP only, after a wrong guess or a revealed answer, once per Riyadh day.
+  $("retry").hidden=!(on&&isDailyView()&&cur&&daily&&daily.day===today()&&!daily.retry&&daily.status!=="ok"&&(daily.wrong||daily.status==="answer"));
+  $("retry").textContent=vipText().retry;
   $("streak").hidden=!s.n;
   $("streak").textContent="🔥 "+(ar?"السلسلة: ":"Streak: ")+s.n+(s.saved?(ar?" 🛡️ محمية، حل تحدي اليوم":" 🛡️ protected, solve today"):"");
 }
@@ -1659,9 +1661,43 @@ async function loadVip(){
     vipUntil=r.expires_at?Date.parse(r.expires_at):0;
     clockSkew=Date.parse(r.server_now)-Date.now();
     write("rami_vip",{until:vipUntil,skew:clockSkew});
-    render();return true;
+    render();claimDailyKeys();return true;
   }catch(e){return false}
 }
+// Daily keys and the retry are granted by the server (vip_claim), once per Riyadh day.
+let keysGift=null, claiming=false, retrying=false;
+async function claimDailyKeys(){
+  const id=me.id, mark=id+"|"+today();
+  if(claiming||!vipActive()||read("rami_keys_day",null)===mark) return;
+  claiming=true;
+  try{
+    const r=await api("rpc/vip_claim",{p_player:id,p_kind:"keys"});
+    write("rami_keys_day",id+"|"+r.day);
+    if(r.granted){keysGift=id;addKeys(50)}
+  }catch(e){} // tried again on the next check
+  claiming=false;
+}
+// A retry is a different picture: the first answer may already have been revealed.
+async function retryDaily(){
+  if(retrying||!vipActive()||!daily||daily.retry) return;
+  retrying=true;
+  try{
+    const day=today(), old=daily.id;
+    let h=2166136261;for(const c of day) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+    const picks=Array.from({length:20},(_,n)=>BASE[(h+n)%BASE.length]).filter(i=>i.id!==old&&!i.broken)
+      .sort((a,b)=>me.done.includes(a.id)-me.done.includes(b.id)); // unsolved first, so it can score
+    let it=null;
+    for(const p of picks) if(await findImage(p)){it=p;break}
+    if(!it) return;
+    const r=await api("rpc/vip_claim",{p_player:me.id,p_kind:"retry"});
+    if(r.day!==day) return;
+    if(r.granted) write("rami_daily",{day,id:it.id,status:"open",hints:0,clears:0,start:Date.now(),secs:0,points:0,retry:true});
+    else write("rami_daily",{...read("rami_daily",{}),retry:true}); // already used today
+    if(isDailyView()) next();
+  }catch(e){}
+  finally{retrying=false}
+}
+$("retry").onclick=retryDaily;
 // Crowns and prices. Any error (for example vip.sql not installed yet) leaves the game as before.
 async function loadVipPublic(){
   try{
@@ -1694,7 +1730,7 @@ async function buyVip(product){
 }
 document.querySelectorAll(".vipbtn").forEach(b=>b.onclick=()=>buyVip(b.dataset.vip));
 function showShield(){clearTimeout(skipTimer);skipLost="shield";paintSkip();skipTimer=setTimeout(()=>showSkip(null),2500)}
-setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}},30000);
+setInterval(()=>{if(vipUntil&&!vipActive()){vipUntil=0;write("rami_vip",{});render()}claimDailyKeys()},30000);
 
 // ---- Account recovery (see recovery.sql)
 const REC_T={
