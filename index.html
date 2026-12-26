@@ -1067,7 +1067,7 @@ function paintRound(off,noMore){
   $("roundNote").hidden=off;
   const p=roundPoints(), x=ROUND[lang]||ROUND.en;
   const short=(!noMore&&helpCost(hints)>p)||(blur>0&&helpCost(clears)>p);
-  $("roundNote").textContent=x[0]+": "+p+(short?" • ⚠️ "+x[1]:"");
+  $("roundNote").textContent=(curPaid?(lang==="ar"?"خُصمت 5 لمغادرة الصفحة • ":"5 points taken for leaving • "):"")+x[0]+": "+p+(short?" • ⚠️ "+x[1]:"");
 }
 function chip(id,used,off){
   const c=$(id), cost=helpCost(used);
@@ -1210,7 +1210,7 @@ function paintQuick(){
 function quickStop(){if(quick&&quick.qStart){quick.ms+=Date.now()-quick.qStart;quick.qStart=0}}
 function quickCard(summary){
   const x=qt();
-  token++;stopTimer();cur=null;left=LIMIT;$("timer").hidden=true;$("pic").hidden=true;$("frame").classList.remove("loading");status="";
+  token++;stopTimer();parkActive(true);cur=null;left=LIMIT;$("timer").hidden=true;$("pic").hidden=true;$("frame").classList.remove("loading");status="";
   let text=x.intro;
   if(summary){
     quick.live=false;
@@ -1239,7 +1239,51 @@ $("tabs").addEventListener("click",e=>{if(quick&&e.target.closest("button")){qui
 let started=false; // nothing loads and no timer runs until Start is pressed
 const START={ar:"ابدأ",en:"Start",es:"Empezar",fr:"Commencer",de:"Start",pt:"Começar",it:"Inizia",tr:"Başla",ru:"Начать",ja:"スタート"};
 $("start").onclick=()=>{if(started) return;started=true;$("gate").hidden=true;next()};
+// ---- Active question (normal play only): reloading or switching must not give a free new picture.
+const ACTIVE="rami_active_round";
+let curPaid=false; // the 5-point fee was already taken for the question on screen
+const readActive=()=>{const a=read(ACTIVE,null);return a&&a.id?a:null};
+const dropActive=()=>write(ACTIVE,null);
+function saveActive(){const a=readActive();if(a&&cur&&a.id===cur.id) write(ACTIVE,{...a,hints,clears})}
+function chargeActive(a){ // at most once per question, never below 0
+  if(a.charged) return false;
+  me.score=Math.max(0,me.score-5);write("rami_v1",me);write(ACTIVE,{...a,charged:true});
+  $("score").textContent=me.score;
+  return true;
+}
+function parkActive(on){const a=readActive();if(a) write(ACTIVE,{...a,parked:on})}
+// keepalive lets the request finish while the page closes; a later sync() resends if it fails.
+function sendNow(){
+  if(!me.name) return;
+  fetch(SUPABASE_URL+"/rest/v1/rpc/submit_score",{method:"POST",keepalive:true,headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_player:me.id,p_name:me.name,p_score:me.score,p_x_handle:me.x,p_tiktok:me.tt})}).catch(()=>{unsent=true});
+}
+function leaving(){
+  const a=readActive();
+  if(!a||!cur||a.id!==cur.id||done||isDailyView()||quick) return;
+  if(chargeActive(a)){curPaid=true;sendNow();render()}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden) leaving()});
+window.addEventListener("pagehide",leaving);
+// Puts the unfinished question back. False: there is none that fits, so pick a new one.
+async function resumeActive(my){
+  const a=readActive();
+  if(!a) return false;
+  const it=items.find(i=>i.id===a.id);
+  if(!it||me.done.includes(a.id)){dropActive();return false}
+  if(filter!=="all"&&it.cat!==filter){if(chargeActive(a)) sync(true);dropActive();return false} // left its category
+  const src=await findImage(it);
+  if(my!==token) return true;
+  if(!src){it.broken=true;dropActive();return false}
+  parkActive(false);
+  cur=it;curPaid=!!a.charged;hints=a.hints||0;clears=a.clears||0;blur=BLUR[Math.min(clears,6)];
+  $("pic").src=src;render();$("pic").hidden=false;$("frame").classList.remove("loading");
+  startTimer(Math.max(0,LIMIT-Math.floor((Date.now()-a.startedAt)/1000)));
+  if(!left){stopTimer();render()}
+  return true;
+}
 async function next(){
+  curPaid=false;
   const my=++token;
   solved=false;
   stopTimer();left=LIMIT;$("timer").hidden=true;
@@ -1247,9 +1291,12 @@ async function next(){
   $("pic").hidden=true;$("pic").removeAttribute("src");$("guess").value="";
   $("frame").classList.add("loading");render();
   if(!started){$("frame").classList.remove("loading");return}
+  if(isDailyView()||quick) parkActive(true);
   if(isDailyView()) return loadDaily(my);
+  if(!quick&&await resumeActive(my)) return;
+  if(my!==token) return;
   let pool=items.filter(i=>(filter==="all"||i.cat===filter)&&!i.broken);
-  if(quick){const fresh=pool.filter(i=>!me.done.includes(i.id));if(fresh.length>=5){pool=fresh;queue=queue.filter(i=>!me.done.includes(i.id))}}
+  if(quick){const held=readActive()?.id;pool=pool.filter(i=>i.id!==held);const fresh=pool.filter(i=>!me.done.includes(i.id));if(fresh.length>=5){pool=fresh;queue=queue.filter(i=>!me.done.includes(i.id))}}
   for(let tries=pool.length;tries>0;tries--){
     queue=queue.filter(i=>!i.broken);
     if(!queue.length) queue=refill(pool.filter(i=>!i.broken));
@@ -1258,7 +1305,7 @@ async function next(){
     const src=await findImage(it);
     if(my!==token) return;
     if(!src){it.broken=true;continue}
-    cur=it;if(quick) quick.n++;markSeen(it.id);if(it.cat==="football") shownClubs.add(it.id);$("pic").src=src;render();$("pic").hidden=false;
+    cur=it;if(quick) quick.n++;else write(ACTIVE,{id:it.id,startedAt:Date.now(),charged:false,hints:0,clears:0});markSeen(it.id);if(it.cat==="football") shownClubs.add(it.id);$("pic").src=src;render();$("pic").hidden=false;
     $("frame").classList.remove("loading");startTimer();if(quick) quick.qStart=Date.now();
     return;
   }
@@ -1355,12 +1402,12 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   const g=$("guess").value;
   if(!cur||done||!norm(g)) return;
-  if(matches(cur,g)){solved=true;const before=me.score;award();earned=me.score-before;if(quick){quickStop();quick.pts+=earned;quick.marks.push("🟩")}finish("ok")}
+  if(matches(cur,g)){solved=true;if(readActive()?.id===cur.id) dropActive();const before=me.score;award();earned=me.score-before;if(quick){quickStop();quick.pts+=earned;quick.marks.push("🟩")}finish("ok")}
   else{status="no";if(isDailyView()&&daily){daily.wrong=true;write("rami_daily",daily)}render()}
 };
-$("clarify").onclick=()=>{if(!cur||done||!left||blur<=0||helpCost(clears)>roundPoints()) return;clears++;status="";blur=BLUR[Math.min(clears,6)];render()};
-$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total||helpCost(hints)>roundPoints()) return;hints++;status="";render()};
-$("reveal").onclick=()=>{if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}if(quick){quickStop();quick.marks.push("🟥")}finish("answer")};
+$("clarify").onclick=()=>{if(!cur||done||!left||blur<=0||helpCost(clears)>roundPoints()) return;clears++;status="";blur=BLUR[Math.min(clears,6)];saveActive();render()};
+$("hint").onclick=()=>{if(!cur||done||!left||hints>=hintState().total||helpCost(hints)>roundPoints()) return;hints++;status="";saveActive();render()};
+$("reveal").onclick=()=>{if(readActive()?.id===cur.id) dropActive();if(!me.done.includes(cur.id)){me.done.push(cur.id);write("rami_v1",me)}if(quick){quickStop();quick.marks.push("🟥")}finish("answer")};
 // skipLost: null = quiet text, 0 = score was already 0, above 0 = points just deducted.
 let skipLost=null, skipTimer=0;
 function paintSkip(){
@@ -1377,14 +1424,15 @@ function showSkip(lost){
 // A player with a saved name is also updated on the leaderboard (no name: nothing is sent).
 $("next").onclick=()=>{
   const skipping=cur&&!solved, before=me.score;
-  const fine=quick&&quick.live?Math.min(5,quick.pts):5;
+  const fine=quick&&quick.live?Math.min(5,quick.pts):curPaid&&!isDailyView()?0:5;
+  if(!quick&&cur&&readActive()?.id===cur.id) dropActive();
   if(skipping&&fine>0&&me.score>0){me.score=Math.max(0,me.score-fine);write("rami_v1",me);
     $("score").textContent=me.score;
     if(me.score!==before&&me.id&&me.name.length>=1){
       clearTimeout(skipSend);skipSend=setTimeout(()=>{skipSend=0;sync(true)},800); // true: send even a 0 score
     }
   }
-  if(skipping&&!(quick&&quick.live&&before===me.score)) showSkip(before-me.score);
+  if(skipping&&!((quick&&quick.live||curPaid)&&before===me.score)) showSkip(before-me.score);
   else if(cur) showSkip(null); // moving on from a solved question clears an old notice
   if(quick&&cur){
     quickStop();
@@ -1924,7 +1972,8 @@ $("termsOpen").onclick=()=>{$("terms").showModal();$("terms").scrollTop=0};
 $("termsClose").onclick=()=>$("terms").close();
 
 next();
-sync();poll();live();
+{const a=readActive();sync(!!a&&!a.parked&&!me.done.includes(a.id)&&(chargeActive(a)||a.charged))}
+poll();live();
 loadRemote();
 checkOrders();
 loadVip();
